@@ -5,6 +5,7 @@
   --m-title: #3d3d3d; --m-grey: #6b6e73; --m-ghost: #d2d2d2;
   --m-wide: "Unbounded", "Arial Black", sans-serif; --m-sans: "Manrope", Arial, sans-serif; --m-script: "Great Vibes", cursive;
   background: var(--m-light); color: var(--m-ink); font-family: var(--m-sans); font-size: 15px; line-height: 1.45;
+  overflow-x: clip;
 }
 .muz a { color: inherit; }
 .muz :is(a, button, input, textarea):focus-visible { outline: 2px solid var(--m-or); outline-offset: 2px; }
