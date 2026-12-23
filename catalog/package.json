@@ -17,7 +17,10 @@
   },
   "dependencies": {
     "@fontsource/arimo": "^5.3.1",
+    "@fontsource/great-vibes": "^5.3.1",
     "@fontsource/inter": "^5.3.2",
+    "@fontsource/manrope": "^5.3.2",
+    "@fontsource/unbounded": "^5.3.1",
     "jspdf": "^2.5.2",
     "next": "^15.5.31",
     "react": "^19.3.1",

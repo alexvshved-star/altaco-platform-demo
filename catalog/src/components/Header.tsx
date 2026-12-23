@@ -43,9 +43,9 @@ export default function Header() {
         </div>
       </div>
       <nav id="menu-mob" className="menu-mob" aria-label={u.menu} hidden={!open}>
-        <span>{u.menuMuzstone}</span>
+        <Link href="/muzstone/">{u.menuMuzstone}</Link>
         <span className="sub">{u.menuServices}</span>
-        <span className="sub">{u.menuStones}</span>
+        <Link className="sub" href="/muzstone/vydy-kamenyu/">{u.menuStones}</Link>
         <span className="sub">{u.menuProduction}</span>
         <Link href="/pro-nas/" aria-current={cur("about")}>{u.navAbout}</Link>
         <Link href="/" aria-current={cur("catalog")}>{u.navCatalog}</Link>
