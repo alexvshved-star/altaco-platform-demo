@@ -19,7 +19,7 @@ type Pdf =
   | { state: "ready"; url: string; name: string; file: File | Blob; share: boolean };
 
 const fmt = (loc: string) => ({
-  eur: (n: number) => "€" + new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(n),
+  eur: (n: number) => "€" + new Intl.NumberFormat(loc, { maximumFractionDigits: 2 }).format(n),
   num: (n: number) => new Intl.NumberFormat(loc, { maximumFractionDigits: 1 }).format(n),
 });
 const plain = (s: string) => s.replace(/[\u00A0\u2009\u202F]/g, " "); // шрифт PDF має лише звичайний пробіл
@@ -91,7 +91,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
         cover: first.cover,
         rows: ls.map(({ m, q }) => ({
           name: m.name, q: plain(num(q)), slabPrice: plain(eur(m.slab)), total: plain(eur(lineTotal(m, q))), price: plain(eur(m.price)),
-          type: m.type, finish: m.finish, format: plain(m.format), area: (locale === "en" ? m.area.toFixed(2) : m.area.toFixed(2).replace(".", ",")) + " " + u.m2, coll: m.coll, img: m.pdfImg,
+          type: m.type, finish: m.finish, format: plain(m.format), area: plain(new Intl.NumberFormat(t.numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 3 }).format(m.area)) + " " + u.m2, coll: m.coll, img: m.pdfImg,
           half: q % 1 !== 0 ? P.half : "",
         })),
       });
@@ -150,7 +150,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
                     <Link href={m.path} className="h9" style={{ fontSize: 17, color: "#7d8086", textDecoration: "none" }}>{m.name}</Link>
                     <span className="small-up">{[m.type, m.finish, m.thick ? `${m.thick} мм` : ""].filter(Boolean).join(" · ")}</span>
                     <span className="small-up" style={{ color: m.stock ? "#111820" : "#d1102a" }}>{m.stock ? `${u.inStock} · ${m.city}` : u.onOrder}</span>
-                    <span style={{ fontSize: 13, color: "#5e636a" }}>{eur(m.slab)} {u.perSlab} · {eur(m.price)} {u.perM2}</span>
+                    <span style={{ fontSize: 13, color: "#5e636a" }}>{m.step === 1 && <>{eur(m.slab)} {u.perSlab} · </>}{eur(m.price)} {u.perM2}</span>
                   </span>
                   <label className="qty">{u.slabs}
                     <input
@@ -169,7 +169,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
                   </label>
                   <span className="sum">
                     <span className="h9" style={{ fontSize: 18 }} data-line-total>{eur(lineTotal(m, q))}</span>
-                    <span style={{ fontSize: 12, color: "#5e636a" }}>{num(q)} × {eur(m.slab)}</span>
+                    {m.step === 1 && <span style={{ fontSize: 12, color: "#5e636a" }}>{num(q)} × {eur(m.slab)}</span>}
                     <button type="button" className="lnk ulink" style={{ minHeight: 36, fontSize: 12 }} data-remove onClick={() => update((c) => c.filter((l) => l.id !== m.id))}>{u.remove}</button>
                   </span>
                 </li>

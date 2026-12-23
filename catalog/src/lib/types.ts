@@ -67,6 +67,8 @@ export interface Material {
   thicknesses_mm: number[];
   /** null = ціна не вказана (плейсхолдер 0 у демо) → «Ціна за запитом». */
   priceFromEurM2: number | null;
+  /** Роздрібна ціна і точна площа єдиного формату SM для КП. */
+  quotedSlab?: { price: number; area: number };
   tags: string[];
   applications: string[];
   availability: Availability;

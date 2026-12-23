@@ -76,6 +76,7 @@ function resolvePhotos(id: string): string[] {
 function normalize(m: RawMaterial): Material {
   const line = lineById.get(m.line);
   const stock = stockOf(m);
+  const group = m.type === "sm-quartz" && m.slab_groups?.length === 1 ? m.slab_groups[0] : undefined;
   const finishes = m.finishes?.length
     ? m.finishes
     : m.finish
@@ -91,6 +92,8 @@ function normalize(m: RawMaterial): Material {
     finishes,
     thicknesses_mm: m.thicknesses_mm ?? [],
     priceFromEurM2: priceFrom(m),
+    quotedSlab: group?.price_eur_slab && group.slab_area_m2
+      ? { price: group.price_eur_slab, area: group.slab_area_m2 } : undefined,
     tags: m.tags ?? [],
     applications: m.applications ?? [],
     availability: stock.availability,
@@ -190,6 +193,7 @@ const FINISH_TAXONOMY: TaxoEntry[] = [
   { value: "sm-silk", label: "sm шовк (матовий)", en: "SM silk (matte)" },
   { value: "levigato", label: "матовий (levigato)", en: "honed (levigato)" },
   { value: "pec", label: "структурований (P.E.C)", en: "textured (P.E.C)" },
+  { value: "metropolis", label: "Metropolis", en: "Metropolis" },
   { value: "raw", label: "пильний (не оброблений)", en: "sawn (unfinished)" },
 ];
 const THICKNESS_TAXONOMY: TaxoEntry[] = [

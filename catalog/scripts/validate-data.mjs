@@ -64,6 +64,17 @@ if (process.exitCode !== 1) pass("Integrity: усі посилання line → 
 // На демо-контракті груп немає — чесний SKIP, не фейковий PASS (DECISIONS Р-04).
 let priceChecks = 0;
 for (const m of materials) {
+  if (m.type === "sm-quartz" && m.published) {
+    const g = m.slab_groups?.[0];
+    const mm = m.slab_size_mm;
+    const area = mm && mm.h * mm.w / 1_000_000;
+    // Формат 3300 × 1650 = 5,445 м². Не округлювати площу перед перерахунком.
+    if (!area || m.slab_groups?.length !== 1 || !(g?.price_eur_slab > 0) ||
+        g.slab_area_m2 !== area || g.price_eur_m2 !== m.price_eur_m2 ||
+        Number((g.price_eur_slab / area).toFixed(2)) !== m.price_eur_m2) {
+      fail(`SM Quartz: перевірити формат і ціну ${m.id}`);
+    }
+  }
   for (const [i, g] of (m.slab_groups ?? []).entries()) {
     if (g.price_eur_slab > 0 && g.price_eur_m2 > 0 && g.slab_area_m2 > 0) {
       priceChecks++;

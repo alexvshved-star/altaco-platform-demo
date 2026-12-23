@@ -36,7 +36,12 @@ export function cardView(m: Material, locale: Locale = "uk"): CardView {
     photo: m.photos[0] ?? null,
     alt: imageAlt(m, locale),
     placeholder: m.photos[0] ? null : placeholderSvg(m.id, m.name),
-    meta: [typeLabel(m.type, locale), m.finishes.map((f) => finishLabel(f, locale)).join(", "), m.thicknesses_mm.length ? `${m.thicknesses_mm.join(", ")} ${t.ui.mm}` : ""].filter(Boolean).join(" · "),
+    meta: [
+      typeLabel(m.type, locale),
+      m.finishes.map((f) => finishLabel(f, locale)).join(", "),
+      m.quotedSlab && m.slabSize ? `${m.slabSize.h} × ${m.slabSize.w} × ${m.thicknesses_mm.join("/")} ${t.ui.mm}`
+        : m.thicknesses_mm.length ? `${m.thicknesses_mm.join(", ")} ${t.ui.mm}` : "",
+    ].filter(Boolean).join(" · "),
     priceText,
     priceShort,
     hasPrice: priceShort !== priceText,

@@ -60,7 +60,7 @@ export default function MaterialView({ id, locale }: { id: string; locale: Local
   const en = locale === "en";
   const siteUrl = `${SITE_URL}/`;
   const price = formatPriceM2(m.priceFromEurM2, locale);
-  const { areaDisplay, slabPriceDisplay } = slabPricing(m.slabSize, m.priceFromEurM2, locale);
+  const { areaDisplay, slabPriceDisplay } = slabPricing(m.slabSize, m.priceFromEurM2, locale, m.quotedSlab?.area);
   const description = en ? MATERIAL_EN[m.id] ?? "" : m.description;
   const specs: Array<[string, string]> = [
     [t.card.specType, typeLabel(m.type, locale)],

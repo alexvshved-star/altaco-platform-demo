@@ -109,7 +109,6 @@ if (!existsSync(llmsPath)) {
 }
 
 // ── 5. JSON-LD кожної published-картки ──
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 let jsonldOk = 0;
 for (const id of publishedIds) {
   const pagePath = path.join(dist, "katalog", id, "index.html");
@@ -140,9 +139,9 @@ for (const id of publishedIds) {
     if (domPrice !== "Ціна за запитом") { fail(`/katalog/${id}: DOM-ціна "${domPrice}" ≠ "Ціна за запитом"`); continue; }
   } else {
     if (Number(product.offers.price) !== contractPrice) { fail(`/katalog/${id}: Offer.price=${product.offers.price} ≠ контракт ${contractPrice}`); continue; }
-    const expectedDom = new RegExp(escapeRe(String(Math.round(contractPrice))));
-    if (!domPrice || !expectedDom.test(domPrice.replace(/[\s  ]/g, ""))) {
-      fail(`/katalog/${id}: DOM-ціна "${domPrice}" не містить ${contractPrice}`); continue;
+    const expectedDom = "€" + new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 2 }).format(contractPrice);
+    if (domPrice?.replace(/\s/g, "") !== expectedDom.replace(/\s/g, "")) {
+      fail(`/katalog/${id}: DOM-ціна "${domPrice}" ≠ ${expectedDom}`); continue;
     }
   }
 

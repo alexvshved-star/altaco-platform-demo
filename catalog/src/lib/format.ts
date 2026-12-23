@@ -3,8 +3,8 @@
 
 import type { Locale } from "../i18n";
 
-const eurUk = new Intl.NumberFormat("uk-UA", { style: "decimal", maximumFractionDigits: 0 });
-const eurEn = new Intl.NumberFormat("en-GB", { style: "decimal", maximumFractionDigits: 0 });
+const eurUk = new Intl.NumberFormat("uk-UA", { style: "decimal", maximumFractionDigits: 2 });
+const eurEn = new Intl.NumberFormat("en-GB", { style: "decimal", maximumFractionDigits: 2 });
 const eurF = (l: Locale) => (l === "en" ? eurEn : eurUk);
 const eur = eurUk;
 
@@ -22,8 +22,8 @@ export function formatPriceFrom(value: number | null): string {
 
 export const PRICE_ON_REQUEST = "Ціна за запитом";
 
-const num2 = new Intl.NumberFormat("uk-UA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const num2En = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const num2 = new Intl.NumberFormat("uk-UA", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+const num2En = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
 
 /**
  * Канонічний розрахунок сляба — ЄДИНЕ джерело для картки, модалки КП і PDF.
@@ -45,11 +45,12 @@ export function slabPricing(
   slabSize: { w: number; h: number } | undefined,
   pricePerM2: number | null,
   l: Locale = "uk",
+  exactArea?: number,
 ): { areaDisplay: string | null; slabPriceDisplay: string | null } {
-  const area = slabAreaM2(slabSize);
+  const area = exactArea ?? slabAreaM2(slabSize);
   if (area == null) return { areaDisplay: null, slabPriceDisplay: null };
   const areaDisplay = l === "en" ? `${num2En.format(area)} m²` : `${num2.format(area)} м²`;
-  if (pricePerM2 == null || pricePerM2 <= 0) return { areaDisplay, slabPriceDisplay: null };
+  if (exactArea != null || pricePerM2 == null || pricePerM2 <= 0) return { areaDisplay, slabPriceDisplay: null };
   // qty=1 для «ціна за сляб» на картці.
   return { areaDisplay, slabPriceDisplay: `€${eurF(l).format(slabTotal(area, 1, pricePerM2))} ${l === "en" ? "/ slab" : "/ сляб"}` };
 }
