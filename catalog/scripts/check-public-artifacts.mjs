@@ -1,11 +1,11 @@
 // Пост-білд контроль публічних артефактів (PHASE1_BRIEF §2, §5, §6):
-// 1) grep dist/ на внутрішні поля (qty_slabs, notes_internal, todo_manual) і не-published id;
+// 1) grep out/ на внутрішні поля (qty_slabs, notes_internal, todo_manual) і не-published id;
 // 2) /catalog.json валідний проти catalog.public.schema.json, без внутрішніх ключів;
 // 3) /llms.txt існує і посилається на живий фід;
 // 4) JSON-LD кожної картки: Product+Offer+BreadcrumbList, EUR, ціна == DOM == контракт,
 //    availability відповідає даним, draft/hidden відсутні;
 // 5) sitemap існує, без кирилиці в URL, без не-published id.
-// Запускається в складі `npm run build` ПІСЛЯ astro build. Будь-який провал = exit 1.
+// Запускається в складі `npm run build` ПІСЛЯ next build (статичний експорт у out/). Будь-який провал = exit 1.
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -13,7 +13,8 @@ import Ajv from "ajv";
 import addFormats from "ajv-formats";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const dist = path.join(root, "dist");
+// Статичний експорт Next.js — out/ (OUT_DIR перевизначає для тестових білдів).
+const dist = process.env.OUT_DIR ?? path.join(root, "out");
 const dataFile = process.env.DATA_FILE ?? path.join(root, "..", "data", "altaco_materials.json");
 
 let failures = 0;
@@ -24,7 +25,7 @@ const fail = (msg) => {
 const pass = (msg) => console.log(`✓ ${msg}`);
 
 if (!existsSync(dist)) {
-  console.error("✗ dist/ не існує — спершу astro build");
+  console.error("✗ out/ не існує — спершу next build");
   process.exit(1);
 }
 
@@ -55,7 +56,7 @@ for (const file of allFiles) {
     }
   }
 }
-if (grepHits === 0) pass(`Grep dist/ (${allFiles.length} файлів): жодного входження ${FORBIDDEN.join(", ")}`);
+if (grepHits === 0) pass(`Grep out/ (${allFiles.length} файлів): жодного входження ${FORBIDDEN.join(", ")}`);
 
 // ── 2. Не-published id відсутні в публічних артефактах ──
 let leakHits = 0;
@@ -78,7 +79,7 @@ if (leakHits === 0) pass(`Не-published id (${unpublishedIds.join(", ") || "—
 // ── 3. /catalog.json проти публічної схеми ──
 const feedPath = path.join(dist, "catalog.json");
 if (!existsSync(feedPath)) {
-  fail("/catalog.json відсутній у dist/");
+  fail("/catalog.json відсутній у out/");
 } else {
   const feed = JSON.parse(readFileSync(feedPath, "utf-8"));
   const ajv = new Ajv({ allErrors: true, strict: false });
@@ -100,7 +101,7 @@ if (!existsSync(feedPath)) {
 // ── 4. /llms.txt існує і посилається на живий фід ──
 const llmsPath = path.join(dist, "llms.txt");
 if (!existsSync(llmsPath)) {
-  fail("/llms.txt відсутній у dist/");
+  fail("/llms.txt відсутній у out/");
 } else {
   const llms = readFileSync(llmsPath, "utf-8");
   if (!llms.includes("/catalog.json")) fail("/llms.txt не посилається на /catalog.json");
@@ -160,9 +161,9 @@ if (jsonldOk === publishedIds.length) {
 }
 
 // ── 6. Sitemap: існує, без кирилиці, без не-published id ──
-const sitemapIndex = path.join(dist, "sitemap-index.xml");
+const sitemapIndex = path.join(dist, "sitemap.xml");
 if (!existsSync(sitemapIndex)) {
-  fail("sitemap-index.xml відсутній");
+  fail("sitemap.xml відсутній");
 } else {
   const sitemapFiles = allFiles.filter((f) => /sitemap.*\.xml$/.test(path.basename(f)));
   const urls = sitemapFiles

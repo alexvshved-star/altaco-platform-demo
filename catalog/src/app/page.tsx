@@ -1,0 +1,42 @@
+// Каталог за макетом FINAL page3: шапка з мохом, «Каталог матеріалів», виробники, фільтри, сітка.
+import MossHero from "@/components/MossHero";
+import CatalogGrid from "@/components/CatalogGrid";
+import { cardView } from "@/lib/cards";
+import JsonLd from "@/components/JsonLd";
+import { getMaterials, getFacets } from "@/lib/catalog";
+import { localBusinessJsonLd, organizationJsonLd, webSiteJsonLd, collectionPageJsonLd } from "@/lib/jsonld";
+import { SITE_URL } from "@/lib/base";
+import { pageMeta } from "@/lib/meta";
+import { t } from "@/i18n/uk";
+
+export const metadata = pageMeta({ title: t.home.title, description: t.home.description, path: "/" });
+
+export default function Home() {
+  const materials = getMaterials();
+  const facets = getFacets(materials);
+  const siteUrl = `${SITE_URL}/`;
+  const jsonLd = [
+    organizationJsonLd(siteUrl),
+    webSiteJsonLd(siteUrl),
+    localBusinessJsonLd(siteUrl),
+    collectionPageJsonLd(siteUrl, materials.map((m) => ({ name: m.name, url: m.url })), t.home.title, t.home.description),
+  ];
+  return (
+    <>
+      <JsonLd blocks={jsonLd} />
+      <MossHero />
+      <main id="catalog" className="wrap" style={{ paddingTop: 44, paddingBottom: 80 }}>
+        <h1 className="ghost ghost-dark">{t.catalog.title}</h1>
+        <p className="lead" style={{ marginTop: 20 }}>{t.catalog.intro}</p>
+        <div className="producers">
+          <span style={{ fontSize: 13, color: "#5e636a" }}>{t.ui.producers}</span>
+          <span className="flag" aria-hidden><span style={{ background: "#3FA142" }} /><span style={{ background: "#fff" }} /><span style={{ background: "#E3262A" }} /></span>
+          <span style={{ fontSize: 11, letterSpacing: "0.06em" }}>Italy</span>
+          <span className="flag" aria-hidden><span style={{ background: "#3FA142" }} /><span style={{ background: "#F2C230" }} /><span style={{ background: "#2E4F9E" }} /></span>
+          <span style={{ fontSize: 11, letterSpacing: "0.06em" }}>Brazil</span>
+        </div>
+        <CatalogGrid cards={materials.map(cardView)} facets={facets} />
+      </main>
+    </>
+  );
+}

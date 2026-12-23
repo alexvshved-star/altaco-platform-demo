@@ -1,0 +1,81 @@
+"use client";
+// Фільтри й сітка (FINAL page3). Фасети й значення — з контракту; комбінація = перетин.
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import type { CardView } from "@/lib/cards";
+import type { Facet } from "@/lib/catalog";
+import { t, pluralMaterials } from "@/i18n/uk";
+
+function Chevron() {
+  return <svg aria-hidden viewBox="0 0 16 10" width="14" height="9"><path d="M1 1l7 7 7-7" fill="none" stroke="#AD8B4F" strokeWidth="1.4" /></svg>;
+}
+
+export default function CatalogGrid({ cards, facets }: { cards: CardView[]; facets: Facet[] }) {
+  const [sel, setSel] = useState<Record<string, string>>({});
+  const [sort, setSort] = useState("");
+  const shown = useMemo(() => {
+    const list = cards.filter((c) => Object.entries(sel).every(([k, v]) => !v || (c.facets[k] ?? []).includes(v)));
+    if (!sort) return list;
+    return [...list].sort((a, b) => {
+      if (sort === "name") return a.name.localeCompare(b.name, "uk");
+      const pa = a.price ?? Infinity, pb = b.price ?? Infinity;
+      return sort === "price-desc" && pa !== Infinity && pb !== Infinity ? pb - pa : pa - pb;
+    });
+  }, [cards, sel, sort]);
+
+  return (
+    <>
+      <div className="filters" role="search" aria-label="Фільтри каталогу" data-role="filterbar">
+        <label>
+          <span className="cap">{t.catalog.sort}</span>
+          <span className="sel">
+            <select data-role="sort" aria-label={t.catalog.sort} value={sort} onChange={(e) => setSort(e.target.value)}>
+              <option value="">{t.catalog.sortDefault}</option>
+              <option value="price-asc">{t.catalog.sortPriceAsc}</option>
+              <option value="price-desc">{t.catalog.sortPriceDesc}</option>
+              <option value="name">{t.catalog.sortName}</option>
+            </select>
+            <Chevron />
+          </span>
+        </label>
+        {facets.map((f) => (
+          <label key={f.key}>
+            <span className="cap">{f.label}</span>
+            <span className="sel">
+              <select data-facet={f.key} aria-label={f.label} value={sel[f.key] ?? ""} onChange={(e) => setSel({ ...sel, [f.key]: e.target.value })}>
+                <option value="">{f.placeholder}</option>
+                {f.values.map((v) => <option key={v.value} value={v.value}>{v.label} ({v.count})</option>)}
+              </select>
+              <Chevron />
+            </span>
+          </label>
+        ))}
+      </div>
+
+      <div className="count-row">
+        <button type="button" className="lnk ulink" data-role="reset" style={{ minHeight: 44, padding: "0 4px" }} onClick={() => { setSel({}); setSort(""); }}>{t.ui.resetFilters}</button>
+        <span role="status" style={{ fontSize: 14, color: "#7d8086" }} data-role="count">{shown.length} {pluralMaterials(shown.length)}</span>
+      </div>
+
+      {shown.length === 0 && <p style={{ margin: "40px 0", fontSize: 15, color: "#4c5158" }} data-role="empty">{t.ui.emptyFilters}</p>}
+      <div className="grid" data-role="grid">
+        {shown.map((c) => (
+          <article key={c.id} className="material-card" data-id={c.id} data-name={c.name} data-price={c.price ?? ""}>
+            <Link href={c.url.replace(process.env.NEXT_PUBLIC_BASE_PATH ?? "", "") || "/"} aria-label={`${c.name}, ${c.priceText}`}>
+              <span className="frame">
+                {c.photo ? <img src={c.photo} alt={c.alt} loading="lazy" decoding="async" /> : <span className="ph" dangerouslySetInnerHTML={{ __html: c.placeholder ?? "" }} />}
+              </span>
+              <h2 className="name">{c.name}</h2>
+              <span className="meta">{c.meta}</span>
+              <span className="foot">
+                <span className="price" data-role="price" data-price-text={c.priceText}><span className="v">{c.priceShort}</span>{c.hasPrice && <span className="u">{t.ui.perM2}</span>}</span>
+                <span className={`status${c.onOrder ? " order" : ""}`}>{c.status}</span>
+              </span>
+              {!c.published && <span className="status">{t.catalog.draftBadge}</span>}
+            </Link>
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}

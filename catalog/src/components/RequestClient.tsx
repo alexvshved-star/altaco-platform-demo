@@ -1,0 +1,225 @@
+"use client";
+// Заявка: кошик у браузері, сляби, суми за позиціями й разом. «Сформувати КП в PDF» →
+// «Переглянути / Завантажити PDF / Поділитися PDF» — як на NEURICA (pdf-actions.ts).
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { readCart, writeCart, type CartLine } from "@/scripts/cart";
+import { useCart } from "./useCart";
+import MailForm from "./MailForm";
+import { t } from "@/i18n/uk";
+
+export interface RequestItem {
+  id: string; name: string; path: string; img: string; pdfImg: string; cover: string; type: string; finish: string;
+  coll: string; format: string; thick: string; area: number; price: number; slab: number; stock: boolean; city: string; step: number;
+}
+
+type Pdf =
+  | { state: "idle" | "building" | "error" | "stale" | "only-stock" }
+  | { state: "ready"; url: string; name: string; file: File | Blob; share: boolean };
+
+const eur = (n: number) => "€" + new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 0 }).format(n);
+const num = (n: number) => new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 1 }).format(n);
+const plain = (s: string) => s.replace(/[\u00A0\u2009\u202F]/g, " "); // шрифт PDF має лише звичайний пробіл
+const lineTotal = (m: RequestItem, q: number) => Math.round(m.slab * q);
+
+export default function RequestClient({ items }: { items: RequestItem[] }) {
+  const u = t.ui;
+  const byId = useMemo(() => new Map(items.map((m) => [m.id, m])), [items]);
+  const cart = useCart();
+  const lines = (cart ?? []).flatMap((l) => (byId.get(l.id) ? [{ m: byId.get(l.id)!, q: l.q }] : []));
+  const [pdf, setPdf] = useState<Pdf>({ state: "idle" });
+  const [shareMsg, setShareMsg] = useState("");
+  const ticket = useRef(0);
+  const sharing = useRef(false);
+  const client = useRef<HTMLInputElement>(null);
+  const [channel, setChannel] = useState("");
+
+  const drop = (next: Pdf["state"]) => {
+    ticket.current++;
+    setPdf((p) => {
+      if (p.state === "ready") URL.revokeObjectURL(p.url);
+      const had = p.state === "ready" || p.state === "building";
+      return { state: next === "stale" && !had ? "idle" : next } as Pdf;
+    });
+    setShareMsg("");
+  };
+  useEffect(() => {
+    const onOther = () => drop("stale");
+    window.addEventListener("storage", onOther);
+    return () => window.removeEventListener("storage", onOther);
+  }, []);
+
+  const update = (mut: (c: CartLine[]) => CartLine[]) => {
+    writeCart(mut(readCart()));
+    drop("stale");
+  };
+
+  const slabs = lines.reduce((s, l) => s + l.q, 0);
+  const total = lines.reduce((s, l) => s + lineTotal(l.m, l.q), 0);
+  const orderOnly = lines.filter((l) => !l.m.stock).map((l) => l.m.name);
+
+  async function make() {
+    const ls = lines.filter((l) => l.m.stock);
+    if (!ls.length) { setPdf({ state: "only-stock" }); return; }
+    drop("idle");
+    const my = ++ticket.current;
+    setPdf({ state: "building" });
+    try {
+      const d = new Date();
+      const pad = (n: number) => String(n).padStart(2, "0");
+      const date = `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+      const name = `ALTACO_Commercial_Offer_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.pdf`;
+      const first = ls[0].m;
+      const kSlabs = ls.reduce((s, l) => s + l.q, 0);
+      const kTotal = ls.reduce((s, l) => s + lineTotal(l.m, l.q), 0);
+      const { buildKpPdf, pdfFile, canSharePdf } = await import("@/scripts/kp-pdf");
+      const blob = await buildKpPdf({
+        date,
+        title: ls.length === 1 ? first.name : "Підбір матеріалів",
+        sub: ls.length === 1 ? `${first.type} / ${first.finish}`.toUpperCase() : `ПОЗИЦІЙ: ${ls.length}`,
+        coll: ls.length === 1 ? first.coll : "ALTACO / СКЛАД КИЇВ",
+        slabs: plain(num(kSlabs)),
+        total: plain(eur(kTotal)),
+        client: (client.current?.value ?? "").trim(),
+        cover: first.cover,
+        rows: ls.map(({ m, q }) => ({
+          name: m.name, q: plain(num(q)), slabPrice: plain(eur(m.slab)), total: plain(eur(lineTotal(m, q))), price: plain(eur(m.price)),
+          type: m.type, finish: m.finish, format: plain(m.format), area: m.area.toFixed(2).replace(".", ",") + " м²", coll: m.coll, img: m.pdfImg,
+          half: q % 1 !== 0 ? "Пів сляба: 50% ціни. Розміри частини погоджуються окремо." : "",
+        })),
+      });
+      if (my !== ticket.current) return;
+      const file = pdfFile(blob, name);
+      setPdf({ state: "ready", url: URL.createObjectURL(file), name, file, share: canSharePdf(file) });
+    } catch (err) {
+      console.error(err);
+      if (my === ticket.current) setPdf({ state: "error" });
+    }
+  }
+
+  async function share() {
+    if (pdf.state !== "ready" || sharing.current) return;
+    const sent = pdf.file;
+    sharing.current = true;
+    try {
+      await navigator.share({ files: [sent as File] });
+      setShareMsg(u.pdfShared);
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === "AbortError")) setShareMsg(u.pdfShareFail);
+    } finally {
+      sharing.current = false;
+    }
+  }
+
+  const status: Record<string, [string, string]> = {
+    building: [u.pdfBuilding, ""],
+    ready: [u.pdfReady, ""],
+    error: [u.pdfError, "err"],
+    stale: [u.pdfStale, "warn"],
+    "only-stock": [u.kpOnlyStock, "err"],
+  };
+  const [msg, cls] = status[pdf.state] ?? ["", ""];
+
+  return (
+    <>
+      <main className="wrap" style={{ paddingTop: 32, paddingBottom: 48 }}>
+        <h1 className="ghost">{u.requestTitle}</h1>
+        <p className="lead" style={{ marginTop: 16 }}>{u.requestLead}</p>
+
+        {cart !== null && lines.length === 0 && (
+          <div className="cart-empty" data-empty>
+            <span style={{ fontSize: 15, color: "#4c5158" }}>{u.requestEmpty}</span>
+            <Link className="btn btn-line" href="/">{u.toCatalog}</Link>
+          </div>
+        )}
+
+        {lines.length > 0 && (
+          <div data-full>
+            <ul className="cart-list">
+              {lines.map(({ m, q }) => (
+                <li className="cart-row" key={m.id} data-id={m.id}>
+                  <Link href={m.path} aria-label={m.name} style={{ flex: "0 0 auto", display: "block", borderRadius: 10 }}><img src={m.img} alt="" /></Link>
+                  <span className="info">
+                    <Link href={m.path} className="h9" style={{ fontSize: 17, color: "#7d8086", textDecoration: "none" }}>{m.name}</Link>
+                    <span className="small-up">{[m.type, m.finish, m.thick ? `${m.thick} мм` : ""].filter(Boolean).join(" · ")}</span>
+                    <span className="small-up" style={{ color: m.stock ? "#111820" : "#d1102a" }}>{m.stock ? `${u.inStock} · ${m.city}` : u.onOrder}</span>
+                    <span style={{ fontSize: 13, color: "#5e636a" }}>{eur(m.slab)} / сляб · {eur(m.price)} / м²</span>
+                  </span>
+                  <label className="qty">{u.slabs}
+                    <input
+                      type="number" inputMode="decimal" min={m.step} step={m.step} defaultValue={q} key={`${m.id}-${q}`} data-q
+                      ref={(el) => {
+                        // Нативний change (Enter або вихід з поля), а не кожна введена цифра.
+                        if (el) el.onchange = () => {
+                          let v = Number(String(el.value).replace(",", "."));
+                          if (!Number.isFinite(v) || v < m.step) v = m.step;
+                          v = Math.round(v / m.step) * m.step;
+                          if (v !== q) update((c) => c.map((l) => (l.id === m.id ? { id: m.id, q: v } : l)));
+                          else el.value = String(q);
+                        };
+                      }}
+                    />
+                  </label>
+                  <span className="sum">
+                    <span className="h9" style={{ fontSize: 18 }} data-line-total>{eur(lineTotal(m, q))}</span>
+                    <span style={{ fontSize: 12, color: "#5e636a" }}>{num(q)} × {eur(m.slab)}</span>
+                    <button type="button" className="lnk ulink" style={{ minHeight: 36, fontSize: 12 }} data-remove onClick={() => update((c) => c.filter((l) => l.id !== m.id))}>{u.remove}</button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="prices" style={{ marginTop: 24 }}>
+              <span><span className="v h9" data-slabs>{num(slabs)}</span><span className="u">{u.slabsTotal.toUpperCase()}</span></span>
+              <span><span className="v h9" style={{ color: "#111820" }} data-total>{eur(total)}</span><span className="u">{u.total.toUpperCase()}</span></span>
+              <span className="note">{t.card.priceNote}</span>
+            </div>
+            {orderOnly.length > 0 && <p className="msg err" style={{ fontSize: 12, marginTop: 12 }}>{u.orderOnlyNote.replace("{names}", orderOnly.join(", "))}</p>}
+            <div className="btn-row">
+              <Link className="btn btn-line" href="/">{u.addMore}</Link>
+              <button type="button" className="btn btn-gold" data-make onClick={make} disabled={pdf.state === "building"}>{u.makeKp}</button>
+            </div>
+            <p style={{ margin: "10px 0 0", fontSize: 12, lineHeight: 1.45, color: "#7d8086" }}>{u.kpRules}</p>
+            <p role="status" className={`msg ${cls}`} data-pdf-status>{msg}</p>
+            {pdf.state === "ready" && (
+              <section className="pdf-box" aria-label="КП у PDF" data-pdf>
+                <p style={{ margin: 0, fontSize: 13, overflowWrap: "anywhere" }} data-pdf-filename>{pdf.name}</p>
+                <div className="acts">
+                  <a className="btn btn-line" style={{ color: "#7a6236" }} target="_blank" rel="noopener" href={pdf.url} data-pdf-view>{u.pdfView}</a>
+                  <a className="btn btn-line" style={{ color: "#7a6236" }} href={pdf.url} download={pdf.name} data-pdf-download>{u.pdfDownload}</a>
+                  {pdf.share && <button type="button" className="btn btn-gold" onClick={share} data-pdf-share>{u.pdfShare}</button>}
+                </div>
+                <p style={{ margin: "10px 0 0", fontSize: 12, lineHeight: 1.45, color: "#5e636a" }}>{pdf.share ? u.pdfHelpShare : u.pdfHelpNoShare}</p>
+                {shareMsg && <p role="status" style={{ margin: "8px 0 0", fontSize: 12 }}>{shareMsg}</p>}
+              </section>
+            )}
+          </div>
+        )}
+      </main>
+
+      <section className="dark" aria-labelledby="req-h">
+        <div className="wrap" style={{ paddingTop: 40, paddingBottom: 48 }}>
+          <h2 id="req-h" className="h9" style={{ margin: 0, fontSize: "clamp(28px, 5vw, 40px)", color: "#f3f4f5" }}>{u.contactsTitle}</h2>
+          <MailForm
+            subject="Заявка з сайту ALTACO"
+            note={u.sendReq}
+            style={{ marginTop: 22 }}
+            extra={() => lines.map((l, i) => `${i + 1}. ${l.m.name}: ${num(l.q)} сл. × ${eur(l.m.slab)} = ${eur(lineTotal(l.m, l.q))}`).join("\n") + (lines.length ? `\nРазом з ПДВ: ${eur(total)}` : "")}
+          >
+            <div className="two">
+              <label>{u.name}<input type="text" name="name" autoComplete="name" ref={client} /></label>
+              <label>{u.contact}<input type="text" name="contact" autoComplete="tel" /></label>
+            </div>
+            <fieldset style={{ margin: 0, padding: 0, border: 0 }}>
+              <legend style={{ padding: 0, fontSize: 14 }}>{u.how}</legend>
+              <input type="hidden" name="channel" value={channel} />
+              <div className="chips">
+                {u.channels.map((c) => <button type="button" key={c} aria-pressed={channel === c} onClick={() => setChannel(c)}>{c}</button>)}
+              </div>
+            </fieldset>
+            <label>{u.comment}<textarea name="text" rows={3} /></label>
+          </MailForm>
+        </div>
+      </section>
+    </>
+  );
+}

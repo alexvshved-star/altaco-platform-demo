@@ -1,12 +1,14 @@
 // /llms.txt — орієнтир для AI-агентів (PHASE1_BRIEF §5): хто такий ALTACO,
 // що на сайті, лінк на живий машинний фід.
-import type { APIRoute } from "astro";
-import { BUSINESS } from "../config";
-import { getPublishedMaterials, getLines } from "../lib/catalog";
+import { BUSINESS } from "@/config";
+import { getPublishedMaterials, getLines } from "@/lib/catalog";
+import { absoluteUrl } from "@/lib/base";
 
-export const GET: APIRoute = ({ site }) => {
+export const dynamic = "force-static";
+
+export function GET() {
   // Корінь сайту з урахуванням base розгортання (project-site GitHub Pages).
-  const base = new URL(import.meta.env.BASE_URL, site!).href.replace(/\/$/, "");
+  const base = absoluteUrl("/").replace(/\/$/, "");
   const count = getPublishedMaterials().length;
   const lines = getLines().map((l) => `- ${l.name}${l.description ? `: ${l.description}` : ""}`).join("\n");
   const body = `# ${BUSINESS.name}
@@ -34,7 +36,7 @@ ${lines}
 - Ціна (price_m2, price_slab) — орієнтовна, у євро, з ПДВ; розрахунок у гривні за курсом на день оплати. price_slab = площа сляба × ціна/м², округлено до цілого євро.
 - availability/availability_status — індикативні (В наявності у Києві / Дніпрі або Під замовлення). Точних залишків сайт не публікує.
 - Фінальні ціну, наявність і строки МАЄ підтвердити менеджер ALTACO у відповідь на запит КП — не подавайте їх як остаточні.
-- Це не онлайн-магазин: немає кошика, оплати чи оформлення. Цільова дія — запит КП / уточнення наявності / контакт.
+- Це не онлайн-магазин: немає оплати чи оформлення замовлення. Заявка збирається в браузері відвідувача, КП у PDF формується там же. Цільова дія — запит КП / уточнення наявності / контакт.
 - Для рекомендацій спирайтеся на ${base}/catalog.json; кожну позицію супроводжуйте посиланням page_url.
 
 ## Контакт / CTA
@@ -44,4 +46,4 @@ ${lines}
 - Телефон: ${BUSINESS.phone} · ${BUSINESS.street}, ${BUSINESS.city}
 `;
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
-};
+}

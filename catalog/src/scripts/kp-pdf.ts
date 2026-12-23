@@ -11,7 +11,7 @@ export interface KpModel {
   client: string; cover: string; rows: KpRow[];
 }
 
-const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
 let assets: Promise<{ regular: string; bold: string; logo: string }> | null = null;
 
 function b64(buf: ArrayBuffer): string {
