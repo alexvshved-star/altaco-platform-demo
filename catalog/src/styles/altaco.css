@@ -16,7 +16,7 @@
   --a-sans: Arial, "Arimo", Helvetica, sans-serif;
 }
 
-body.altaco { margin: 0; background: #fff; color: var(--a-ink); font-family: var(--a-sans); }
+body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); font-family: var(--a-sans); }
 .altaco a { color: var(--a-gold); }
 .altaco a:hover { color: var(--a-gold-light); }
 .h9 { font-family: var(--a-black); font-weight: 900; }

@@ -5,7 +5,7 @@ import { absoluteUrl } from "@/lib/base";
 export const dynamic = "force-static";
 
 export function GET() {
-  const paths = ["/", "/pro-nas/", "/zayavka/", ...getMaterials().filter((m) => m.published).map((m) => `/katalog/${m.id}/`)];
+  const paths = ["/", "/pro-nas/", "/zayavka/", "/muzstone/", "/muzstone/vydy-kamenyu/", ...getMaterials().filter((m) => m.published).map((m) => `/katalog/${m.id}/`)];
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths.map((p) => `  <url><loc>${absoluteUrl(p)}</loc></url>`).join("\n")}
