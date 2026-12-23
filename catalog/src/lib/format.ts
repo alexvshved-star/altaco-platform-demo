@@ -3,8 +3,9 @@
 
 import type { Locale } from "../i18n";
 
-const eurUk = new Intl.NumberFormat("uk-UA", { style: "decimal", maximumFractionDigits: 2 });
-const eurEn = new Intl.NumberFormat("en-GB", { style: "decimal", maximumFractionDigits: 2 });
+// Ціни на сайті — цілими євро; точна ціна €/м² лишається в контракті й JSON-LD.
+const eurUk = new Intl.NumberFormat("uk-UA", { style: "decimal", maximumFractionDigits: 0 });
+const eurEn = new Intl.NumberFormat("en-GB", { style: "decimal", maximumFractionDigits: 0 });
 const eurF = (l: Locale) => (l === "en" ? eurEn : eurUk);
 const eur = eurUk;
 
@@ -46,10 +47,13 @@ export function slabPricing(
   pricePerM2: number | null,
   l: Locale = "uk",
   exactArea?: number,
+  quotedSlabPrice?: number,
 ): { areaDisplay: string | null; slabPriceDisplay: string | null } {
   const area = exactArea ?? slabAreaM2(slabSize);
   if (area == null) return { areaDisplay: null, slabPriceDisplay: null };
   const areaDisplay = l === "en" ? `${num2En.format(area)} m²` : `${num2.format(area)} м²`;
+  // Santa Margherita: ціна за сляб — та, що в «Онлайн склад», без перерахунку.
+  if (quotedSlabPrice) return { areaDisplay, slabPriceDisplay: `€${eurF(l).format(quotedSlabPrice)} ${l === "en" ? "/ slab" : "/ сляб"}` };
   if (exactArea != null || pricePerM2 == null || pricePerM2 <= 0) return { areaDisplay, slabPriceDisplay: null };
   // qty=1 для «ціна за сляб» на картці.
   return { areaDisplay, slabPriceDisplay: `€${eurF(l).format(slabTotal(area, 1, pricePerM2))} ${l === "en" ? "/ slab" : "/ сляб"}` };
