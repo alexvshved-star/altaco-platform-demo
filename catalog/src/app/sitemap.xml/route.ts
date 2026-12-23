@@ -10,7 +10,7 @@ export function GET() {
   paths.push("/muzstone/vyrobnytstvo/");
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[...paths, ...paths.map((p) => localePath("en", p))].map((p) => `  <url><loc>${absoluteUrl(p)}</loc></url>`).join("\n")}
+${["/katalog/", ...paths].flatMap(p => [p, localePath("en", p)]).map((p) => `  <url><loc>${absoluteUrl(p)}</loc></url>`).join("\n")}
 </urlset>
 `;
   return new Response(body, { headers: { "Content-Type": "application/xml; charset=utf-8" } });

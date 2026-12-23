@@ -1,0 +1,63 @@
+.home { font-size: 15px; color: #4c5158; line-height: 1.42; }
+.dark { background: var(--a-ink); color: white; }
+.hero { position: relative; isolation: isolate; min-height: clamp(430px,54.2vw,694px); display: flex; flex-direction: column; justify-content: flex-end; }
+.stream,.hero::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+.hero::after { content: ""; background: linear-gradient(transparent 20%, #0002 65%, #0009); }
+.hero h1 { margin: 0; width: 70%; position: absolute; top: 42%; left: 50%; transform: translate(-50%,-50%); }
+.hero svg { display: block; width: 100%; height: auto; }
+.actions { width: 100%; padding-bottom: 36px; display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+.tagline { display: flex; align-items: flex-end; text-shadow: 0 1px 4px #000; }
+.tagline strong { font-size: 28px; line-height: .98; padding: 5px 18px 6px 0; border-right: 2px solid var(--a-gold); }
+.tagline span { padding: 0 0 6px 18px; font-size: 12px; max-width: 158px; line-height: 1.18; }
+.buttons { display: grid; gap: 8px; }
+.buttons a,.more { font-size: 12px; text-align: center; padding: 8px 14px; }
+.buttons a:last-child { color: #fff !important; background: #11182055; }
+.section { padding-block: 36px 42px; }
+.section h2 { margin: 0; }
+.section h2 a { color: inherit; text-decoration: none; }
+.section p { margin: 18px 0 0; }
+.section p strong { font-size: 25px; line-height: 1; color: var(--a-gold-btn); }
+.texture { background-position: center; background-size: cover; }
+.texture h2,.partners strong { font-size: clamp(32px,5.4vw,58px); line-height: 1.04; }
+.partners h2 { color: var(--a-gold-text); font: inherit; text-transform: uppercase; }
+.partners strong { display: block; color: var(--a-gold-btn); text-transform: none; margin-bottom: 8px; }
+.logos { display: grid; grid-template-columns: 1fr .92fr 1.08fr; align-items: center; margin-top: 34px; }
+.logos img { box-sizing: border-box; width: 100%; padding: 0 10%; height: auto; }
+.logos img:first-child { padding-left: 0; }
+.logos img:nth-child(2) { border-inline: 1px solid #aaa; }
+.logos img:last-child { padding-right: 0; }
+.selection { border-block: 1px solid var(--a-line); }
+.italy { width: 110px; height: 8px; background: linear-gradient(90deg,#3fa142 33.3%,#fff 33.3% 66.6%,#e3262a 66.6%); }
+.grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 40px 56px; margin: 32px 0; }
+.grid a { color: #50545a; text-decoration: none; }
+.grid img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
+.grid a:is(:hover,:focus-visible) img { outline: 2px solid var(--a-gold); outline-offset: 5px; }
+.grid h3 { font-size: 19px; color: #73777d; margin: 20px 0 0; }
+.grid p { margin: 9px 0 0; font-size: 14px; }
+.selection .more { display: flex; max-width: 306px; margin: 0 auto; color: var(--a-gold-text) !important; }
+.gallery { position: relative; }
+.gallery img { display: block; aspect-ratio: 16/9; object-fit: cover; width: 100%; height: auto; }
+.gallery a { position: absolute; left: 5%; bottom: 15%; padding: 18px; max-width: 320px; border-radius: 10px; font-size: 13px; background: #ffffffe0; color: #694e22; text-decoration: none; }
+.gallery a:hover { background: #fff; color: #493512; }
+.gallery strong { display: block; text-transform: uppercase; margin-bottom: 6px; }
+.gallery button { display: grid; place-items: center; border: none; width: 46px; height: 48px; background: none; cursor: pointer; }
+.gallery .prev,.gallery .next { position: absolute; top: 43%; color: white; filter: drop-shadow(0 0 5px #000); }
+.prev { left: 2%; transform: rotate(180deg); }
+.next { right: 2%; }
+.dots { display: flex; justify-content: center; }
+.dots button::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--a-gold); }
+.dots [aria-pressed=true]::before { background: white; }
+@media(max-width:700px) {
+  .hero { min-height: 510px; }
+  .hero h1 { width: 82%; top: 31%; }
+  .actions { flex-direction: column; align-items: stretch; padding-bottom: 24px; }
+  .tagline { justify-content: center; }
+  .tagline strong { font-size: 23px; }
+  .section { padding-block: 30px; }
+  .section h2 { overflow-wrap: anywhere; }
+  .grid { grid-template-columns: 1fr; gap: 28px; }
+  .gallery img { aspect-ratio: 4/3; }
+  .gallery a { position: static; display: block; background: none; color: #e3e5e7; padding: 20px 24px 4px; }
+  .gallery strong { color: var(--a-gold-light); }
+  .gallery .prev,.gallery .next { top: calc(37.5vw - 24px); }
+}

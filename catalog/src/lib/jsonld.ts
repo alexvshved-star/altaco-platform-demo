@@ -80,7 +80,7 @@ export function breadcrumbJsonLd(m: Material, siteUrl: string): Record<string, u
     "@type": "BreadcrumbList",
     itemListElement: [
       { position: 1, ...item("Головна", withBase("/")) },
-      { position: 2, ...item("Каталог", withBase("/")) },
+      { position: 2, ...item("Каталог", withBase("/katalog/")) },
       { position: 3, ...item(m.name, m.url) },
     ].map((el, i) => ({ ...el, position: i + 1 })),
   };
@@ -134,7 +134,7 @@ export function collectionPageJsonLd(
     "@type": "CollectionPage",
     name: title,
     description,
-    url: home,
+    url: new URL(withBase("/katalog/"), siteUrl).href,
     inLanguage: "uk",
     isPartOf: { "@type": "WebSite", name: BUSINESS.name, url: home },
     mainEntity: {
