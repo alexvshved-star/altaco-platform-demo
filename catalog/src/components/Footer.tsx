@@ -1,22 +1,20 @@
 "use client";
-import { useState } from "react";
 import { Mark } from "./Brand";
+import { withBase } from "@/lib/base";
 import MailForm, { NameContact } from "./MailForm";
 import { BUSINESS } from "@/config";
 import { useLocale } from "@/i18n/useLocale";
 
 export default function Footer() {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const u = t.ui;
-  const [pres, setPres] = useState(false);
   const tel = BUSINESS.phone.replace(/[^+\d]/g, "");
   return (
     <footer id="contacts" className="site-footer">
       <div className="in">
         <div className="top">
           <Mark width={44} />
-          <button type="button" className="btn btn-line-dark" onClick={() => setPres(true)}>{u.presentation}</button>
-          {pres && <span role="status" style={{ fontSize: 13, color: "#9ea3aa" }}>{u.presentationNote}</span>}
+          <a className="btn btn-line-dark" href={withBase(`/pdf/ALTACO_presentation_${locale}.pdf`)} download={`ALTACO_presentation_${locale}.pdf`} type="application/pdf">{u.presentation}</a>
         </div>
         <div className="cols">
           <div className="contacts">

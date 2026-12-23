@@ -140,8 +140,7 @@ export const en: Dict = {
     sendMsg: "Send a message and our experts will contact you shortly.",
     send: "Send",
     sentNote: "We opened the letter in your mail app. Send it and a manager will reply.",
-    presentation: "Download the company presentation",
-    presentationNote: "The presentation file has not been added yet.",
+    presentation: "Download the company presentation (PDF)",
     aboutTitle: "About us",
     advTitle: "Our advantages",
     about: [
