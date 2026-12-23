@@ -1,5 +1,5 @@
 // Тексти Muz Stone — з макетів у папці ALTACO PLATFORM:
-// головна — PRAVKI 31.08 / sayt_Muz Stone_1.jpg; «Види каменю» — FINAL / sayt_Muz Stone_paga2.jpg.
+// головна — FINAL / sayt_Muz Stone_paga1.jpg; «Види каменю» — FINAL / sayt_Muz Stone_paga2.jpg.
 // Р-36: тексти-заглушки дизайнера замінено (описи під «Нашими роботами», повтор у «Сервіс та
 // підтримка»), блок прикладів-відгуків прибрано до появи справжніх. Англійська — muzEn нижче.
 
@@ -7,6 +7,7 @@ export const muz = {
   name: "MUZ STONE",
   nav: [
     { key: "home", label: "Головна", href: "/muzstone/" },
+    { key: "production", label: "Виробництво", href: "/muzstone/vyrobnytstvo/" },
     { key: "about", label: "Про нас", href: "/muzstone/#about" },
     { key: "stones", label: "Види каменю", href: "/muzstone/vydy-kamenyu/" },
     { key: "works", label: "Наші роботи", href: "/muzstone/#works" },
@@ -96,6 +97,7 @@ export const muzEn: MuzDict = {
   name: "MUZ STONE",
   nav: [
     { key: "home", label: "Home", href: "/muzstone/" },
+    { key: "production", label: "Production", href: "/muzstone/vyrobnytstvo/" },
     { key: "about", label: "About us", href: "/muzstone/#about" },
     { key: "stones", label: "Stone types", href: "/muzstone/vydy-kamenyu/" },
     { key: "works", label: "Our work", href: "/muzstone/#works" },
