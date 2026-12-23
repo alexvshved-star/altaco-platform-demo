@@ -1,6 +1,6 @@
 // Типи контракту даних ALTACO. Узгоджені з altaco_materials.schema.json.
 // Опціональні поля — заділ під майбутній багатий контракт (slab_groups, qty тощо):
-// модель приймає їх без переписування UI (PHASE1_BRIEF §0). Це НЕ заготовки в UI.
+// модель приймає їх без переписування UI. Це НЕ заготовки в UI.
 
 export type Availability = "InStock" | "PreOrder";
 
@@ -74,7 +74,7 @@ export interface Material {
   stockLocation: StockLocation;
   published: boolean;
   /** Впорядковані шляхи фото (1.jpg, 2.jpg…) за PHOTO_GUIDE.md; [] → плейсхолдер.
-   *  Сітка показує photos[0]; картка — усі (PHASE1_BRIEF §1). */
+   *  Сітка показує photos[0]; картка — усі. */
   photos: string[];
   origin?: string;
   color?: string;

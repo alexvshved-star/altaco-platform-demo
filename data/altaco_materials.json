@@ -67,18 +67,6 @@
       "published": true
     },
     {
-      "id": "mystic-grey",
-      "name": "Mystic Grey",
-      "type": "granite",
-      "line": "holovyne-labradorite",
-      "finish": "polished",
-      "price_eur_m2": 0,
-      "photo": "photos/mystic-grey.webp",
-      "tags": ["ukraine", "grey"],
-      "published": false,
-      "$comment": "published: false — поза переліком матеріалів користувача; без фото, у каталог не потрапляє"
-    },
-    {
       "id": "moon-rock",
       "name": "Moon Rock",
       "description": "Бразильський кварцит Bagnara з того самого родовища, що й Brown Silk, але в поперечному розпилі. Коричнева основа з округлими плямами — від світлих білуватих до темно-сірих — нагадує місячну поверхню, звідки й назва. Характер каменю стриманий, теплий і спокійний; доречний для інтер'єрних поверхонь, де потрібна природна, ненав'язлива фактура.",

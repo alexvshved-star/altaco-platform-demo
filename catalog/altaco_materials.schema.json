@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://altaco.example/schema/altaco_materials.schema.json",
   "title": "ALTACO materials core contract (demo 0.1.0)",
-  "description": "Схема НАПИСАНА під фактичний заморожений демо-контракт data/altaco_materials.json. Це артефакт агента, а не зміна даних. Білд падає, якщо дані не проходять схему (PHASE1_BRIEF §2). Поля майбутнього багатого контракту (slab_groups, qty_slabs тощо) дозволені як опціональні розширення, щоб білд не падав, коли дані виростуть.",
+  "description": "Схема НАПИСАНА під фактичний заморожений демо-контракт data/altaco_materials.json. Це артефакт агента, а не зміна даних. Білд падає, якщо дані не проходять схему. Поля майбутнього багатого контракту (slab_groups, qty_slabs тощо) дозволені як опціональні розширення, щоб білд не падав, коли дані виростуть.",
   "type": "object",
   "required": ["lines", "materials"],
   "additionalProperties": true,

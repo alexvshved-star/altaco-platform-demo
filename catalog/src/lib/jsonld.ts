@@ -1,4 +1,4 @@
-// JSON-LD Schema.org. ГЕНЕРУЄТЬСЯ з контракту, не пишеться руками (PHASE1_BRIEF §5):
+// JSON-LD Schema.org. ГЕНЕРУЄТЬСЯ з контракту, не пишеться руками:
 // ціна в розмітці фізично не може розійтися з ціною в DOM — обидві з priceForSchema().
 // Жодних draft/hidden у production JSON-LD (на вхід ідуть лише published-матеріали).
 

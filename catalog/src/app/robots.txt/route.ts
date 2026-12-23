@@ -1,4 +1,4 @@
-// robots.txt: AI-краулери НЕ блокуються — агентська видимість це канал продажів (PHASE1_BRIEF §5).
+// robots.txt: AI-краулери НЕ блокуються — агентська видимість це канал продажів.
 import { absoluteUrl } from "@/lib/base";
 
 export const dynamic = "force-static";

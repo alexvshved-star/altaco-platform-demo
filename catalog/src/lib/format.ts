@@ -1,4 +1,4 @@
-// ЄДИНА функція форматування цін (PHASE1_BRIEF §6). Значення беруться з контракту.
+// ЄДИНА функція форматування цін. Значення беруться з контракту.
 // Тест порівнює очікуваний рядок з DOM — тож формат живе рівно тут.
 
 const eur = new Intl.NumberFormat("uk-UA", {
@@ -12,7 +12,7 @@ export function formatPriceM2(value: number | null): string {
   return `€${eur.format(value)} / м²`;
 }
 
-/** Картка в сітці: «від €min / м²» (PHASE1_BRIEF §2). */
+/** Картка в сітці: «від €min / м²». */
 export function formatPriceFrom(value: number | null): string {
   if (value == null || value <= 0) return PRICE_ON_REQUEST;
   return `від €${eur.format(value)} / м²`;
