@@ -80,7 +80,7 @@ function firstSentence(text: string): string | undefined {
 
 function toPublic(m: Material, siteUrl: string): PublicMaterial {
   const colors = materialColors(m).map((v) => colorLabel(v));
-  const area = slabAreaM2(m.slabSize) ?? undefined;
+  const area = m.quotedSlab?.area ?? slabAreaM2(m.slabSize) ?? undefined;
   const priceSlab = area != null && m.priceFromEurM2 != null ? slabTotal(area, 1, m.priceFromEurM2) : null;
   const avail = availabilityStatus(m);
   const photo = m.photos[0] ?? null;
@@ -106,7 +106,7 @@ function toPublic(m: Material, siteUrl: string): PublicMaterial {
     ...(m.slabSize ? { size: `${m.slabSize.h} × ${m.slabSize.w} мм` } : {}),
     ...(area != null ? { area_m2: area } : {}),
     price_m2: m.priceFromEurM2,
-    price_slab: priceSlab,
+    price_slab: m.quotedSlab ? null : priceSlab,
     currency: "EUR" as const,
     availability: m.availability,
     availability_status: avail.status,

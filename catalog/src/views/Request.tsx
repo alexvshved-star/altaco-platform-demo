@@ -16,7 +16,7 @@ export default function Request({ locale }: { locale: Locale }) {
   const items: RequestItem[] = getMaterials()
     .filter((m) => m.priceFromEurM2 && m.slabSize)
     .map((m) => {
-      const area = slabAreaM2(m.slabSize)!;
+      const area = m.quotedSlab?.area ?? slabAreaM2(m.slabSize)!;
       const sc = getShowcase(m.id);
       return {
         id: m.id,
@@ -29,10 +29,10 @@ export default function Request({ locale }: { locale: Locale }) {
         finish: m.finishes.map((f) => finishLabel(f, locale)).join(", "),
         coll: m.lineName,
         format: `${m.slabSize!.h} × ${m.slabSize!.w}${m.thicknesses_mm.length ? ` × ${m.thicknesses_mm.join("/")} ${t.ui.mm}` : ` ${t.ui.mm}`}`,
-        thick: m.thicknesses_mm.join(", "),
+        thick: m.quotedSlab ? `${m.slabSize!.h} × ${m.slabSize!.w} × ${m.thicknesses_mm.join("/")}` : m.thicknesses_mm.join(", "),
         area,
         price: m.priceFromEurM2!,
-        slab: slabTotal(area, 1, m.priceFromEurM2!),
+        slab: m.quotedSlab?.price ?? slabTotal(area, 1, m.priceFromEurM2!),
         stock: m.stockLocation !== "on_order",
         city: m.stockLocation === "dnipro" ? t.ui.city.dnipro : t.ui.city.kyiv,
         step: m.line === "santa-margherita" ? 0.5 : 1,
