@@ -1,45 +1,78 @@
-// «Хто ми» з блоків макета ПРАВКИ (головна): шапка з мохом, текст, «Наші переваги».
-// Текст — з сайту ALTACO (aquamarine-fairy) і слів Олександра, замість lorem із макета (Р-36).
-import MossHero from "@/components/MossHero";
+// FINAL / sayt_ALTACO_page4. Текст про сторонній шоурум у макеті замінено фактами ALTACO.
+import { Wordmark, Mark } from "@/components/Brand";
 import JsonLd from "@/components/JsonLd";
 import { organizationJsonLd } from "@/lib/jsonld";
-import { withBase, SITE_URL } from "@/lib/base";
+import { absoluteUrl, withBase } from "@/lib/base";
 import { pageMeta } from "@/lib/meta";
 import { getT, type Locale } from "@/i18n";
+import s from "./About.module.css";
+
+const content = {
+  uk: {
+    director: "Олександр Швед",
+    role: "Директор",
+    experience: "17+ років на ринку",
+    title: ["Елегантність", "унікальної", "продукції"],
+    stone: "Ми продаємо матеріали, багаті на енергію та елегантність, для приватних будинків, готелів, магазинів та інтер’єрів.",
+    catalogue: "Курований каталог слябів",
+  },
+  en: {
+    director: "Alexander Shved",
+    role: "Director",
+    experience: "17+ years on the market",
+    title: ["The elegance", "of unique", "materials"],
+    stone: "We supply stone that brings energy and elegance to private homes, hotels, shops and interiors.",
+    catalogue: "A curated slab catalogue",
+  },
+};
 
 export const aboutMeta = (locale: Locale) => {
   const t = getT(locale);
-  return pageMeta({ title: `${t.ui.aboutTitle} | ${t.site.name}`, description: `ALTACO ${t.ui.about[0]}`.slice(0, 200), path: "/pro-nas/", locale });
+  return pageMeta({ title: `${t.ui.aboutTitle} | ${t.site.name}`, description: `ALTACO ${t.ui.about[0]}`.slice(0, 200), path: "/pro-nas/", image: "/img/sculpture.webp", locale });
 };
 
 export default function About({ locale }: { locale: Locale }) {
   const t = getT(locale);
+  const c = content[locale];
   return (
-    <div lang={t.htmlLang}>
-      {locale === "uk" && <JsonLd blocks={[organizationJsonLd(`${SITE_URL}/`)]} />}
-      <MossHero logo={false} locale={locale} />
-      <main className="wrap" style={{ paddingTop: 28, paddingBottom: 56 }}>
+    <main className={s.about} lang={locale}>
+      {locale === "uk" && <JsonLd blocks={[organizationJsonLd(absoluteUrl("/"))]} />}
+      <div className={s.banner}>
+        <div className="wide" style={{ backgroundImage: `url(${withBase("/img/granite.webp")})` }}>
+          <Wordmark label="ALTACO" width={892} fill="#fff" />
+        </div>
+      </div>
+      <div className={`wrap ${s.intro}`}>
         <h1 className="ghost">{t.ui.aboutTitle}</h1>
-        <p style={{ margin: "22px 0 0", fontSize: 15, lineHeight: 1.55, color: "#4c5158" }}>
-          <span className="h9" style={{ fontSize: 26, color: "#9c7d43" }}>Altaco</span> {t.ui.about[0]}
-        </p>
-        <p style={{ margin: "14px 0 0", fontSize: 15, lineHeight: 1.55, color: "#4c5158" }}>{t.ui.about[1]}</p>
-      </main>
-      <div style={{ background: "#111820" }}>
-        <section className="adv" aria-labelledby="adv-h" style={{ backgroundImage: `url(${withBase("/img/adv-texture.webp")})` }}>
-          <div className="wrap" style={{ paddingTop: 40, paddingBottom: 48 }}>
-            <h2 id="adv-h" className="h9" style={{ margin: 0, fontSize: "clamp(34px, 6vw, 56px)", lineHeight: 1.05, color: "#f3f4f5" }}>{t.ui.advTitle}</h2>
-            <div className="adv-grid">
-              {t.ui.advs.map((a) => (
-                <div className="adv-item" key={a.n}>
-                  <span className="n h9">{a.n}</span>
-                  <span className="t"><span>{a.l.map((x, i) => <span key={i}>{x}<br /></span>)}</span><i aria-hidden /></span>
-                </div>
-              ))}
-            </div>
+        <p><strong className="h9">Altaco</strong> {t.ui.about[0]}</p>
+        <section className={s.profile}>
+          <img className={s.portrait} src={withBase("/img/director.webp")} width="750" height="750" alt={c.director} />
+          <div>
+            <h2 className="h9">{c.director}</h2>
+            <span>{c.role}</span>
+            <p>{t.ui.about[1]}</p>
+            <p>{c.experience}</p>
+            <div className={s.flourish}><Mark width={54} /></div>
           </div>
         </section>
       </div>
-    </div>
+      <div className={s.dark}>
+        <section className={s.poster} style={{ backgroundImage: `linear-gradient(180deg,rgba(0,0,0,.52),transparent 55%,rgba(0,0,0,.25)),url(${withBase("/img/sculpture.webp")})` }}>
+          <div>
+            <h2 className="h9">{c.title.map(line => <span key={line}>{line}</span>)}</h2>
+            <p>{c.stone}</p>
+          </div>
+          <a href="#atelier" className={s.atelier}>
+            <strong className="h9">Stone<br />Interiors<br />Atelier</strong>
+            <span>{t.hero.subtitle}</span>
+          </a>
+        </section>
+        <section id="atelier" className={`wrap ${s.note}`}>
+          <h2 className="h9">Stone · Interiors · Atelier</h2>
+          <h3 className="h9">{c.catalogue}</h3>
+          <p>{t.catalog.intro}</p>
+        </section>
+      </div>
+    </main>
   );
 }

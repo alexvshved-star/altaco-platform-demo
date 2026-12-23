@@ -1,0 +1,30 @@
+.about { color: #4c5158; font-size: 15px; line-height: 1.48; }
+.banner { background: var(--a-ink); }
+.banner div { width: 100%; display: grid; grid-template-columns: minmax(0,1fr); place-items: center; background-size: cover; aspect-ratio: 2560/844; min-height: 220px; }
+.banner svg { display: block; max-width: 100%; width: 70%; height: auto; }
+.intro { padding-block: 44px 56px; }
+.intro p { margin: 20px 0 0; }
+.intro strong, .profile h2 { color: var(--a-gold-btn); font-size: 26px; line-height: 1.16; }
+.profile { margin-top: clamp(28px,5vw,68px); display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 56px; }
+.portrait { width: 100%; height: auto; border-radius: 15px; }
+.profile h2 { margin: 6px 0 4px; }
+.profile span { color: #757a80; font-size: 18px; }
+.profile p { margin-top: 16px; }
+.flourish { margin-top: 28px; text-align: right; }
+.dark { color: white; background: linear-gradient(#fff 0 6%, var(--a-ink) 6%); }
+.poster { max-width: 968px; min-height: min(139vw,1347px); box-sizing: border-box; margin: 0 auto; padding: clamp(26px,4vw,52px) clamp(24px,6vw,76px); display: flex; flex-direction: column; justify-content: space-between; gap: 156px; background: #141719 center/cover; }
+.poster h2,.note h2 { margin: 0; font-size: clamp(29px,5.3vw,50px); line-height: 1.04; }
+.poster h2 span,.atelier span { display: block; }
+.poster p { max-width: 390px; line-height: 1.4; }
+.poster .atelier { width: 155px; padding-left: 14px; border-left: 2px solid var(--a-gold); text-decoration: none; color: #fff; text-shadow: 0 1px 4px #111; }
+.atelier strong { display: block; font-size: 26px; line-height: .99; }
+.atelier span { margin-top: 14px; font-size: 12px; line-height: 1.25; }
+.note { padding-block: 60px 72px; }
+.note h2,.note h3 { color: var(--a-gold); }
+.note h3 { font-size: clamp(19px,2.8vw,25px); margin: 10px 0; }
+.note p { margin: 18px 0 0; }
+@media(max-width:660px){
+  .intro,.note { padding-block: 32px; }
+  .profile { grid-template-columns: 1fr; gap: 18px; }
+  .poster { min-height: 700px; }
+}
