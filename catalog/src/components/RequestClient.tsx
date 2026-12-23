@@ -40,12 +40,16 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
   const client = useRef<HTMLInputElement>(null);
   const [channel, setChannel] = useState("");
 
-  const drop = (next: Pdf["state"]) => {
+  // Після повторної зміни підказка залишається, доки не сформовано нове КП.
+  useEffect(() => {
+    if (pdf.state === "ready") return () => URL.revokeObjectURL(pdf.url);
+  }, [pdf]);
+
+  const drop = (next: "stale" | "idle") => {
     ticket.current++;
     setPdf((p) => {
-      if (p.state === "ready") URL.revokeObjectURL(p.url);
-      const had = p.state === "ready" || p.state === "building";
-      return { state: next === "stale" && !had ? "idle" : next } as Pdf;
+      const had = p.state === "ready" || p.state === "building" || p.state === "stale";
+      return { state: next === "stale" && !had ? "idle" : next };
     });
     setShareMsg("");
   };
@@ -107,12 +111,14 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
   async function share() {
     if (pdf.state !== "ready" || sharing.current) return;
     const sent = pdf.file;
+    const version = ticket.current;
+    setShareMsg("");
     sharing.current = true;
     try {
       await navigator.share({ files: [sent as File] });
-      setShareMsg(u.pdfShared);
+      if (version === ticket.current) setShareMsg(u.pdfShared);
     } catch (e) {
-      if (!(e instanceof DOMException && e.name === "AbortError")) setShareMsg(u.pdfShareFail);
+      if (version === ticket.current && !(e instanceof DOMException && e.name === "AbortError")) setShareMsg(u.pdfShareFail);
     } finally {
       sharing.current = false;
     }
@@ -148,7 +154,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
                   <Link href={m.path} aria-label={m.name} style={{ flex: "0 0 auto", display: "block", borderRadius: 10 }}><img src={m.img} alt="" /></Link>
                   <span className="info">
                     <Link href={m.path} className="h9" style={{ fontSize: 17, color: "#7d8086", textDecoration: "none" }}>{m.name}</Link>
-                    <span className="small-up">{[m.type, m.finish, m.thick ? `${m.thick} мм` : ""].filter(Boolean).join(" · ")}</span>
+                    <span className="small-up">{[m.type, m.finish, m.thick ? `${m.thick} ${u.mm}` : ""].filter(Boolean).join(" · ")}</span>
                     <span className="small-up" style={{ color: m.stock ? "#111820" : "#d1102a" }}>{m.stock ? `${u.inStock} · ${m.city}` : u.onOrder}</span>
                     <span style={{ fontSize: 13, color: "#5e636a" }}>{eur(m.slab)} {u.perSlab} · {eur(m.price)} {u.perM2}</span>
                   </span>
@@ -213,7 +219,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
             extra={() => lines.map((l, i) => `${i + 1}. ${l.m.name}: ${num(l.q)} ${u.mailSl} × ${eur(l.m.slab)} = ${eur(lineTotal(l.m, l.q))}`).join("\n") + (lines.length ? `\n${u.mailTotal}: ${eur(total)}` : "")}
           >
             <div className="two">
-              <label>{u.name}<input type="text" name="name" autoComplete="name" ref={client} /></label>
+              <label>{u.name}<input type="text" name="name" autoComplete="name" ref={client} onChange={() => drop("stale")} /></label>
               <label>{u.contact}<input type="text" name="contact" autoComplete="tel" /></label>
             </div>
             <fieldset style={{ margin: 0, padding: 0, border: 0 }}>
