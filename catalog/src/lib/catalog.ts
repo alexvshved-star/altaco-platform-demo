@@ -4,7 +4,7 @@
 // єдиним джерелом істини в ../data і пройти grep `import.*altaco_materials лише в src/lib/`.
 
 import { existsSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import path from "node:path";
 import { SHOW_DRAFTS } from "../config";
 import { withBase } from "./base";
 import type {
@@ -19,15 +19,14 @@ import type {
 
 // DATA_FILE — лише для тестових білдів (test-marketplace) з тимчасовою КОПІЄЮ контракту;
 // канон у production — завжди ../data/altaco_materials.json.
-const DATA_URL = process.env.DATA_FILE
-  ? new URL(`file://${process.env.DATA_FILE}`)
-  : new URL("../../../data/altaco_materials.json", import.meta.url);
+// Next.js збирає з робочої теки catalog/, тож шляхи — від process.cwd().
+const DATA_PATH = process.env.DATA_FILE ?? path.join(process.cwd(), "..", "data", "altaco_materials.json");
 // Фото: файлова система — source of truth (CLAUDE.md №2, PHOTO_GUIDE.md).
 // Лежать у catalog/public/photos/{id}/ і потрапляють у білд як /photos/{id}/...
-const PHOTOS_DIR = new URL("../../public/photos/", import.meta.url);
+const PHOTOS_DIR = path.join(process.cwd(), "public", "photos");
 
 function loadContract(): RawContract {
-  const raw = readFileSync(fileURLToPath(DATA_URL), "utf-8");
+  const raw = readFileSync(DATA_PATH, "utf-8");
   return JSON.parse(raw) as RawContract;
 }
 
@@ -58,7 +57,7 @@ const MAX_PHOTOS = 8;
 function findPhoto(id: string, n: number): string | null {
   for (const ext of ["webp", "jpg", "jpeg"]) {
     const rel = `${id}/${n}.${ext}`;
-    if (existsSync(fileURLToPath(new URL(rel, PHOTOS_DIR)))) return withBase(`/photos/${rel}`);
+    if (existsSync(path.join(PHOTOS_DIR, rel))) return withBase(`/photos/${rel}`);
   }
   return null;
 }
@@ -101,7 +100,7 @@ function normalize(m: RawMaterial): Material {
     color: m.color,
     slabSize: m.slab_size_mm,
     description: m.description ?? "",
-    url: withBase(`/katalog/${m.id}`),
+    url: withBase(`/katalog/${m.id}/`),
   };
 }
 

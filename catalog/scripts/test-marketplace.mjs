@@ -1,8 +1,8 @@
 // Marketplace-ready тест (PHASE1_BRIEF §6):
-// 1) тимчасова КОПІЯ контракту + матеріал НОВОЇ лінії → повний білд → у dist
+// 1) тимчасова КОПІЯ контракту + матеріал НОВОЇ лінії → повний білд → у out/
 //    зʼявляються нова секція-фасет і нова картка БЕЗ зміни коду;
 // 2) grep: import-и altaco_materials лише в src/lib/ — компоненти не читають JSON напряму.
-// Реальний data/altaco_materials.json і робочий dist/ не змінюються (окремий outDir).
+// Реальний data/altaco_materials.json і робочий out/ не змінюються (окремий distDir).
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -53,12 +53,14 @@ extended.materials.push({
 });
 const copyPath = path.join(tmp, "altaco_materials.json");
 writeFileSync(copyPath, JSON.stringify(extended, null, 2));
-const outDir = path.join(tmp, "dist");
+// Next.js зі статичним експортом кладе результат у distDir (відносно catalog/), тож окрема тека.
+const distRel = ".next-marketplace-test";
+const outDir = path.join(root, distRel);
 
 try {
-  execFileSync("npx", ["astro", "build", "--outDir", outDir], {
+  execFileSync("npx", ["next", "build"], {
     cwd: root,
-    env: { ...process.env, DATA_FILE: copyPath },
+    env: { ...process.env, DATA_FILE: copyPath, NEXT_DIST_DIR: distRel },
     stdio: "pipe",
   });
   pass("білд на розширеній копії контракту пройшов без зміни коду");
@@ -79,12 +81,13 @@ if (failures === 0) {
     : fail("сторінка нового матеріалу НЕ згенерована");
 }
 
-// ── 3. Інваріанти: реальні дані й робочий dist недоторкані ──
+// ── 3. Інваріанти: реальні дані й робочий out/ недоторкані ──
 readFileSync(realData, "utf-8") === realBefore
   ? pass("data/altaco_materials.json не змінився")
   : fail("реальний контракт ЗМІНИВСЯ");
 
 rmSync(tmp, { recursive: true, force: true });
+rmSync(outDir, { recursive: true, force: true });
 
 if (failures > 0) {
   console.error(`\nMarketplace-ready тест провалено: ${failures}.`);

@@ -91,7 +91,7 @@ test.describe("Каталог", () => {
     await page.goto("/");
     for (const m of published) {
       const card = page.locator(`.material-card[data-id="${m.id}"]`);
-      await expect(card.locator('[data-role="price"]')).toHaveText(expectedGridPrice(m));
+      await expect(card.locator('[data-role="price"]')).toHaveAttribute("data-price-text", expectedGridPrice(m));
     }
   });
 });

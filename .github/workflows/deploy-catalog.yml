@@ -43,7 +43,7 @@ jobs:
 
       - run: npm ci
 
-      # validate (схема+integrity) → astro build → контроль публічних артефактів.
+      # validate (схема+integrity) → next build (статичний експорт у out/) → контроль публічних артефактів.
       - run: npm run build
 
       - name: Configure Pages
@@ -53,7 +53,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: catalog/dist
+          path: catalog/out
 
   deploy:
     needs: build

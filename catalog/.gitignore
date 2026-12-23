@@ -1,6 +1,9 @@
 node_modules/
-dist/
-.astro/
+out/
+.next/
+next-env.d.ts
+*.tsbuildinfo
 test-results/
 playwright-report/
 *.log
+.next-marketplace-test/
