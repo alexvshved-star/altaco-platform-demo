@@ -136,7 +136,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
         {cart !== null && lines.length === 0 && (
           <div className="cart-empty" data-empty>
             <span style={{ fontSize: 15, color: "#4c5158" }}>{u.requestEmpty}</span>
-            <Link className="btn btn-line" href={localePath(locale, "/")}>{u.toCatalog}</Link>
+            <Link className="btn btn-line" href={localePath(locale, "/katalog/")}>{u.toCatalog}</Link>
           </div>
         )}
 
@@ -182,7 +182,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
             </div>
             {orderOnly.length > 0 && <p className="msg err" style={{ fontSize: 12, marginTop: 12 }}>{u.orderOnlyNote.replace("{names}", orderOnly.join(", "))}</p>}
             <div className="btn-row">
-              <Link className="btn btn-line" href={localePath(locale, "/")}>{u.addMore}</Link>
+              <Link className="btn btn-line" href={localePath(locale, "/katalog/")}>{u.addMore}</Link>
               <button type="button" className="btn btn-gold" data-make onClick={make} disabled={pdf.state === "building"}>{u.makeKp}</button>
             </div>
             <p style={{ margin: "10px 0 0", fontSize: 12, lineHeight: 1.45, color: "#7d8086" }}>{u.kpRules}</p>

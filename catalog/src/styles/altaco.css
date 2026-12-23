@@ -43,8 +43,8 @@ body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); fo
 .site-header { background: var(--a-ink); position: relative; z-index: 5; }
 .site-header .bar { max-width: 1280px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .site-header .home { display: flex; align-items: center; min-height: 44px; }
-.nav-desk { display: flex; align-items: stretch; min-height: 52px; font-size: 11px; letter-spacing: 0.34em; text-transform: uppercase; }
-.nav-desk > * { display: flex; align-items: center; padding: 0 14px; color: var(--a-gold); text-decoration: none; border-left: 1px solid transparent; border-right: 1px solid transparent; }
+.nav-desk { display: flex; align-items: stretch; min-height: 52px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; }
+.nav-desk > * { display: flex; align-items: center; padding: 0 clamp(7px,1vw,14px); white-space: nowrap; color: var(--a-gold); text-decoration: none; border-left: 1px solid transparent; border-right: 1px solid transparent; }
 .nav-desk > a[aria-current="page"] { color: #fff; border-color: var(--a-gold); }
 .nav-desk .langs { padding: 0 0 0 16px; gap: 2px; }
 .langs a, .langs-mob a { text-decoration: none; padding: 0 6px; min-height: 44px; display: inline-flex; align-items: center; }
@@ -57,7 +57,7 @@ body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); fo
 .badge { min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #5e636a; color: var(--a-ink); font-size: 11px; letter-spacing: 0; display: flex; align-items: center; justify-content: center; }
 .badge.on { background: var(--a-gold); }
 .burger { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; background: none; cursor: pointer; padding: 0; }
-.menu-mob { position: absolute; left: 0; right: 0; top: 100%; display: flex; flex-direction: column; padding: 6px 16px 18px; background: var(--a-ink); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25); font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase; }
+.menu-mob { box-sizing: border-box; max-height: calc(100dvh - 48px); overflow-y: auto; position: absolute; left: 0; right: 0; top: 100%; display: flex; flex-direction: column; padding: 6px 16px 18px; background: var(--a-ink); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25); font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase; }
 .menu-mob[hidden] { display: none; }
 .menu-mob > * { padding: 9px 0; color: var(--a-gold); text-decoration: none; }
 .menu-mob > .sub { padding-left: 16px; }
@@ -72,9 +72,12 @@ body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); fo
 .hero-desk .logo { position: relative; display: block; margin: 0 auto; max-width: 52%; height: auto; }
 .hero-mob .logo { position: relative; max-width: 72%; height: auto; }
 
-@media (max-width: 760px) {
+@media (min-width: 1101px) { .menu-mob { display: none; } }
+@media (max-width: 1100px) {
   .nav-desk { display: none; }
   .nav-mob { display: flex; }
+}
+@media (max-width: 760px) {
   .hero-desk { display: none; }
   .hero-mob { display: flex; }
   .site-header .bar { min-height: 40px; }

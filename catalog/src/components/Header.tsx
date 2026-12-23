@@ -1,7 +1,7 @@
 "use client";
 // Шапка за макетами FINAL; на телефоні — як на aquamarine-fairy (бургер + «Заявка»). Перемикач UK/EN (Р-36).
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Wordmark } from "./Brand";
 import { useCart } from "./useCart";
@@ -15,8 +15,9 @@ export default function Header() {
   const { locale, t } = useLocale();
   const p = localeOf(full) === "en" ? full.replace(/^\/en(?=\/|$)/, "") || "/" : full;
   const L = (path: string) => localePath(locale, path);
-  const current: NavKey = p.startsWith("/pro-nas") ? "about" : p.startsWith("/zayavka") ? "request" : p === "/" || p.startsWith("/katalog") ? "catalog" : undefined;
+  const current: NavKey = p.startsWith("/pro-nas") ? "about" : p.startsWith("/zayavka") ? "request" : p.startsWith("/katalog") ? "catalog" : undefined;
   const [open, setOpen] = useState(false);
+  useEffect(() => { setOpen(false); }, [full]);
   const n = useCart()?.length ?? 0;
   const u = t.ui;
   const cur = (k: NavKey) => (current === k ? ("page" as const) : undefined);
@@ -27,15 +28,15 @@ export default function Header() {
     </span>
   );
   return (
-    <header className="site-header">
+    <header className="site-header" onKeyDown={e => { if (e.key === "Escape") setOpen(false); }}>
       <div className="bar">
-        <Link href={L("/")} className="home" aria-label={u.homeAria}><Wordmark width={110} /></Link>
+        <Link href={L("/")} className="home" aria-label={t.site.name}><Wordmark width={110} /></Link>
         <nav className="nav-desk" aria-label={u.menu}>
-          <span>{u.navCollab}</span>
+          <Link href={L("/#collaboration")}>{u.navCollab}</Link>
+          <Link href={L("/muzstone/")}>Muz Stone</Link>
           <Link href={L("/pro-nas/")} aria-current={cur("about")}>{u.navAbout}</Link>
-          <Link href={L("/")} aria-current={cur("catalog")}>{u.navCatalog}</Link>
-          <span>{u.navDesign}</span>
-          <span>{u.navReviews}</span>
+          <Link href={L("/katalog/")} aria-current={cur("catalog")}>{u.navCatalog}</Link>
+          <Link href={L("/#design")}>{u.navDesign}</Link>
           <a href="#contacts">{u.navContacts}</a>
           <Link href={L("/zayavka/")} aria-current={cur("request")}>{u.navRequest} · <span data-cart-count>{n}</span></Link>
           {lang("langs")}
@@ -51,15 +52,15 @@ export default function Header() {
           </button>
         </div>
       </div>
-      <nav id="menu-mob" className="menu-mob" aria-label={u.menu} hidden={!open}>
+      <nav id="menu-mob" className="menu-mob" aria-label={u.menu} hidden={!open} onClick={() => setOpen(false)}>
+        <Link href={L("/#collaboration")}>{u.navCollab}</Link>
         <Link href={L("/muzstone/")}>{u.menuMuzstone}</Link>
-        <span className="sub">{u.menuServices}</span>
+        <Link className="sub" href={L("/muzstone/#services")}>{u.menuServices}</Link>
         <Link className="sub" href={L("/muzstone/vydy-kamenyu/")}>{u.menuStones}</Link>
-        <span className="sub">{u.menuProduction}</span>
+        <Link className="sub" href={L("/muzstone/vyrobnytstvo/")}>{u.menuProduction}</Link>
         <Link href={L("/pro-nas/")} aria-current={cur("about")}>{u.navAbout}</Link>
-        <Link href={L("/")} aria-current={cur("catalog")}>{u.navCatalog}</Link>
-        <span>{u.navDesign}</span>
-        <span>{u.navReviews}</span>
+        <Link href={L("/katalog/")} aria-current={cur("catalog")}>{u.navCatalog}</Link>
+        <Link href={L("/#design")}>{u.navDesign}</Link>
         <Link href={L("/zayavka/")} aria-current={cur("request")}>{u.navRequest} · {n}</Link>
         <a href="#contacts" onClick={() => setOpen(false)}>{u.navContacts}</a>
         {lang("langs-mob")}

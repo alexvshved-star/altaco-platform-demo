@@ -38,13 +38,13 @@ function expectedCardPrice(m: RawMaterial): string {
 
 test.describe("Каталог", () => {
   test("рендерить рівно стільки карток, скільки published у JSON", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/katalog/");
     await expect(page.locator(".material-card")).toHaveCount(published.length);
     await expect(page.locator('[data-role="count"]')).toContainText(String(published.length));
   });
 
   test("кожен фільтр звужує видачу; комбінація = перетин; скинути повертає все", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/katalog/");
     const visibleCards = page.locator('.material-card:not([style*="display: none"])');
 
     const facets = await page.locator("[data-facet]").all();
@@ -88,7 +88,7 @@ test.describe("Каталог", () => {
   });
 
   test("ціни в сітці — через єдиний формат з контракту («від €min» / «Ціна за запитом»)", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/katalog/");
     for (const m of published) {
       const card = page.locator(`.material-card[data-id="${m.id}"]`);
       await expect(card.locator('[data-role="price"]')).toHaveAttribute("data-price-text", expectedGridPrice(m));

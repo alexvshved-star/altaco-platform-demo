@@ -1,3 +1,3 @@
-import CatalogHome, { catalogMeta } from "@/views/CatalogHome";
-export const metadata = catalogMeta("en");
-export default function Page() { return <CatalogHome locale="en" />; }
+import Home, { homeMeta } from "@/views/Home";
+export const metadata = homeMeta("en");
+export default function Page() { return <Home locale="en" />; }

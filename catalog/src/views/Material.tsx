@@ -103,7 +103,7 @@ export default function MaterialView({ id, locale }: { id: string; locale: Local
       </div>
 
       <main className="wrap" style={{ paddingTop: 24, paddingBottom: 40 }}>
-        <nav aria-label={t.ui.breadcrumbAria} style={{ marginBottom: 6 }}><Link href={localePath(locale, "/")} className="ulink" style={{ display: "inline-flex", alignItems: "center", minHeight: 40 }}>{t.ui.back}</Link></nav>
+        <nav aria-label={t.ui.breadcrumbAria} style={{ marginBottom: 6 }}><Link href={localePath(locale, "/katalog/")} className="ulink" style={{ display: "inline-flex", alignItems: "center", minHeight: 40 }}>{t.ui.back}</Link></nav>
         <p className="ghost" aria-hidden>{t.ui.specs}</p>
         <div className="spec-grid">
           {gallery.length ? <Gallery photos={gallery} alt={imageAlt(m, locale)} /> : <MaterialImage material={m} className="sq" />}
