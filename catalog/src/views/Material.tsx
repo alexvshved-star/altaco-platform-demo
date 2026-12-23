@@ -94,7 +94,7 @@ export default function MaterialView({ id, locale }: { id: string; locale: Local
               <span className="dim" aria-hidden />
               <div className="title" aria-hidden>
                 <span className="n h9">{m.name}</span>
-                <span className="k">{`${m.lineName} · ${typeLabel(m.type)}`}</span>
+                <span className="k">{`${m.lineName} · ${typeLabel(m.type, locale)}`}</span>
               </div>
             </>
           )}
