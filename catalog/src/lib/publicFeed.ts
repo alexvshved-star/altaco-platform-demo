@@ -1,4 +1,4 @@
-// Публічна проєкція контракту → /catalog.json (PHASE1_BRIEF §5).
+// Публічна проєкція контракту → /catalog.json.
 // Тільки published. ЛИШЕ безпечні публічні поля. Жодних внутрішніх (qty_slabs,
 // notes_internal, todo_manual, $comment*, availability_overlay, закупівельні ціни тощо).
 // Той самий фід їсть консультант Фази 2 і зовнішні агенти (GPTBot/ClaudeBot/PerplexityBot).

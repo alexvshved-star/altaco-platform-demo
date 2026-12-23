@@ -1,5 +1,5 @@
 // Сторінка матеріалу за макетом FINAL page2. Генерується лише для видимих позицій;
-// решта — 404 (dynamicParams = false), як і раніше (PHASE1_BRIEF §6).
+// решта — 404 (dynamicParams = false), як і раніше.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import MaterialImage from "@/components/MaterialImage";

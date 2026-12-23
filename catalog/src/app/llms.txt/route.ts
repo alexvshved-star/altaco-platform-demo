@@ -1,4 +1,4 @@
-// /llms.txt — орієнтир для AI-агентів (PHASE1_BRIEF §5): хто такий ALTACO,
+// /llms.txt — орієнтир для AI-агентів: хто такий ALTACO,
 // що на сайті, лінк на живий машинний фід.
 import { BUSINESS } from "@/config";
 import { getPublishedMaterials, getLines } from "@/lib/catalog";

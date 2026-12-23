@@ -1,4 +1,4 @@
-// Конфіг збірки. SHOW_DRAFTS живе тут (PHASE1_BRIEF §2).
+// Конфіг збірки. SHOW_DRAFTS живе тут.
 // У production build — завжди false: draft/не-published ніколи не потрапляють у публічні артефакти.
 
 const isProd = process.env.NODE_ENV === "production";

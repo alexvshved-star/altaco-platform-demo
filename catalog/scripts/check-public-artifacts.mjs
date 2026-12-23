@@ -1,4 +1,4 @@
-// Пост-білд контроль публічних артефактів (PHASE1_BRIEF §2, §5, §6):
+// Пост-білд контроль публічних артефактів:
 // 1) grep out/ на внутрішні поля (qty_slabs, notes_internal, todo_manual) і не-published id;
 // 2) /catalog.json валідний проти catalog.public.schema.json, без внутрішніх ключів;
 // 3) /llms.txt існує і посилається на живий фід;

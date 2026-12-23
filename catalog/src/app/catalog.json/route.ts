@@ -1,4 +1,4 @@
-// Публічний машинний фід /catalog.json (PHASE1_BRIEF §5): тільки published, без внутрішніх полів.
+// Публічний машинний фід /catalog.json: тільки published, без внутрішніх полів.
 import { buildPublicFeed } from "@/lib/publicFeed";
 import { SITE_URL } from "@/lib/base";
 

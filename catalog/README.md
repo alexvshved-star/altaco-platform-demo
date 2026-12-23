@@ -5,8 +5,7 @@ Next.js 15 (App Router) + TypeScript, статичний експорт (`output
 Вигляд — за макетами FINAL (ALTACO PLATFORM) і брендбуком 2025; сторінки: каталог `/`, матеріал `/katalog/{id}/`,
 «Хто ми» `/pro-nas/`, заявка з КП у PDF `/zayavka/` (DECISIONS Р-31…Р-33).
 
-Документи сесії: правила — `CLAUDE.md`, ТЗ — `PHASE1_BRIEF.md`, журнал рішень — `DECISIONS.md`,
-прогін чеклісту — `ACCEPTANCE.md`, фотоконвенція — `PHOTO_GUIDE.md`, макети — `docs-mockups/`.
+Документи: правила — `CLAUDE.md`, журнал рішень — `DECISIONS.md`, фотоконвенція — `PHOTO_GUIDE.md`.
 
 ## Команди
 

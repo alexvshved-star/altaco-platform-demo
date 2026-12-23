@@ -1,4 +1,4 @@
-// Smoke-тести acceptance-чеклісту (PHASE1_BRIEF §5–6).
+// Smoke-тести acceptance-чеклісту.
 // Очікування рахуються з КОНТРАКТУ даних, не з фікстур: тест читає той самий JSON.
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
