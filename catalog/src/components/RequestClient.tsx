@@ -111,12 +111,14 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
   async function share() {
     if (pdf.state !== "ready" || sharing.current) return;
     const sent = pdf.file;
+    const version = ticket.current;
+    setShareMsg("");
     sharing.current = true;
     try {
       await navigator.share({ files: [sent as File] });
-      setShareMsg(u.pdfShared);
+      if (version === ticket.current) setShareMsg(u.pdfShared);
     } catch (e) {
-      if (!(e instanceof DOMException && e.name === "AbortError")) setShareMsg(u.pdfShareFail);
+      if (version === ticket.current && !(e instanceof DOMException && e.name === "AbortError")) setShareMsg(u.pdfShareFail);
     } finally {
       sharing.current = false;
     }

@@ -9,6 +9,7 @@ for (const lang of ["uk", "en"]) {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "canShare", { value: (d: ShareData) => d.files?.length === 1 });
       Object.defineProperty(navigator, "share", { value: async (d: ShareData) => {
+        if (document.body.dataset.handoff) throw new DOMException("Cancelled", "AbortError");
         const file = d.files![0];
         document.body.dataset.handoff = [file.name, file.type, await file.slice(0, 5).text(), file.size].join("|");
       } });
@@ -37,6 +38,11 @@ for (const lang of ["uk", "en"]) {
     await page.locator("[data-pdf-share]").click();
     await expect(page.locator("body")).toHaveAttribute("data-handoff",
       `${file.suggestedFilename()}|application/pdf|%PDF-|${bytes.length}`);
+    const status = page.locator("[data-pdf] [role=status]");
+    await expect(status).toBeVisible();
+    await page.locator("[data-pdf-share]").click();
+    await expect(status).toHaveCount(0);
+    await expect(page.locator("[data-pdf-download]")).toBeVisible();
     await page.locator("main + section input[name=name]").fill("ALTACO");
     await expect(page.locator("[data-pdf]")).toBeHidden();
     await qty.fill("2");
