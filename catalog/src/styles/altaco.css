@@ -169,7 +169,11 @@ body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); fo
 .adv-item .t i { display: block; height: 1px; background: linear-gradient(90deg, #9c7d43, rgba(156, 125, 67, 0.2)); }
 
 /* Футер */
-.site-footer { background: var(--a-ink); color: #c3c7cd; }
+/* Орнамент з окремого шару FINAL page4. */
+.site-footer { position: relative; isolation: isolate; background: var(--a-ink); color: #c3c7cd; }
+.footer-pattern { position: absolute; inset: 0; z-index: -1; pointer-events: none; background-position: center; background-size: 1280px auto; background-repeat: repeat-y; opacity: .43; mask-image: linear-gradient(90deg, transparent, black 35% 65%, transparent); }
+.footer-brand { display: grid; justify-items: center; gap: 10px; }
+.site-footer .top .btn { text-align: center; max-width: 100%; padding-block: 8px; }
 .site-footer .in { max-width: 960px; margin: 0 auto; padding: 56px 24px 28px; box-sizing: border-box; }
 .site-footer .top { display: flex; flex-direction: column; align-items: center; gap: 20px; }
 .site-footer .cols { display: flex; flex-wrap: wrap; gap: 40px 64px; margin-top: 56px; }
