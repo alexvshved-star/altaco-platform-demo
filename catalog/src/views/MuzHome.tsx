@@ -1,4 +1,4 @@
-// Головна Muz Stone — за макетом PRAVKI 31.08 / sayt_Muz Stone_1.jpg; обидві мови (Р-36).
+// Головна Muz Stone — за макетом FINAL / sayt_Muz Stone_paga1.jpg; обидві мови (Р-36).
 // Блок відгуків з макета прибрано до появи справжніх відгуків.
 import MuzFooter from "@/components/muz/MuzFooter";
 import { withBase } from "@/lib/base";
@@ -14,7 +14,8 @@ export const muzHomeMeta = (locale: Locale) => {
 export default function MuzHome({ locale }: { locale: Locale }) {
   const h = getMuz(locale).home;
   return (
-    <div lang={locale}>
+    <div lang={locale} className="mz-front">
+      <main>
       <section className="mz-hero mz-hero-home" style={{ backgroundImage: `url(${withBase("/muz/home-hero.webp")})` }}>
         <div className="mz-hero-in">
           <h1 className="mz-h1">{h.hero[0]}<br />{h.hero[1]}</h1>
@@ -30,11 +31,12 @@ export default function MuzHome({ locale }: { locale: Locale }) {
             <img className="mz-logo" src={withBase("/muz/logo-light.png")} alt="MUZ STONE" width={190} height={41} />
             <h2 className="mz-about-t">{h.aboutTitle}</h2>
             {h.aboutText.map((p) => <p key={p} className="mz-p">{p}</p>)}
+            <img className="mz-stamp" alt="" width={126} height={130} src={withBase("/muz/stamp.webp")} />
           </div>
         </div>
       </section>
 
-      <section className="mz-dark mz-services">
+      <section id="services" className="mz-dark mz-services" style={{ backgroundImage: `linear-gradient(#11161bed,#11161bc9),url(${withBase("/muz/atelier.webp")})` }}>
         <div className="mz-in">
           <h2 className="mz-ghost mz-ghost-dark mz-center">{h.servicesGhost[0]}<br />{h.servicesGhost[1]}</h2>
           <h3 className="mz-sub-t">{h.servicesTitle}</h3>
@@ -66,7 +68,10 @@ export default function MuzHome({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <MuzFooter ghost />
+      </main>
+      <div style={{ background: `linear-gradient(#12171b66,#12171b33),url(${withBase("/muz/fabric.webp")}) center/cover` }}>
+        <MuzFooter ghost />
+      </div>
     </div>
   );
 }
