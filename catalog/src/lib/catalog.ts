@@ -141,8 +141,8 @@ export function getSchemaVersion(): string {
   return contract.$schema_version ?? "unknown";
 }
 
-// ── Фасети фільтрів: генеруються з ДАНИХ, не хардкодяться (§0). ──
-// Нова лінія/тип/фініш у JSON → новий фільтр без зміни коду.
+// ── Фасети фільтрів за Р-28. ──
+// Канонічні значення фіксовані, лічильники залежать від видимих матеріалів.
 
 export interface Facet {
   key: string;

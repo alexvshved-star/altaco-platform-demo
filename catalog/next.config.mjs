@@ -7,8 +7,6 @@ const SITE = process.env.SITE_URL ?? "https://altaco.example";
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "export",
-  // Тестові білди (test-marketplace) збирають в окрему теку, не чіпаючи .next/ і out/.
-  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   trailingSlash: true,
   basePath: BASE || undefined,
   images: { unoptimized: true },
