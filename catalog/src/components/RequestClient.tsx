@@ -6,7 +6,8 @@ import Link from "next/link";
 import { readCart, writeCart, type CartLine } from "@/scripts/cart";
 import { useCart } from "./useCart";
 import MailForm from "./MailForm";
-import { t } from "@/i18n/uk";
+import { localePath } from "@/i18n";
+import { useLocale } from "@/i18n/useLocale";
 
 export interface RequestItem {
   id: string; name: string; path: string; img: string; pdfImg: string; cover: string; type: string; finish: string;
@@ -17,13 +18,18 @@ type Pdf =
   | { state: "idle" | "building" | "error" | "stale" | "only-stock" }
   | { state: "ready"; url: string; name: string; file: File | Blob; share: boolean };
 
-const eur = (n: number) => "€" + new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 0 }).format(n);
-const num = (n: number) => new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 1 }).format(n);
+const fmt = (loc: string) => ({
+  eur: (n: number) => "€" + new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(n),
+  num: (n: number) => new Intl.NumberFormat(loc, { maximumFractionDigits: 1 }).format(n),
+});
 const plain = (s: string) => s.replace(/[\u00A0\u2009\u202F]/g, " "); // шрифт PDF має лише звичайний пробіл
 const lineTotal = (m: RequestItem, q: number) => Math.round(m.slab * q);
 
 export default function RequestClient({ items }: { items: RequestItem[] }) {
+  const { locale, t } = useLocale();
+  const { eur, num } = fmt(t.numberLocale);
   const u = t.ui;
+  const P = t.pdf;
   const byId = useMemo(() => new Map(items.map((m) => [m.id, m])), [items]);
   const cart = useCart();
   const lines = (cart ?? []).flatMap((l) => (byId.get(l.id) ? [{ m: byId.get(l.id)!, q: l.q }] : []));
@@ -75,17 +81,18 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
       const { buildKpPdf, pdfFile, canSharePdf } = await import("@/scripts/kp-pdf");
       const blob = await buildKpPdf({
         date,
-        title: ls.length === 1 ? first.name : "Підбір матеріалів",
-        sub: ls.length === 1 ? `${first.type} / ${first.finish}`.toUpperCase() : `ПОЗИЦІЙ: ${ls.length}`,
-        coll: ls.length === 1 ? first.coll : "ALTACO / СКЛАД КИЇВ",
+        title: ls.length === 1 ? first.name : P.selection,
+        sub: ls.length === 1 ? `${first.type} / ${first.finish}`.toUpperCase() : P.positions.replace("{n}", String(ls.length)),
+        coll: ls.length === 1 ? first.coll : P.warehouse,
+        labels: P,
         slabs: plain(num(kSlabs)),
         total: plain(eur(kTotal)),
         client: (client.current?.value ?? "").trim(),
         cover: first.cover,
         rows: ls.map(({ m, q }) => ({
           name: m.name, q: plain(num(q)), slabPrice: plain(eur(m.slab)), total: plain(eur(lineTotal(m, q))), price: plain(eur(m.price)),
-          type: m.type, finish: m.finish, format: plain(m.format), area: m.area.toFixed(2).replace(".", ",") + " м²", coll: m.coll, img: m.pdfImg,
-          half: q % 1 !== 0 ? "Пів сляба: 50% ціни. Розміри частини погоджуються окремо." : "",
+          type: m.type, finish: m.finish, format: plain(m.format), area: (locale === "en" ? m.area.toFixed(2) : m.area.toFixed(2).replace(".", ",")) + " " + u.m2, coll: m.coll, img: m.pdfImg,
+          half: q % 1 !== 0 ? P.half : "",
         })),
       });
       if (my !== ticket.current) return;
@@ -129,7 +136,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
         {cart !== null && lines.length === 0 && (
           <div className="cart-empty" data-empty>
             <span style={{ fontSize: 15, color: "#4c5158" }}>{u.requestEmpty}</span>
-            <Link className="btn btn-line" href="/">{u.toCatalog}</Link>
+            <Link className="btn btn-line" href={localePath(locale, "/")}>{u.toCatalog}</Link>
           </div>
         )}
 
@@ -143,7 +150,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
                     <Link href={m.path} className="h9" style={{ fontSize: 17, color: "#7d8086", textDecoration: "none" }}>{m.name}</Link>
                     <span className="small-up">{[m.type, m.finish, m.thick ? `${m.thick} мм` : ""].filter(Boolean).join(" · ")}</span>
                     <span className="small-up" style={{ color: m.stock ? "#111820" : "#d1102a" }}>{m.stock ? `${u.inStock} · ${m.city}` : u.onOrder}</span>
-                    <span style={{ fontSize: 13, color: "#5e636a" }}>{eur(m.slab)} / сляб · {eur(m.price)} / м²</span>
+                    <span style={{ fontSize: 13, color: "#5e636a" }}>{eur(m.slab)} {u.perSlab} · {eur(m.price)} {u.perM2}</span>
                   </span>
                   <label className="qty">{u.slabs}
                     <input
@@ -175,13 +182,13 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
             </div>
             {orderOnly.length > 0 && <p className="msg err" style={{ fontSize: 12, marginTop: 12 }}>{u.orderOnlyNote.replace("{names}", orderOnly.join(", "))}</p>}
             <div className="btn-row">
-              <Link className="btn btn-line" href="/">{u.addMore}</Link>
+              <Link className="btn btn-line" href={localePath(locale, "/")}>{u.addMore}</Link>
               <button type="button" className="btn btn-gold" data-make onClick={make} disabled={pdf.state === "building"}>{u.makeKp}</button>
             </div>
             <p style={{ margin: "10px 0 0", fontSize: 12, lineHeight: 1.45, color: "#7d8086" }}>{u.kpRules}</p>
             <p role="status" className={`msg ${cls}`} data-pdf-status>{msg}</p>
             {pdf.state === "ready" && (
-              <section className="pdf-box" aria-label="КП у PDF" data-pdf>
+              <section className="pdf-box" aria-label={u.pdfAria} data-pdf>
                 <p style={{ margin: 0, fontSize: 13, overflowWrap: "anywhere" }} data-pdf-filename>{pdf.name}</p>
                 <div className="acts">
                   <a className="btn btn-line" style={{ color: "#7a6236" }} target="_blank" rel="noopener" href={pdf.url} data-pdf-view>{u.pdfView}</a>
@@ -200,10 +207,10 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
         <div className="wrap" style={{ paddingTop: 40, paddingBottom: 48 }}>
           <h2 id="req-h" className="h9" style={{ margin: 0, fontSize: "clamp(28px, 5vw, 40px)", color: "#f3f4f5" }}>{u.contactsTitle}</h2>
           <MailForm
-            subject="Заявка з сайту ALTACO"
+            subject={u.mailSubjectRequest}
             note={u.sendReq}
             style={{ marginTop: 22 }}
-            extra={() => lines.map((l, i) => `${i + 1}. ${l.m.name}: ${num(l.q)} сл. × ${eur(l.m.slab)} = ${eur(lineTotal(l.m, l.q))}`).join("\n") + (lines.length ? `\nРазом з ПДВ: ${eur(total)}` : "")}
+            extra={() => lines.map((l, i) => `${i + 1}. ${l.m.name}: ${num(l.q)} ${u.mailSl} × ${eur(l.m.slab)} = ${eur(lineTotal(l.m, l.q))}`).join("\n") + (lines.length ? `\n${u.mailTotal}: ${eur(total)}` : "")}
           >
             <div className="two">
               <label>{u.name}<input type="text" name="name" autoComplete="name" ref={client} /></label>

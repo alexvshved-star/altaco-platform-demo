@@ -2,7 +2,8 @@
 // «Контакти» + підвал Muz Stone за макетами. Форма без бекенду: лист у поштовій програмі (як у ALTACO, Р-10).
 import { useState } from "react";
 import { withBase } from "@/lib/base";
-import { muz } from "@/i18n/muz";
+import { getMuz } from "@/i18n/muz";
+import { useLocale } from "@/i18n/useLocale";
 
 const grey = "#6b6e73";
 export function Socials() {
@@ -17,7 +18,7 @@ export function Socials() {
 }
 
 export default function MuzFooter({ ghost = false }: { ghost?: boolean }) {
-  const c = muz.contacts;
+  const c = getMuz(useLocale().locale).contacts;
   const [sent, setSent] = useState(false);
   return (
     <footer id="contacts" className="mz-footer">
@@ -35,8 +36,8 @@ export default function MuzFooter({ ghost = false }: { ghost?: boolean }) {
             onSubmit={(e) => {
               e.preventDefault();
               const d = new FormData(e.currentTarget);
-              const body = [`Ім'я: ${d.get("name") ?? ""}`, `Контакт: ${d.get("contact") ?? ""}`, String(d.get("text") ?? "")].join("\n");
-              window.location.href = `mailto:${c.email}?subject=${encodeURIComponent("Питання з сайту Muz Stone")}&body=${encodeURIComponent(body)}`;
+              const body = [`${c.mailName}: ${d.get("name") ?? ""}`, `${c.mailContact}: ${d.get("contact") ?? ""}`, String(d.get("text") ?? "")].join("\n");
+              window.location.href = `mailto:${c.email}?subject=${encodeURIComponent(c.subject)}&body=${encodeURIComponent(body)}`;
               setSent(true);
             }}
           >

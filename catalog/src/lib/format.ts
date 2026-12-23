@@ -1,15 +1,17 @@
 // ЄДИНА функція форматування цін. Значення беруться з контракту.
 // Тест порівнює очікуваний рядок з DOM — тож формат живе рівно тут.
 
-const eur = new Intl.NumberFormat("uk-UA", {
-  style: "decimal",
-  maximumFractionDigits: 0,
-});
+import type { Locale } from "../i18n";
+
+const eurUk = new Intl.NumberFormat("uk-UA", { style: "decimal", maximumFractionDigits: 0 });
+const eurEn = new Intl.NumberFormat("en-GB", { style: "decimal", maximumFractionDigits: 0 });
+const eurF = (l: Locale) => (l === "en" ? eurEn : eurUk);
+const eur = eurUk;
 
 /** «€1 250 / м²» або «Ціна за запитом» якщо ціна не задана (0/null — плейсхолдер демо). */
-export function formatPriceM2(value: number | null): string {
-  if (value == null || value <= 0) return PRICE_ON_REQUEST;
-  return `€${eur.format(value)} / м²`;
+export function formatPriceM2(value: number | null, l: Locale = "uk"): string {
+  if (value == null || value <= 0) return l === "en" ? "Price on request" : PRICE_ON_REQUEST;
+  return `€${eurF(l).format(value)} / ${l === "en" ? "m²" : "м²"}`;
 }
 
 /** Картка в сітці: «від €min / м²». */
@@ -20,10 +22,8 @@ export function formatPriceFrom(value: number | null): string {
 
 export const PRICE_ON_REQUEST = "Ціна за запитом";
 
-const num2 = new Intl.NumberFormat("uk-UA", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+const num2 = new Intl.NumberFormat("uk-UA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const num2En = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /**
  * Канонічний розрахунок сляба — ЄДИНЕ джерело для картки, модалки КП і PDF.
@@ -44,13 +44,14 @@ export function slabTotal(areaM2: number, qty: number, pricePerM2: number): numb
 export function slabPricing(
   slabSize: { w: number; h: number } | undefined,
   pricePerM2: number | null,
+  l: Locale = "uk",
 ): { areaDisplay: string | null; slabPriceDisplay: string | null } {
   const area = slabAreaM2(slabSize);
   if (area == null) return { areaDisplay: null, slabPriceDisplay: null };
-  const areaDisplay = `${num2.format(area)} м²`;
+  const areaDisplay = l === "en" ? `${num2En.format(area)} m²` : `${num2.format(area)} м²`;
   if (pricePerM2 == null || pricePerM2 <= 0) return { areaDisplay, slabPriceDisplay: null };
   // qty=1 для «ціна за сляб» на картці.
-  return { areaDisplay, slabPriceDisplay: `€${eur.format(slabTotal(area, 1, pricePerM2))} / сляб` };
+  return { areaDisplay, slabPriceDisplay: `€${eurF(l).format(slabTotal(area, 1, pricePerM2))} ${l === "en" ? "/ slab" : "/ сляб"}` };
 }
 
 /** Числове значення ціни для JSON-LD (тільки коли реальна ціна є). */

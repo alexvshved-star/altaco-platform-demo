@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { SHOW_DRAFTS } from "../config";
 import { withBase } from "./base";
+import type { Locale } from "../i18n";
 import type {
   Availability,
   Line,
@@ -154,61 +155,62 @@ export interface Facet {
 // ── Канонічні таксономії: ФІКСОВАНИЙ склад і порядок, показуються завжди (з 0 теж).
 // Належність позиції та лічильник (N) НІКОЛИ не вшиваються в розмітку — рахуються з
 // атрибутів матеріалів. Підвʼязати до реального складу = просто оновити дані матеріалів.
-interface TaxoEntry { value: string; label: string; }
+interface TaxoEntry { value: string; label: string; en: string; }
 
 const TYPE_TAXONOMY: TaxoEntry[] = [
-  { value: "sm-quartz", label: "sm кварц" },
-  { value: "sm-marble", label: "sm мармур" },
-  { value: "marble", label: "мармур" },
-  { value: "granite", label: "граніт" },
-  { value: "quartzite", label: "кварцит" },
-  { value: "labradorite", label: "лабрадорит" },
-  { value: "travertine", label: "травертин" },
-  { value: "onyx", label: "онікс" },
+  { value: "sm-quartz", label: "sm кварц", en: "SM quartz" },
+  { value: "sm-marble", label: "sm мармур", en: "SM marble" },
+  { value: "marble", label: "мармур", en: "marble" },
+  { value: "granite", label: "граніт", en: "granite" },
+  { value: "quartzite", label: "кварцит", en: "quartzite" },
+  { value: "labradorite", label: "лабрадорит", en: "labradorite" },
+  { value: "travertine", label: "травертин", en: "travertine" },
+  { value: "onyx", label: "онікс", en: "onyx" },
 ];
 const COLLECTION_TAXONOMY: TaxoEntry[] = [
-  { value: "bagnara-selection", label: "Bagnara Selection" },
-  { value: "santa-margherita", label: "Santa Margherita" },
-  { value: "italian-stone", label: "Italian Stone" },
+  { value: "bagnara-selection", label: "Bagnara Selection", en: "Bagnara Selection" },
+  { value: "santa-margherita", label: "Santa Margherita", en: "Santa Margherita" },
+  { value: "italian-stone", label: "Italian Stone", en: "Italian Stone" },
 ];
 const COLOR_TAXONOMY: TaxoEntry[] = [
-  { value: "white", label: "Білий" },
-  { value: "beige", label: "Бежевий" },
-  { value: "grey", label: "Сірий" },
-  { value: "dark", label: "Чорний" },
-  { value: "brown", label: "Коричневий" },
-  { value: "gold", label: "Золотистий" },
-  { value: "green", label: "Зелений" },
-  { value: "blue", label: "Синій" },
-  { value: "red", label: "Червоний" },
+  { value: "white", label: "Білий", en: "White" },
+  { value: "beige", label: "Бежевий", en: "Beige" },
+  { value: "grey", label: "Сірий", en: "Grey" },
+  { value: "dark", label: "Чорний", en: "Black" },
+  { value: "brown", label: "Коричневий", en: "Brown" },
+  { value: "gold", label: "Золотистий", en: "Gold" },
+  { value: "green", label: "Зелений", en: "Green" },
+  { value: "blue", label: "Синій", en: "Blue" },
+  { value: "red", label: "Червоний", en: "Red" },
 ];
 const FINISH_TAXONOMY: TaxoEntry[] = [
-  { value: "polished", label: "полірований" },
-  { value: "satinato", label: "сатин (satinato)" },
-  { value: "spazzolato", label: "браширований (spazzolato)" },
-  { value: "sm-silk", label: "sm шовк (матовий)" },
-  { value: "levigato", label: "матовий (levigato)" },
-  { value: "pec", label: "структурований (P.E.C)" },
-  { value: "raw", label: "пильний (не оброблений)" },
+  { value: "polished", label: "полірований", en: "polished" },
+  { value: "satinato", label: "сатин (satinato)", en: "satin (satinato)" },
+  { value: "spazzolato", label: "браширований (spazzolato)", en: "brushed (spazzolato)" },
+  { value: "sm-silk", label: "sm шовк (матовий)", en: "SM silk (matte)" },
+  { value: "levigato", label: "матовий (levigato)", en: "honed (levigato)" },
+  { value: "pec", label: "структурований (P.E.C)", en: "textured (P.E.C)" },
+  { value: "raw", label: "пильний (не оброблений)", en: "sawn (unfinished)" },
 ];
 const THICKNESS_TAXONOMY: TaxoEntry[] = [
-  { value: "20", label: "20 мм" },
-  { value: "30", label: "30 мм" },
+  { value: "20", label: "20 мм", en: "20 mm" },
+  { value: "30", label: "30 мм", en: "30 mm" },
 ];
 
-const toLabelMap = (t: TaxoEntry[]) => new Map(t.map((e) => [e.value, e.label]));
+const toLabelMap = (t: TaxoEntry[]) => new Map(t.map((e) => [e.value, e]));
+const pick = (e: TaxoEntry | undefined, l: Locale) => (e ? (l === "en" ? e.en : e.label) : undefined);
 const TYPE_MAP = toLabelMap(TYPE_TAXONOMY);
 const COLOR_MAP = toLabelMap(COLOR_TAXONOMY);
 const FINISH_MAP = toLabelMap(FINISH_TAXONOMY);
 
-export function typeLabel(t: string): string {
-  return TYPE_MAP.get(t) ?? t.replace(/_/g, " ");
+export function typeLabel(t: string, l: Locale = "uk"): string {
+  return pick(TYPE_MAP.get(t), l) ?? t.replace(/_/g, " ");
 }
-export function finishLabel(f: string): string {
-  return FINISH_MAP.get(f) ?? f;
+export function finishLabel(f: string, l: Locale = "uk"): string {
+  return pick(FINISH_MAP.get(f), l) ?? f;
 }
-export function colorLabel(v: string): string {
-  return COLOR_MAP.get(v) ?? v;
+export function colorLabel(v: string, l: Locale = "uk"): string {
+  return pick(COLOR_MAP.get(v), l) ?? v;
 }
 /** Кольорові теги матеріалу (лише ті, що є в канонічній палітрі). */
 export function materialColors(m: Material): string[] {
@@ -225,6 +227,7 @@ function countBy(materials: Material[], pick: (m: Material) => string[]): Map<st
 
 /** Канонічний фасет: повна таксономія в заданому порядку, лічильник із даних (0 дозволено). */
 function canonicalFacet(
+  locale: Locale,
   key: string,
   label: string,
   placeholder: string,
@@ -237,24 +240,30 @@ function canonicalFacet(
     key,
     label,
     placeholder,
-    values: taxonomy.map((e) => ({ value: e.value, label: e.label, count: counts.get(e.value) ?? 0 })),
+    values: taxonomy.map((e) => ({ value: e.value, label: locale === "en" ? e.en : e.label, count: counts.get(e.value) ?? 0 })),
   };
 }
 
-export function getFacets(materials: Material[] = getMaterials()): Facet[] {
+const FACET_TEXT = {
+  uk: { type: ["Тип каменю", "Усі типи каменю"], line: ["Виробник / колекція", "Усі колекції"], finish: ["Обробка поверхні", "Усі види обробки"], color: ["Колір", "Усі кольори"], thickness: ["Товщина", "Усі товщини"] },
+  en: { type: ["Stone type", "All stone types"], line: ["Producer / collection", "All collections"], finish: ["Surface finish", "All finishes"], color: ["Colour", "All colours"], thickness: ["Thickness", "All thicknesses"] },
+} as const;
+
+export function getFacets(materials: Material[] = getMaterials(), locale: Locale = "uk"): Facet[] {
+  const f = FACET_TEXT[locale];
   return [
-    canonicalFacet("type", "Тип каменю", "Усі типи каменю", TYPE_TAXONOMY, materials, (m) => [m.type]),
-    canonicalFacet("line", "Виробник / колекція", "Усі колекції", COLLECTION_TAXONOMY, materials, (m) => [m.line]),
-    canonicalFacet("finish", "Обробка поверхні", "Усі види обробки", FINISH_TAXONOMY, materials, (m) => m.finishes),
-    canonicalFacet("color", "Колір", "Усі кольори", COLOR_TAXONOMY, materials, materialColors),
-    canonicalFacet("thickness", "Товщина", "Усі товщини", THICKNESS_TAXONOMY, materials, (m) => m.thicknesses_mm.map(String)),
+    canonicalFacet(locale, "type", f.type[0], f.type[1], TYPE_TAXONOMY, materials, (m) => [m.type]),
+    canonicalFacet(locale, "line", f.line[0], f.line[1], COLLECTION_TAXONOMY, materials, (m) => [m.line]),
+    canonicalFacet(locale, "finish", f.finish[0], f.finish[1], FINISH_TAXONOMY, materials, (m) => m.finishes),
+    canonicalFacet(locale, "color", f.color[0], f.color[1], COLOR_TAXONOMY, materials, materialColors),
+    canonicalFacet(locale, "thickness", f.thickness[0], f.thickness[1], THICKNESS_TAXONOMY, materials, (m) => m.thicknesses_mm.map(String)),
   ];
 }
 
 /** Змістовний alt: «[Назва] — [тип], поверхня [фініш], ALTACO» — без загального «фото/камінь». */
-export function imageAlt(m: Material): string {
-  const finish = m.finish ? `, поверхня ${finishLabel(m.finish)}` : "";
-  return `${m.name} — ${typeLabel(m.type)}${finish}, ALTACO`;
+export function imageAlt(m: Material, l: Locale = "uk"): string {
+  const finish = m.finish ? (l === "en" ? `, ${finishLabel(m.finish, l)} finish` : `, поверхня ${finishLabel(m.finish)}`) : "";
+  return `${m.name} — ${typeLabel(m.type, l)}${finish}, ALTACO`;
 }
 
 export const ALL_MATERIALS_COUNT = all.length;

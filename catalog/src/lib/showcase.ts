@@ -10,6 +10,7 @@ export interface Showcase {
   slab?: string;
   interior?: string;
   use?: string;
+  useEn?: string;
 }
 
 const SHOWCASE: Record<string, Showcase> = {
@@ -19,7 +20,8 @@ const SHOWCASE: Record<string, Showcase> = {
     square: "/photos/azul-macauba/showcase/square.webp",
     slab: "/photos/azul-macauba/showcase/slab.webp",
     interior: "/photos/azul-macauba/showcase/interior.webp",
-    use: "Блакитний кварцит, оброблений з глянсовою або матовою обробкою, є матеріалом, який дуже цінується і використовується для: внутрішнього облицювання та підлогових покриттів, стільниць для ванних кімнат, розкішних магазинів та виставкових площ, меблевих аксесуарів.",
+    use: "Блакитний кварцит із полірованою або матовою поверхнею високо цінують і використовують для внутрішнього облицювання й підлог, стільниць у ванних кімнатах, розкішних магазинів і виставкових просторів, а також для меблів і аксесуарів.",
+    useEn: "Blue quartzite with a polished or matte surface is highly valued and used for interior cladding and flooring, bathroom countertops, luxury shops and exhibition spaces, as well as furniture and accessories.",
   },
 };
 

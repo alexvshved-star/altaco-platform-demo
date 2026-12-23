@@ -1,6 +1,7 @@
 // КП у PDF прямо в браузері (jsPDF), як на NEURICA: обкладинка, зведення, аркуш на матеріал.
 // Шрифти Arimo (кирилиця) і логотип лежать у public/pdf. Без сервера.
 import { jsPDF } from "jspdf";
+import type { Dict } from "@/i18n/uk";
 
 export interface KpRow {
   name: string; q: string; slabPrice: string; total: string; price: string;
@@ -9,6 +10,8 @@ export interface KpRow {
 export interface KpModel {
   date: string; title: string; sub: string; coll: string; slabs: string; total: string;
   client: string; cover: string; rows: KpRow[];
+  /** Підписи PDF мовою сторінки (Р-36). */
+  labels: Dict["pdf"];
 }
 
 const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
@@ -67,7 +70,8 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
   const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
   pdf.addFileToVFS("Arimo-Regular.ttf", A.regular); pdf.addFont("Arimo-Regular.ttf", "Arimo", "normal");
   pdf.addFileToVFS("Arimo-Bold.ttf", A.bold); pdf.addFont("Arimo-Bold.ttf", "Arimo", "bold");
-  pdf.setProperties({ title: "Комерційна пропозиція ALTACO", author: "ALTACO" });
+  const L = model.labels;
+  pdf.setProperties({ title: L.docTitle, author: "ALTACO" });
   const dark = "#0F181F", gold = "#B38A3C", ink = "#4D555B", muted = "#78828A";
   const T = (s: string, x: number, y: number, size = 10, color = ink, bold = false, width = 178, align?: "right") => {
     pdf.setFont("Arimo", bold ? "bold" : "normal"); pdf.setFontSize(size); pdf.setTextColor(color);
@@ -79,33 +83,33 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
   const logo = (x: number, y: number, w: number) => pdf.addImage(A.logo, "PNG", x, y, w, (w * 100) / 808);
   const head = (n: string) => {
     R(0, 0, 210, 18, dark); logo(16, 5.5, 52);
-    T("КОМЕРЦІЙНА ПРОПОЗИЦІЯ", 194, 11, 6.5, "#A2AAB0", false, 60, "right");
-    T("ALTACO / КИЇВ / +380 97 242 21 21", 16, 290, 6.5, muted);
+    T(L.head, 194, 11, 6.5, "#A2AAB0", false, 60, "right");
+    T(L.footer, 16, 290, 6.5, muted);
     T(n, 194, 290, 7, muted, false, 20, "right");
   };
 
   // Обкладинка
   R(0, 0, 210, 297, dark); logo(17.5, 24, 70); R(17.5, 38, 22, 0.7, gold);
-  T("КОМЕРЦІЙНА ПРОПОЗИЦІЯ", 17.5, 66, 9, "#A2AAB0");
+  T(L.head, 17.5, 66, 9, "#A2AAB0");
   T(model.title.toUpperCase(), 17.5, 89, 23, "#FFFFFF", true, 150);
   T(model.sub, 17.5, 111, 10, gold);
   T(model.coll, 17.5, 123, 8, "#A2AAB0", false, 170);
-  T("СЛЯБІВ: " + model.slabs, 17.5, 142, 10, "#FFFFFF", true);
-  T("РАЗОМ З ПДВ: " + model.total, 17.5, 153, 14, gold, true);
-  if (model.client) T("ДЛЯ: " + model.client, 17.5, 162, 8, "#A2AAB0", false, 170);
+  T(L.slabs + model.slabs, 17.5, 142, 10, "#FFFFFF", true);
+  T(L.totalVat + model.total, 17.5, 153, 14, gold, true);
+  if (model.client) T(L.forClient + model.client, 17.5, 162, 8, "#A2AAB0", false, 170);
   pdf.addImage(pics[0], "JPEG", 0, 172, 210, 70);
-  T("ПІДГОТОВЛЕНО ALTACO / " + model.date, 17.5, 281, 7, "#A2AAB0");
+  T(L.prepared + model.date, 17.5, 281, 7, "#A2AAB0");
 
   // Зведення
   pdf.addPage(); head("02");
-  T("Зведення", 16, 34, 19, ink);
-  T("Ціни в EUR, з ПДВ / " + model.date, 16, 41, 8, muted);
+  T(L.summary, 16, 34, 19, ink);
+  T(L.pricesNote + model.date, 16, 41, 8, muted);
   let y = 50;
   const cols = (yy: number, c: string[], bold: boolean, color: string) => {
     T(c[0], 18, yy, 8, color, bold, 8); T(c[1], 26, yy, 8, color, bold, 88);
     T(c[2], 132, yy, 8, color, bold, 20, "right"); T(c[3], 164, yy, 8, color, bold, 32, "right"); T(c[4], 194, yy, 8, color, bold, 32, "right");
   };
-  R(16, y, 178, 8, "#222C33"); cols(y + 5.4, ["№", "МАТЕРІАЛ", "СЛЯБІВ", "ЦІНА ЗА СЛЯБ", "СУМА"], true, "#FFFFFF"); y += 8;
+  R(16, y, 178, 8, "#222C33"); cols(y + 5.4, [...L.cols], true, "#FFFFFF"); y += 8;
   model.rows.forEach((r, i) => {
     if (y > 262) { pdf.addPage(); head("02"); y = 30; }
     cols(y + 5.4, [String(i + 1), r.name, r.q, r.slabPrice, r.total], false, dark);
@@ -113,31 +117,26 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
     pdf.setDrawColor("#E6E7E9"); pdf.line(16, y + 12, 194, y + 12); y += 12;
   });
   R(150, y + 2, 44, 9, gold);
-  T("РАЗОМ З ПДВ", 18, y + 8, 9, dark, true); T(model.slabs, 132, y + 8, 9, dark, true, 20, "right"); T(model.total, 192, y + 8, 9, dark, true, 42, "right");
+  T(L.totalRow, 18, y + 8, 9, dark, true); T(model.slabs, 132, y + 8, 9, dark, true, 20, "right"); T(model.total, 192, y + 8, 9, dark, true, 42, "right");
 
   // Аркуш на кожен матеріал
   model.rows.forEach((r, i) => {
     pdf.addPage(); head(String(i + 3).padStart(2, "0"));
     T(r.name, 16, 34, 19, ink, false, 178);
-    T("КІЛЬКІСТЬ СЛЯБІВ: " + r.q, 16, 44, 8, gold, true);
+    T(L.qty + r.q, 16, 44, 8, gold, true);
     if (r.half) T(r.half, 16, 50, 7, muted);
     R(16, 54, 178, 8, "#222C33"); T(r.type.toUpperCase(), 19, 59.5, 7, "#FFFFFF", true, 100); T(r.finish.toUpperCase(), 191, 59.5, 7, "#FFFFFF", true, 60, "right");
     pdf.addImage(pics[i + 1], "JPEG", 16, 62, 178, 88);
-    [["ФОРМАТ ЦІЛОГО СЛЯБУ", r.format], ["ПЛОЩА ЦІЛОГО СЛЯБУ", r.area], ["КОЛЕКЦІЯ", r.coll]].forEach((f, j) => {
+    [[L.format, r.format], [L.area, r.area], [L.coll, r.coll]].forEach((f, j) => {
       const x = 16 + j * 60; T(f[0], x, 160, 6.5, muted); T(f[1], x, 167, 8.5, ink, false, 56);
     });
-    [["ЦІНА ЗА 1 М², З ПДВ", r.price], ["ЦІНА ЗА СЛЯБ, З ПДВ", r.slabPrice], [`СУМА ЗА ПОЗИЦІЄЮ (${r.q} × ${r.slabPrice})`, r.total]].forEach((p, j) => {
+    [[L.priceM2, r.price], [L.priceSlab, r.slabPrice], [L.lineSum.replace("{q}", r.q).replace("{p}", r.slabPrice), r.total]].forEach((p, j) => {
       const x = 16 + j * 60; T(p[0], x, 184, 6.5, muted, false, 58); T(p[1], x, 196, 15, j === 2 ? dark : ink, j === 2);
     });
-    R(112, 204, 82, 10, gold); T(`${r.q} СЛЯБ(ІВ) / РАЗОМ ${r.total}`, 116, 210.5, 8, dark, true, 76);
-    T("УМОВИ ПРОПОЗИЦІЇ", 16, 230, 8, ink, true);
+    R(112, 204, 82, 10, gold); T(L.badge.replace("{q}", r.q).replace("{t}", r.total), 116, 210.5, 8, dark, true, 76);
+    T(L.terms, 16, 230, 8, ink, true);
     let yy = 236;
-    [
-      "Ціни в EUR, з ПДВ. Розрахунок у гривні - за погодженим курсом на дату оплати.",
-      "Наявність, кількість, резерв, строк відвантаження й оплату підтверджує менеджер ALTACO.",
-      "Фото передає характер матеріалу; фактичний малюнок конкретного сляба погоджується окремо.",
-      "Ціни та наявність перед замовленням потребують підтвердження менеджера.",
-    ].forEach((n) => { yy += T(n, 16, yy, 6.8, muted, false, 178) + 1.2; });
+    L.termsList.forEach((n) => { yy += T(n, 16, yy, 6.8, muted, false, 178) + 1.2; });
     T("+380 97 242 21 21", 194, 279, 7, gold, true, 60, "right");
   });
   return pdf.output("blob");
