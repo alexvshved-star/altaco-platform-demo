@@ -1,0 +1,21 @@
+---
+// Шапка з сірим каменем і мохом (макет ПРАВКИ / FINAL, підтверджено Олександром 23.12).
+import Wordmark from "./Wordmark.astro";
+import { withBase } from "../lib/base";
+import { t } from "../i18n/uk";
+
+interface Props { logo?: boolean }
+const { logo = true } = Astro.props;
+---
+<div class="hero" id="top">
+  <div class="hero-desk">
+    <img class="bg" src={withBase("/photos/hero/moss-1280.webp")} alt={t.ui.heroAlt} width="1600" height="667" fetchpriority="high" style="object-position: 50% 55%" />
+    <span class="shade" aria-hidden="true"></span>
+    {logo && <Wordmark fill="#FFFFFF" width={520} label={t.site.name} class="logo" />}
+  </div>
+  <div class="hero-mob">
+    <img class="bg" src={withBase("/photos/hero/moss-mobile.webp")} alt="" width="900" height="692" style="object-position: 50% 60%" />
+    <span class="shade" aria-hidden="true"></span>
+    {logo && <Wordmark fill="#FFFFFF" width={250} label={t.site.name} class="logo" />}
+  </div>
+</div>

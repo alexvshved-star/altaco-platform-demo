@@ -1,118 +1,97 @@
 ---
-// Каталог (макет стор. 8): фільтр-бар, лічильник, сортування за ціною, сітка карток.
-// Увесь контент у DOM на етапі SSG; фільтри — прогресивне підсилення без фреймворку.
+// Каталог за макетом FINAL page3: шапка з мохом, «Каталог матеріалів», виробники,
+// фільтри (фасети з даних), лічильник і сітка карток. Фільтри — прогресивне підсилення.
 import Base from "../layouts/Base.astro";
-import Hero from "../components/Hero.astro";
+import MossHero from "../components/MossHero.astro";
 import MaterialCard from "../components/MaterialCard.astro";
 import { getMaterials, getFacets } from "../lib/catalog";
-import {
-  localBusinessJsonLd,
-  organizationJsonLd,
-  webSiteJsonLd,
-  collectionPageJsonLd,
-} from "../lib/jsonld";
+import { localBusinessJsonLd, organizationJsonLd, webSiteJsonLd, collectionPageJsonLd } from "../lib/jsonld";
 import { t, pluralMaterials } from "../i18n/uk";
 
 const materials = getMaterials();
 const facets = getFacets(materials);
 const siteUrl = Astro.site!.href;
-
 const title = t.home.title;
 const description = t.home.description;
-
-// Головна = каталог: Organization + WebSite + LocalBusiness + CollectionPage (зі списком позицій).
 const jsonLd = [
   organizationJsonLd(siteUrl),
   webSiteJsonLd(siteUrl),
   localBusinessJsonLd(siteUrl),
-  collectionPageJsonLd(
-    siteUrl,
-    materials.map((m) => ({ name: m.name, url: m.url })),
-    title,
-    description,
-  ),
+  collectionPageJsonLd(siteUrl, materials.map((m) => ({ name: m.name, url: m.url })), title, description),
 ];
+const chevron = `<svg aria-hidden="true" viewBox="0 0 16 10" width="14" height="9"><path d="M1 1l7 7 7-7" fill="none" stroke="#AD8B4F" stroke-width="1.4"/></svg>`;
 ---
 
-<Base title={title} description={description} jsonLd={jsonLd}>
-  <Hero />
-  <section id="catalog" class="scroll-mt-4 mx-auto max-w-7xl px-4 sm:px-6">
-    <div class="border-b border-hairline py-4" data-role="filterbar">
-      <span class="caps-label text-muted">{t.catalog.filters}</span>
-      {/* Патерн «лейбл над селектом»: 1 кол. (моб) → 2 (sm) → 3 (md) → 5 в ряд (lg). Селекти w-full. */}
-      <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-4">
-        {facets.map((f) => (
-          <label class="flex flex-col gap-1.5">
-            <span class="caps-label text-muted">{f.label}</span>
-            <select
-              class="w-full border border-hairline bg-paper px-2 py-1.5 text-sm"
-              data-facet={f.key}
-              aria-label={f.label}
-            >
-              <option value="">{f.placeholder}</option>
-              {f.values.map((v) => (
-                <option value={v.value}>{v.label} ({v.count})</option>
-              ))}
-            </select>
-          </label>
-        ))}
-      </div>
-      <div class="mt-3 flex justify-end">
-        <button
-          type="button"
-          class="caps-label text-brass-text hover:text-brass-deep transition-colors cursor-pointer"
-          data-role="reset"
-        >{t.catalog.reset}</button>
-      </div>
+<Base title={title} description={description} jsonLd={jsonLd} current="catalog">
+  <MossHero />
+  <main id="catalog" class="wrap" style="padding-top: 44px; padding-bottom: 80px">
+    <h1 class="ghost ghost-dark">{t.catalog.title}</h1>
+    <p class="lead" style="margin-top: 20px">{t.catalog.intro}</p>
+    <div class="producers">
+      <span style="font-size: 13px; color: #5e636a">{t.ui.producers}</span>
+      <span class="flag" aria-hidden="true"><span style="background:#3FA142"></span><span style="background:#fff"></span><span style="background:#E3262A"></span></span>
+      <span style="font-size: 11px; letter-spacing: 0.06em">Italy</span>
+      <span class="flag" aria-hidden="true"><span style="background:#3FA142"></span><span style="background:#F2C230"></span><span style="background:#2E4F9E"></span></span>
+      <span style="font-size: 11px; letter-spacing: 0.06em">Brazil</span>
     </div>
 
-    <div class="py-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 class="font-serif text-4xl">{t.catalog.title}</h1>
-        <p class="mt-2 max-w-xl text-muted text-sm">{t.catalog.intro}</p>
-      </div>
-      <div class="flex items-end justify-between gap-6 w-full sm:w-auto">
-        <label class="flex flex-col gap-1.5">
-          <span class="caps-label text-muted">{t.catalog.sort}</span>
-          <select class="border border-hairline bg-paper px-2 py-1.5 text-sm" data-role="sort" aria-label={t.catalog.sort}>
+    <div class="filters" role="search" aria-label="Фільтри каталогу" data-role="filterbar">
+      <label>
+        <span class="cap">{t.catalog.sort}</span>
+        <span class="sel">
+          <select data-role="sort" aria-label={t.catalog.sort}>
             <option value="">{t.catalog.sortDefault}</option>
             <option value="price-asc">{t.catalog.sortPriceAsc}</option>
             <option value="price-desc">{t.catalog.sortPriceDesc}</option>
             <option value="name">{t.catalog.sortName}</option>
           </select>
+          <Fragment set:html={chevron} />
+        </span>
+      </label>
+      {facets.map((f) => (
+        <label>
+          <span class="cap">{f.label}</span>
+          <span class="sel">
+            <select data-facet={f.key} aria-label={f.label}>
+              <option value="">{f.placeholder}</option>
+              {f.values.map((v) => <option value={v.value}>{v.label} ({v.count})</option>)}
+            </select>
+            <Fragment set:html={chevron} />
+          </span>
         </label>
-        <p class="caps-label text-muted whitespace-nowrap" data-role="count" data-total={materials.length}>
-          {materials.length} {pluralMaterials(materials.length)}
-        </p>
-      </div>
+      ))}
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" data-role="grid">
+    <div class="count-row">
+      <button type="button" class="lnk ulink" data-role="reset" style="min-height: 44px; padding: 0 4px">{t.ui.resetFilters}</button>
+      <span role="status" style="font-size: 14px; color: #7d8086" data-role="count" data-total={materials.length}>{materials.length} {pluralMaterials(materials.length)}</span>
+    </div>
+
+    <p hidden style="margin: 40px 0; font-size: 15px; color: #4c5158" data-role="empty">{t.ui.emptyFilters}</p>
+    <div class="grid" data-role="grid">
       {materials.map((m) => <MaterialCard material={m} />)}
     </div>
-    <p class="hidden py-16 text-center text-muted" data-role="empty">{t.catalog.empty}</p>
-  </section>
+  </main>
 </Base>
 
 <script>
   // Фільтри: значення лише з data-атрибутів, згенерованих із контракту.
-  // Комбінація фасетів = перетин; «скинути» повертає все (PHASE1_BRIEF §6).
+  // Комбінація фасетів = перетин; «Скинути фільтри» повертає все (PHASE1_BRIEF §6).
   const grid = document.querySelector<HTMLElement>('[data-role="grid"]')!;
   const cards = [...grid.querySelectorAll<HTMLElement>(".material-card")];
+  const original = [...cards];
   const selects = [...document.querySelectorAll<HTMLSelectElement>("[data-facet]")];
   const sortSel = document.querySelector<HTMLSelectElement>('[data-role="sort"]')!;
   const counter = document.querySelector<HTMLElement>('[data-role="count"]')!;
   const empty = document.querySelector<HTMLElement>('[data-role="empty"]')!;
   const reset = document.querySelector<HTMLButtonElement>('[data-role="reset"]')!;
 
-  // Українська плюралізація — дзеркало pluralMaterials із src/i18n/uk.ts.
   function plural(n: number): string {
     const m10 = n % 10, m100 = n % 100;
     if (m10 === 1 && m100 !== 11) return "матеріал";
     if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return "матеріали";
     return "матеріалів";
   }
-
   function matches(card: HTMLElement): boolean {
     return selects.every((sel) => {
       if (!sel.value) return true;
@@ -120,7 +99,6 @@ const jsonLd = [
       return raw.split(" ").includes(sel.value);
     });
   }
-
   function apply(): void {
     let visible = 0;
     for (const card of cards) {
@@ -129,14 +107,12 @@ const jsonLd = [
       if (ok) visible++;
     }
     counter.textContent = `${visible} ${plural(visible)}`;
-    empty.classList.toggle("hidden", visible > 0);
-    grid.classList.toggle("hidden", visible === 0);
+    empty.hidden = visible > 0;
+    grid.hidden = visible === 0;
   }
-
   function sortCards(): void {
     const mode = sortSel.value;
-    if (!mode) return;
-    const sorted = [...cards].sort((a, b) => {
+    const sorted = !mode ? original : [...cards].sort((a, b) => {
       if (mode === "name") return (a.dataset.name ?? "").localeCompare(b.dataset.name ?? "", "uk");
       const pa = a.dataset.price === "" ? Infinity : Number(a.dataset.price);
       const pb = b.dataset.price === "" ? Infinity : Number(b.dataset.price);
@@ -144,12 +120,12 @@ const jsonLd = [
     });
     for (const el of sorted) grid.appendChild(el);
   }
-
   for (const sel of selects) sel.addEventListener("change", apply);
   sortSel.addEventListener("change", sortCards);
   reset.addEventListener("click", () => {
     for (const sel of selects) sel.value = "";
     sortSel.value = "";
+    sortCards();
     apply();
   });
 </script>

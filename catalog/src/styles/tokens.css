@@ -16,8 +16,8 @@
   --alt-hairline: #d9d4c8;     /* тонкі розділювачі на слоновій кістці */
 
   /* Типографіка */
-  --alt-font-serif: "Playfair Display Variable", "Playfair Display", Georgia, serif;
-  --alt-font-sans: "Manrope Variable", Manrope, Inter, system-ui, sans-serif;
+  --alt-font-serif: "Arial Black", "Inter", Arial, sans-serif; /* заголовки за макетами FINAL (Р-31) */
+  --alt-font-sans: Arial, "Arimo", Helvetica, sans-serif;
 
   /* Розріджені КАПС-лейбли — як у прайсі й презентації */
   --alt-caps-tracking: 0.18em;
