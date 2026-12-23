@@ -1,26 +1,25 @@
 "use client";
-import { useState } from "react";
 import { Mark } from "./Brand";
+import { withBase } from "@/lib/base";
 import MailForm, { NameContact } from "./MailForm";
 import { BUSINESS } from "@/config";
-import { t } from "@/i18n/uk";
+import { useLocale } from "@/i18n/useLocale";
 
 export default function Footer() {
+  const { locale, t } = useLocale();
   const u = t.ui;
-  const [pres, setPres] = useState(false);
   const tel = BUSINESS.phone.replace(/[^+\d]/g, "");
   return (
     <footer id="contacts" className="site-footer">
       <div className="in">
         <div className="top">
           <Mark width={44} />
-          <button type="button" className="btn btn-line-dark" onClick={() => setPres(true)}>{u.presentation}</button>
-          {pres && <span role="status" style={{ fontSize: 13, color: "#9ea3aa" }}>{u.presentationNote}</span>}
+          <a className="btn btn-line-dark" href={withBase(`/pdf/ALTACO_presentation_${locale}.pdf`)} download={`ALTACO_presentation_${locale}.pdf`} type="application/pdf">{u.presentation}</a>
         </div>
         <div className="cols">
           <div className="contacts">
-            <span>ТОВ «АЛТАКО»</span>
-            <span>ЄДРПОУ 41328248</span>
+            <span>{t.footer.company}</span>
+            <span>{t.footer.code}</span>
             <span><b>phone:</b> <a href={`tel:${tel}`}>{BUSINESS.phone}</a></span>
             <span><b>e-mail:</b> <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a></span>
             <span><b>address:</b> {t.footer.address}</span>
@@ -31,7 +30,7 @@ export default function Footer() {
               <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21z" fill="#AD8B4F" /></svg>
             </div>
           </div>
-          <MailForm subject="Питання з сайту ALTACO" note={u.sendMsg}>
+          <MailForm subject={u.mailSubjectQuestion} note={u.sendMsg}>
             <NameContact />
             <label>{u.question}<textarea name="text" rows={4} /></label>
           </MailForm>

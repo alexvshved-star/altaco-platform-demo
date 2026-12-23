@@ -4,20 +4,22 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { CardView } from "@/lib/cards";
 import type { Facet } from "@/lib/catalog";
-import { t, pluralMaterials } from "@/i18n/uk";
+import { pluralMaterials } from "@/i18n";
+import { useLocale } from "@/i18n/useLocale";
 
 function Chevron() {
   return <svg aria-hidden viewBox="0 0 16 10" width="14" height="9"><path d="M1 1l7 7 7-7" fill="none" stroke="#AD8B4F" strokeWidth="1.4" /></svg>;
 }
 
 export default function CatalogGrid({ cards, facets }: { cards: CardView[]; facets: Facet[] }) {
+  const { locale, t } = useLocale();
   const [sel, setSel] = useState<Record<string, string>>({});
   const [sort, setSort] = useState("");
   const shown = useMemo(() => {
     const list = cards.filter((c) => Object.entries(sel).every(([k, v]) => !v || (c.facets[k] ?? []).includes(v)));
     if (!sort) return list;
     return [...list].sort((a, b) => {
-      if (sort === "name") return a.name.localeCompare(b.name, "uk");
+      if (sort === "name") return a.name.localeCompare(b.name, locale);
       const pa = a.price ?? Infinity, pb = b.price ?? Infinity;
       return sort === "price-desc" && pa !== Infinity && pb !== Infinity ? pb - pa : pa - pb;
     });
@@ -25,7 +27,7 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
 
   return (
     <>
-      <div className="filters" role="search" aria-label="Фільтри каталогу" data-role="filterbar">
+      <div className="filters" role="search" aria-label={t.ui.filtersAria} data-role="filterbar">
         <label>
           <span className="cap">{t.catalog.sort}</span>
           <span className="sel">
@@ -54,7 +56,7 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
 
       <div className="count-row">
         <button type="button" className="lnk ulink" data-role="reset" style={{ minHeight: 44, padding: "0 4px" }} onClick={() => { setSel({}); setSort(""); }}>{t.ui.resetFilters}</button>
-        <span role="status" style={{ fontSize: 14, color: "#7d8086" }} data-role="count">{shown.length} {pluralMaterials(shown.length)}</span>
+        <span role="status" style={{ fontSize: 14, color: "#7d8086" }} data-role="count">{shown.length} {pluralMaterials(shown.length, locale)}</span>
       </div>
 
       {shown.length === 0 && <p style={{ margin: "40px 0", fontSize: 15, color: "#4c5158" }} data-role="empty">{t.ui.emptyFilters}</p>}

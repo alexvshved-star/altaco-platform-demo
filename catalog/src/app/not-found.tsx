@@ -14,7 +14,8 @@ export default function NotFound() {
       <p className="cap">404</p>
       <h1 className="ghost" style={{ marginTop: 12 }}>Сторінку не знайдено</h1>
       <p className="lead">Матеріал відсутній або знятий з публікації.</p>
-      <p style={{ marginTop: 28 }}><Link href="/" className="btn btn-gold">{t.nav.catalog}</Link></p>
+      <p className="lead" lang="en">Page not found. The material is missing or no longer published.</p>
+      <p style={{ marginTop: 28, display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}><Link href="/" className="btn btn-gold">{t.nav.catalog}</Link><Link href="/en/" className="btn btn-line" lang="en">Catalogue</Link></p>
     </main>
       <Footer />
     </div>

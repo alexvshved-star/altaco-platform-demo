@@ -2,10 +2,11 @@
 // Форми без бекенду: складають лист на пошту ALTACO у поштовій програмі (як «Запросити КП», Р-10).
 import { useState, type ReactNode } from "react";
 import { BUSINESS } from "@/config";
-import { t } from "@/i18n/uk";
+import { useLocale } from "@/i18n/useLocale";
 
 export default function MailForm({ subject, note, children, extra, style }: { subject: string; note: string; children: ReactNode; extra?: () => string; style?: React.CSSProperties }) {
   const [sent, setSent] = useState(false);
+  const { t } = useLocale();
   return (
     <form
       className="form"
@@ -14,9 +15,9 @@ export default function MailForm({ subject, note, children, extra, style }: { su
         e.preventDefault();
         const data = new FormData(e.currentTarget);
         const body = [
-          `Ім'я: ${data.get("name") ?? ""}`,
-          `Контакт: ${data.get("contact") ?? ""}`,
-          data.get("channel") ? `Зв'язок: ${data.get("channel")}` : "",
+          `${t.ui.mailName}: ${data.get("name") ?? ""}`,
+          `${t.ui.mailContact}: ${data.get("contact") ?? ""}`,
+          data.get("channel") ? `${t.ui.mailChannel}: ${data.get("channel")}` : "",
           String(data.get("text") ?? ""),
           extra ? `\n${extra()}` : "",
         ].filter(Boolean).join("\n");
@@ -35,7 +36,7 @@ export default function MailForm({ subject, note, children, extra, style }: { su
 }
 
 export function NameContact() {
-  const u = t.ui;
+  const u = useLocale().t.ui;
   return (
     <div className="two">
       <label>{u.name}<input type="text" name="name" autoComplete="name" /></label>

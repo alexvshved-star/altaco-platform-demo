@@ -1,9 +1,10 @@
 // Шапка з сірим каменем і мохом (макет ПРАВКИ / FINAL, підтверджено Олександром 23.12).
 import { Wordmark } from "./Brand";
 import { withBase } from "@/lib/base";
-import { t } from "@/i18n/uk";
+import { getT, type Locale } from "@/i18n";
 
-export default function MossHero({ logo = true }: { logo?: boolean }) {
+export default function MossHero({ logo = true, locale = "uk" }: { logo?: boolean; locale?: Locale }) {
+  const t = getT(locale);
   return (
     <div className="hero" id="top">
       <div className="hero-desk">

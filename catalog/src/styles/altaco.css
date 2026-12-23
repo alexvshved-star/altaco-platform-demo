@@ -46,8 +46,12 @@ body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); fo
 .nav-desk { display: flex; align-items: stretch; min-height: 52px; font-size: 11px; letter-spacing: 0.34em; text-transform: uppercase; }
 .nav-desk > * { display: flex; align-items: center; padding: 0 14px; color: var(--a-gold); text-decoration: none; border-left: 1px solid transparent; border-right: 1px solid transparent; }
 .nav-desk > a[aria-current="page"] { color: #fff; border-color: var(--a-gold); }
-.nav-desk .lang-on { color: #e2c58f; padding: 0 6px 0 22px; }
-.nav-desk .lang { padding: 0 0 0 6px; }
+.nav-desk .langs { padding: 0 0 0 16px; gap: 2px; }
+.langs a, .langs-mob a { text-decoration: none; padding: 0 6px; min-height: 44px; display: inline-flex; align-items: center; }
+.langs .lang-on, .langs-mob .lang-on { color: #fff !important; }
+.langs .lang, .langs-mob .lang { color: var(--a-gold) !important; }
+.menu-mob > .langs-mob { display: flex; gap: 14px; padding: 2px 0; }
+.langs-mob a { padding: 0; }
 .nav-mob { display: none; align-items: center; gap: 4px; margin-right: -10px; }
 .nav-mob .cart-link { min-height: 44px; padding: 0 8px; display: flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--a-gold); text-decoration: none; }
 .badge { min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #5e636a; color: var(--a-ink); font-size: 11px; letter-spacing: 0; display: flex; align-items: center; justify-content: center; }

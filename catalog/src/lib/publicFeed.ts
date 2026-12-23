@@ -79,7 +79,7 @@ function firstSentence(text: string): string | undefined {
 }
 
 function toPublic(m: Material, siteUrl: string): PublicMaterial {
-  const colors = materialColors(m).map(colorLabel);
+  const colors = materialColors(m).map((v) => colorLabel(v));
   const area = slabAreaM2(m.slabSize) ?? undefined;
   const priceSlab = area != null && m.priceFromEurM2 != null ? slabTotal(area, 1, m.priceFromEurM2) : null;
   const avail = availabilityStatus(m);

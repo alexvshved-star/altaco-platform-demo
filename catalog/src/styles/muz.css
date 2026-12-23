@@ -20,7 +20,10 @@
 .mz-nav a { color: #fff; text-decoration: none; }
 .mz-nav a:hover, .mz-nav a[aria-current] { color: var(--m-or); }
 .mz-lang { display: none; color: #fff; font-family: var(--m-wide); font-size: 12px; margin-left: 24px; }
-.mz-lang b { font-weight: 400; }
+.mz-lang a { color: #fff; text-decoration: none; padding: 8px 4px; }
+.mz-lang a[aria-current] { color: var(--m-or); }
+.mz-menu-lang { display: flex; gap: 18px; padding: 9px 0; }
+.mz-menu-lang a { padding: 0 !important; }
 .mz-burger { margin-left: auto; background: none; border: 0; padding: 10px; cursor: pointer; }
 .mz-menu { display: grid; gap: 4px; padding: 6px 20px 22px; font-family: var(--m-wide); font-size: 15px; }
 .mz-menu[hidden] { display: none; }

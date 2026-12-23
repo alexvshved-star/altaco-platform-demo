@@ -18,7 +18,7 @@ export function productJsonLd(m: Material, siteUrl: string): Record<string, unkn
   const price = priceForSchema(m.priceFromEurM2);
   const colors = materialColors(m);
   const color = colors.length ? colorLabel(colors[0]) : undefined;
-  const finishes = m.finishes.map(finishLabel).join(", ") || undefined;
+  const finishes = m.finishes.map((f) => finishLabel(f)).join(", ") || undefined;
   const size = m.slabSize ? `${m.slabSize.h} × ${m.slabSize.w} мм` : undefined;
   const area = m.slabSize ? `${((m.slabSize.h * m.slabSize.w) / 1_000_000).toFixed(2)} м²` : undefined;
   const thickness = m.thicknesses_mm.length ? `${m.thicknesses_mm.join(", ")} мм` : undefined;

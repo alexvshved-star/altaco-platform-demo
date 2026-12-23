@@ -1,6 +1,7 @@
-// Тексти Muz Stone — дослівно з макетів у папці ALTACO PLATFORM:
+// Тексти Muz Stone — з макетів у папці ALTACO PLATFORM:
 // головна — PRAVKI 31.08 / sayt_Muz Stone_1.jpg; «Види каменю» — FINAL / sayt_Muz Stone_paga2.jpg.
-// Те, що в макеті є заглушкою (lorem, тексти-рибa під роботами, приклади відгуків), позначено PLACEHOLDER.
+// Р-36: тексти-заглушки дизайнера замінено (описи під «Нашими роботами», повтор у «Сервіс та
+// підтримка»), блок прикладів-відгуків прибрано до появи справжніх. Англійська — muzEn нижче.
 
 export const muz = {
   name: "MUZ STONE",
@@ -9,7 +10,6 @@ export const muz = {
     { key: "about", label: "Про нас", href: "/muzstone/#about" },
     { key: "stones", label: "Види каменю", href: "/muzstone/vydy-kamenyu/" },
     { key: "works", label: "Наші роботи", href: "/muzstone/#works" },
-    { key: "reviews", label: "Відгуки", href: "/muzstone/#reviews" },
     { key: "contacts", label: "Контакти", href: "#contacts" },
   ],
   contacts: {
@@ -22,6 +22,13 @@ export const muz = {
     note: "Надішліть повідомлення і наші експерти зв'яжуться з вами найближчим часом.",
     send: "Відправити",
     sent: "Відкрили ваш поштовий застосунок з листом. Надішліть його звідти.",
+    subject: "Питання з сайту Muz Stone",
+    mailName: "Ім'я",
+    mailContact: "Контакт",
+    menu: "Меню",
+    menuAria: "Меню Muz Stone",
+    homeAria: "MUZ STONE — головна",
+    langSwitch: "Мова сайту",
     copyright: "© Copyright 2022. All Rights Reserved.",
     ghost: "Контакти",
   },
@@ -31,7 +38,7 @@ export const muz = {
     hero: ["Камінь до кожної оселі -", "камінь у серці вашого дому"],
     heroSub: ["Спроєктуємо, виготовимо та встановимо вироби з каменю будь-якої складності.", "- Проєктуємо. Створюємо. Втілюємо в камені."],
     consult: "Замовити консультацію",
-    aboutTitle: "Закохуємо в камінь через унікальні рішення- рішення з каменю, що закохують.",
+    aboutTitle: "Закохуємо в камінь через унікальні рішення — рішення з каменю, що закохують.",
     aboutText: [
       "MUZ STONE — кам'яна мануфактура, де працює команда професіоналів та однодумців. Ми пропонуємо широкий асортимент високоякісних матеріалів і виконуємо повний цикл робіт: від підбору та проєктування до монтажу.",
       "MUZ STONE — кам'яна мануфактура, де камінь стає частиною архітектури. Ми супроводжуємо проєкт від першої ідеї та вибору матеріалу до бездоганного виготовлення й монтажу.",
@@ -46,25 +53,17 @@ export const muz = {
       { t: "Точні заміри", d: ["Фіксуємо всі розміри та особливості об'єкта, щоб забезпечити точність майбутнього виробу."] },
       { t: "Виготовлення", d: ["Перетворюємо камінь на готовий виріб із увагою до кожної деталі."] },
       { t: "Доставка та монтаж", d: ["Дбайливо доставляємо та професійно встановлюємо виріб на об'єкті."] },
-      { t: "Сервіс та підтримка", d: ["Завершуємо проєкт і залишаємося поруч після монтажу — для консультацій, догляду та подальшого обслуговування.", "Від деталі до архітектури простору ВІД ОКРЕМОГО ВИРОБУ ДО АРХІТЕКТУРИ ПРОСТОРУ"] },
+      { t: "Сервіс та підтримка", d: ["Завершуємо проєкт і залишаємося поруч після монтажу — для консультацій, догляду та подальшого обслуговування.", "Від окремого виробу до архітектури простору."] },
     ],
-    // PLACEHOLDER: у макеті під роботами стоять описи каменів (риба), обрізані на 4-му рядку.
     works: [
-      { id: "kaminy", t: "Каміни", d: "Рідкісний кварцит із бразильського штату Баїя, з околиць міста Макаубас. Синьо-блакитні вени по теплій біло-сірій основі складаються в хвилеподібний" },
-      { id: "stilnytsi", t: "Стільниці та барні стійки", d: "Класичний білий мармур із Каррарського регіону Італії, з Апуанських Альп. Яскраво-білий фон із виразними золотисто-сірими прожилками — рисунок" },
-      { id: "oblytsiuvannia", t: "Облицювання", d: "Антрацитовий кварцит Bagnara з південного заходу штату Баїя у Бразилії. Білі кварцові вени й темні смуги слюдистого сланцю формують виразний графічний" },
-      { id: "pidloha", t: "Підлога", d: "Білий мармур із Каррарського регіону Італії. Сіро-димчасті прожилки утворюють на білій основі виразний, рухливий «арабесковий» рисунок, що й дав каменю назву. Більш" },
-      { id: "skhody", t: "Сходи", d: "Антрацитовий кварцит Bagnara з південного заходу штату Баїя у Бразилії. Білі кварцові вени й темні смуги слюдистого сланцю формують виразний графічний" },
-      { id: "interier", t: "Елементи інтер'єру", d: "Білий мармур із Каррарського регіону Італії. Сіро-димчасті прожилки утворюють на білій основі виразний, рухливий «арабесковий» рисунок, що й дав каменю назву. Більш" },
-      { id: "fasady", t: "Фасади і благоустрій", d: "Антрацитовий кварцит Bagnara з південного заходу штату Баїя у Бразилії. Білі кварцові вени й темні смуги слюдистого сланцю формують виразний графічний" },
-      { id: "barbekiu", t: "Барбекю", d: "Білий мармур із Каррарського регіону Італії. Сіро-димчасті прожилки утворюють на білій основі виразний, рухливий «арабесковий» рисунок, що й дав каменю назву. Більш" },
-    ],
-    reviewsTitle: "Відгуки наших клієнтів",
-    // PLACEHOLDER: обидва відгуки в макеті — приклади (другий з lorem ipsum), не справжні.
-    reviewsNote: "Заглушка з макета: приклади, не справжні відгуки",
-    reviews: [
-      { name: "Олена С.", text: "Точний підрахунок вартості послуг, без жодних \"сюрпризів\" завдяки ретельному попередньому аналізу правового та технічного стану Вашої нерухомості Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum." },
-      { name: "Володимир Н.", text: "Зручність простота та швидкість виконання замвлення в режимі онлайн" },
+      { id: "kaminy", t: "Каміни", d: "Портали й облицювання камінів з натурального каменю за індивідуальним проєктом." },
+      { id: "stilnytsi", t: "Стільниці та барні стійки", d: "Стільниці для кухонь і ванних кімнат, барні стійки та острови з натурального й штучного каменю." },
+      { id: "oblytsiuvannia", t: "Облицювання", d: "Облицювання стін слябами з підбором рисунка каменю від плити до плити." },
+      { id: "pidloha", t: "Підлога", d: "Підлоги з натурального каменю для житлових і комерційних інтер'єрів." },
+      { id: "skhody", t: "Сходи", d: "Сходи й сходинки з каменю — від заміру до монтажу." },
+      { id: "interier", t: "Елементи інтер'єру", d: "Раковини, столи та інші предмети інтер'єру з каменю." },
+      { id: "fasady", t: "Фасади і благоустрій", d: "Облицювання фасадів, ганки, доріжки та інші зовнішні роботи з каменю." },
+      { id: "barbekiu", t: "Барбекю", d: "Робочі поверхні й облицювання барбекю-зон з каменю." },
     ],
   },
   stones: {
@@ -89,4 +88,95 @@ export const muz = {
     specialText: "Серед спеціальних процесів, яким може бути підданий мармур, рожевий онікс, оброблений глянсовою обробкою, може бути підсвічений із застосуванням світлодіодних ламп і, таким чином, створити казкову атмосферу, що наводить на роздуми.",
     specialAlt: "Раковина з мармуру",
   },
-} as const;
+};
+
+export type MuzDict = typeof muz;
+
+export const muzEn: MuzDict = {
+  name: "MUZ STONE",
+  nav: [
+    { key: "home", label: "Home", href: "/muzstone/" },
+    { key: "about", label: "About us", href: "/muzstone/#about" },
+    { key: "stones", label: "Stone types", href: "/muzstone/vydy-kamenyu/" },
+    { key: "works", label: "Our work", href: "/muzstone/#works" },
+    { key: "contacts", label: "Contacts", href: "#contacts" },
+  ],
+  contacts: {
+    phones: ["+38 (096) 986 76 29", "+38 (097) 936 28 66"],
+    email: "altacostone@gmail.com",
+    address: ["Dnipro,", "3 Symyrenkivska St"],
+    name: "Your name",
+    contact: "Phone number / e-mail",
+    question: "Your question",
+    note: "Send a message and our experts will contact you shortly.",
+    send: "Send",
+    sent: "We opened your mail app with the letter. Send it from there.",
+    subject: "Question from the Muz Stone website",
+    mailName: "Name",
+    mailContact: "Contact",
+    menu: "Menu",
+    menuAria: "Muz Stone menu",
+    homeAria: "MUZ STONE — home",
+    langSwitch: "Site language",
+    copyright: "© Copyright 2022. All Rights Reserved.",
+    ghost: "Contacts",
+  },
+  home: {
+    title: "Muz Stone — stone for every home",
+    description: "MUZ STONE is a stone workshop: material selection, design, fabrication and installation of stone pieces.",
+    hero: ["Stone for every home —", "stone at the heart of your home"],
+    heroSub: ["We design, fabricate and install stone pieces of any complexity.", "Design. Create. Bring it to life in stone."],
+    consult: "Book a consultation",
+    aboutTitle: "We make people fall in love with stone through unique solutions — stone solutions that win hearts.",
+    aboutText: [
+      "MUZ STONE is a stone workshop with a team of professionals and like-minded people. We offer a wide range of high-quality materials and handle the full cycle of work, from selection and design to installation.",
+      "MUZ STONE is a stone workshop where stone becomes part of the architecture. We guide a project from the first idea and the choice of material to flawless fabrication and installation.",
+    ],
+    teamAlt: "The MUZ STONE team",
+    servicesGhost: ["What we can", "do for you"],
+    servicesTitle: "What MUZ STONE offers",
+    servicesLead: "Our team will go with you all the way from the first consultation to the finished piece and its aftercare. We bring your idea to a flawless result.",
+    services: [
+      { t: "Getting to know you and choosing the material", d: ["We understand your idea and help you choose the best material for it."] },
+      { t: "Design", d: ["We turn the idea into a well-thought-out technical solution, taking into account aesthetics, function and the properties of the material."] },
+      { t: "Precise measurements", d: ["We record all the dimensions and features of the site to make the future piece accurate."] },
+      { t: "Fabrication", d: ["We turn stone into a finished piece with attention to every detail."] },
+      { t: "Delivery and installation", d: ["We deliver carefully and install the piece on site professionally."] },
+      { t: "Service and support", d: ["We complete the project and stay close after installation for advice, care and maintenance.", "From a single piece to the architecture of a space."] },
+    ],
+    works: [
+      { id: "kaminy", t: "Fireplaces", d: "Natural stone fireplace surrounds and cladding to a custom design." },
+      { id: "stilnytsi", t: "Countertops and bar counters", d: "Kitchen and bathroom countertops, bar counters and islands in natural and engineered stone." },
+      { id: "oblytsiuvannia", t: "Cladding", d: "Wall cladding in slabs, with the stone pattern matched from slab to slab." },
+      { id: "pidloha", t: "Flooring", d: "Natural stone floors for residential and commercial interiors." },
+      { id: "skhody", t: "Stairs", d: "Stone stairs and steps, from measurement to installation." },
+      { id: "interier", t: "Interior pieces", d: "Basins, tables and other interior pieces in stone." },
+      { id: "fasady", t: "Facades and landscaping", d: "Facade cladding, porches, paths and other outdoor stonework." },
+      { id: "barbekiu", t: "Barbecue", d: "Worktops and cladding for barbecue areas in stone." },
+    ],
+  },
+  stones: {
+    title: "Stone types — Muz Stone",
+    description: "Natural stone, engineered stone and ceramics from MUZ STONE: granite, natural quartz, engineered quartz, onyx.",
+    hero: "There is no need to imitate stone, you need to choose the right product",
+    heroSub: "Our company offers natural stone, engineered stone and ceramics for beautiful, durable and practical solutions in your interior.",
+    kinds: [
+      { t: "Natural stone", d: "Uniqueness and natural beauty that bring refinement to a space, with strength and resistance to wear." },
+      { t: "Engineered stone", d: "A modern material that can imitate natural textures; resistant to scratches, moisture and high temperatures, ideal for kitchens and bathrooms." },
+      { t: "Ceramics", d: "A practical choice with a wide range of designs; easy to care for, resistant to moisture and temperature changes, ideal for bathrooms, kitchens and outdoor spaces." },
+    ],
+    groups: [
+      { ghost: "Granite", id: "black-cosmic", name: "Black Cosmic", d: "Black Cosmic is an exclusive Brazilian granite. A stone with character: amber-gold and silvery veins on a deep black background. The dark background of Black Cosmic is even and uniform, which is typical only of expensive granites. The stone suits any piece, and countertops above all." },
+      { ghost: "Natural quartz", id: "avocado-green", name: "Avocado Green Quartz", d: "This first-class green quartz slab has beautiful crystal patterns that add elegance and refinement to any interior. Ideal for wall panels, countertops and splashbacks, it shows the natural beauty of quartz and crystal." },
+      { ghost: "Quartz (engineered)", id: "jardin-emerald", name: "Cosentino Jardin Emerald", d: "A rich green colour with a texture that recalls natural stone. Light veins in the design add depth and refinement. Jardin Emerald is made for elegant interiors with an accent on luxury and individuality." },
+      { ghost: "Onyx", id: "onyx-green", name: "Onyx Green", d: "A unique and elegant stone in green tones, from light pistachio to deep green. It is ideal for bright yet refined decorative elements and finishes. This beautiful translucent mineral lets light through and is a favourite of interior designers." },
+    ],
+    calc: "Get a quote",
+    order: "Order",
+    specialTitle: "Special treatment",
+    specialText: "Among the special processes marble can undergo: pink onyx with a gloss finish can be backlit with LED lamps, creating a magical, contemplative atmosphere.",
+    specialAlt: "Marble basin",
+  },
+};
+
+export const getMuz = (locale: "uk" | "en"): MuzDict => (locale === "en" ? muzEn : muz);
