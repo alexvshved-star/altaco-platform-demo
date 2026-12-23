@@ -23,6 +23,8 @@ export function localeOf(pathname: string): Locale {
 /** Той самий шлях іншою мовою. */
 export function switchPath(pathname: string, to: Locale): string {
   const bare = localeOf(pathname) === "en" ? pathname.replace(/^\/en(?=\/|$)/, "") || "/" : pathname;
+  // Сторінка 404 збирається як /_not-found: перемикач мови веде на головну.
+  if (/^\/(_not-found|404)(\/|$)/.test(bare)) return localePath(to, "/");
   return localePath(to, bare);
 }
 

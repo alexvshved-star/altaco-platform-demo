@@ -37,9 +37,9 @@ export default function CatalogHome({ locale }: { locale: Locale }) {
         <div className="producers">
           <span style={{ fontSize: 13, color: "#5e636a" }}>{t.ui.producers}</span>
           <span className="flag" aria-hidden><span style={{ background: "#3FA142" }} /><span style={{ background: "#fff" }} /><span style={{ background: "#E3262A" }} /></span>
-          <span style={{ fontSize: 11, letterSpacing: "0.06em" }}>Italy</span>
+          <span style={{ fontSize: 11, letterSpacing: "0.06em" }}>{t.ui.italy}</span>
           <span className="flag" aria-hidden><span style={{ background: "#3FA142" }} /><span style={{ background: "#F2C230" }} /><span style={{ background: "#2E4F9E" }} /></span>
-          <span style={{ fontSize: 11, letterSpacing: "0.06em" }}>Brazil</span>
+          <span style={{ fontSize: 11, letterSpacing: "0.06em" }}>{t.ui.brazil}</span>
         </div>
         <CatalogGrid cards={materials.map((m) => cardView(m, locale))} facets={facets} />
       </main>

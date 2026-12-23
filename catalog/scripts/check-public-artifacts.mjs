@@ -139,7 +139,7 @@ for (const id of publishedIds) {
     if (domPrice !== "Ціна за запитом") { fail(`/katalog/${id}: DOM-ціна "${domPrice}" ≠ "Ціна за запитом"`); continue; }
   } else {
     if (Number(product.offers.price) !== contractPrice) { fail(`/katalog/${id}: Offer.price=${product.offers.price} ≠ контракт ${contractPrice}`); continue; }
-    const expectedDom = "€" + new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 2 }).format(contractPrice);
+    const expectedDom = "€" + new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 0 }).format(contractPrice);
     if (domPrice?.replace(/\s/g, "") !== expectedDom.replace(/\s/g, "")) {
       fail(`/katalog/${id}: DOM-ціна "${domPrice}" ≠ ${expectedDom}`); continue;
     }

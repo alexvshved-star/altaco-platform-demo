@@ -30,7 +30,7 @@ export const muz = {
     menuAria: "Меню Muz Stone",
     homeAria: "MUZ STONE — головна",
     langSwitch: "Мова сайту",
-    copyright: "© Copyright 2022. All Rights Reserved.",
+    copyright: "© 2026 MUZ STONE. Усі права захищено.",
     ghost: "Контакти",
   },
   home: {
@@ -41,13 +41,12 @@ export const muz = {
     consult: "Замовити консультацію",
     aboutTitle: "Закохуємо в камінь через унікальні рішення — рішення з каменю, що закохують.",
     aboutText: [
-      "MUZ STONE — кам'яна мануфактура, де працює команда професіоналів та однодумців. Ми пропонуємо широкий асортимент високоякісних матеріалів і виконуємо повний цикл робіт: від підбору та проєктування до монтажу.",
-      "MUZ STONE — кам'яна мануфактура, де камінь стає частиною архітектури. Ми супроводжуємо проєкт від першої ідеї та вибору матеріалу до бездоганного виготовлення й монтажу.",
+      "MUZ STONE — кам'яна мануфактура, де працює команда професіоналів та однодумців. Ми пропонуємо широкий асортимент високоякісних матеріалів і супроводжуємо проєкт від першої ідеї та вибору каменю до виготовлення й монтажу.",
     ],
     teamAlt: "Команда MUZ STONE",
     servicesGhost: ["Що ми можемо", "для вас зробити"],
     servicesTitle: "Можливості MUZ STONE",
-    servicesLead: "Наша команда пройде з вами шлях від першої консультації до готового виробу та подальшого обслуговування. Втілюємо ваш задум від першої консультації до бездоганного результату.",
+    servicesLead: "Наша команда пройде з вами шлях від першої консультації до готового виробу та подальшого обслуговування.",
     services: [
       { t: "Знайомство та вибір матеріалу", d: ["Розуміємо вашу ідею та допомагаємо обрати оптимальний матеріал для її реалізації."] },
       { t: "Проєктування", d: ["Перетворюємо задум на продумане технічне рішення, враховуючи естетику, функціональність і особливості матеріалу."] },
@@ -120,7 +119,7 @@ export const muzEn: MuzDict = {
     menuAria: "Muz Stone menu",
     homeAria: "MUZ STONE — home",
     langSwitch: "Site language",
-    copyright: "© Copyright 2022. All Rights Reserved.",
+    copyright: "© 2026 MUZ STONE. All rights reserved.",
     ghost: "Contacts",
   },
   home: {
@@ -131,13 +130,12 @@ export const muzEn: MuzDict = {
     consult: "Book a consultation",
     aboutTitle: "We make people fall in love with stone through unique solutions — stone solutions that win hearts.",
     aboutText: [
-      "MUZ STONE is a stone workshop with a team of professionals and like-minded people. We offer a wide range of high-quality materials and handle the full cycle of work, from selection and design to installation.",
-      "MUZ STONE is a stone workshop where stone becomes part of the architecture. We guide a project from the first idea and the choice of material to flawless fabrication and installation.",
+      "MUZ STONE is a stone workshop with a team of professionals and like-minded people. We offer a wide range of high-quality materials and guide each project from the first idea and the choice of stone to fabrication and installation.",
     ],
     teamAlt: "The MUZ STONE team",
     servicesGhost: ["What we can", "do for you"],
     servicesTitle: "What MUZ STONE offers",
-    servicesLead: "Our team will go with you all the way from the first consultation to the finished piece and its aftercare. We bring your idea to a flawless result.",
+    servicesLead: "Our team will go with you all the way from the first consultation to the finished piece and its aftercare.",
     services: [
       { t: "Getting to know you and choosing the material", d: ["We understand your idea and help you choose the best material for it."] },
       { t: "Design", d: ["We turn the idea into a well-thought-out technical solution, taking into account aesthetics, function and the properties of the material."] },

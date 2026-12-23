@@ -27,7 +27,7 @@ const L = {
     partnersLead: "Працюємо напряму з кар'єрами та фабриками Італії й Бразилії.",
     catH: "Матеріали в каталозі",
     catLead: "Ціни в євро з ПДВ, розрахунок у гривні за курсом на день оплати. Наявність і резерв підтверджує менеджер.",
-    perM2: "/ м²", mm: "мм", inStock: "в наявності", onOrder: "під замовлення", city: { kyiv: "Київ", dnipro: "Дніпро" },
+    perM2: "/ м²", perSlab: "/ сляб", mm: "мм", inStock: "в наявності", onOrder: "під замовлення", city: { kyiv: "Київ", dnipro: "Дніпро" },
     types: { "sm-quartz": "SM Кварц", quartzite: "кварцит", marble: "мармур", granite: "граніт", travertine: "травертин", onyx: "онікс", labradorite: "лабрадорит" },
     finishes: { "sm-silk": "Silk", metropolis: "Metropolis", polished: "полірований", satinato: "сатин", spazzolato: "браширований", levigato: "матовий", pec: "структурований", raw: "пильний" },
     muzH: "Muz Stone: виготовлення й монтаж",
@@ -53,7 +53,7 @@ const L = {
     partnersLead: "We work directly with quarries and factories in Italy and Brazil.",
     catH: "Materials in the catalogue",
     catLead: "Prices in euros, VAT included, paid in UAH at the rate on the day of payment. A manager confirms availability and reservation.",
-    perM2: "/ m²", mm: "mm", inStock: "in stock", onOrder: "to order", city: { kyiv: "Kyiv", dnipro: "Dnipro" },
+    perM2: "/ m²", perSlab: "/ slab", mm: "mm", inStock: "in stock", onOrder: "to order", city: { kyiv: "Kyiv", dnipro: "Dnipro" },
     types: { "sm-quartz": "SM Quartz", quartzite: "quartzite", marble: "marble", granite: "granite", travertine: "travertine", onyx: "onyx", labradorite: "labradorite" },
     finishes: { "sm-silk": "Silk", metropolis: "Metropolis", polished: "polished", satinato: "satin", spazzolato: "brushed", levigato: "honed", pec: "textured", raw: "sawn" },
     muzH: "Muz Stone: fabrication and installation",
@@ -72,7 +72,7 @@ const PARTNERS = ["Bagnara", "Santa Margherita", "Marmo Elite", "GR Marmi"];
 const jpeg = async (file, w, h) => "data:image/jpeg;base64," + (await sharp(file).resize(w, h, { fit: "cover" }).jpeg({ quality: 82 }).toBuffer()).toString("base64");
 const font = (f) => readFileSync(pub(`pdf/${f}`)).toString("base64");
 const logo = "data:image/png;base64," + readFileSync(pub("pdf/altaco-logo.png")).toString("base64");
-const eur = (n, loc) => "€" + new Intl.NumberFormat(loc === "en" ? "en-GB" : "uk-UA", { maximumFractionDigits: 2 }).format(n).replace(/[\u00A0\u202F]/g, " ");
+const eur = (n, loc) => "€" + new Intl.NumberFormat(loc === "en" ? "en-GB" : "uk-UA", { maximumFractionDigits: 0 }).format(n).replace(/[\u00A0\u202F]/g, " ");
 
 async function build(loc) {
   const t = L[loc];
@@ -147,7 +147,8 @@ async function build(loc) {
       const size = m.slab_size_mm ? `${m.slab_size_mm.h} × ${m.slab_size_mm.w}${m.thicknesses_mm?.length ? " × " + m.thicknesses_mm.join("/") : ""} ${t.mm}` : "";
       T([t.types[m.type] ?? m.type, fin, size].filter(Boolean).join(" · "), x, yy + 59, 7, muted, false, 85);
       const st = m.stock_location === "on_order" || !m.stock_location ? t.onOrder : `${t.inStock} · ${t.city[m.stock_location] ?? ""}`;
-      T(m.price_eur_m2 ? `${eur(m.price_eur_m2, loc)} ${t.perM2}` : "", x, yy + 66, 10, gold, true, 50);
+      const slabPrice = m.slab_groups?.length === 1 ? m.slab_groups[0].price_eur_slab : null;
+      T(slabPrice ? `${eur(slabPrice, loc)} ${t.perSlab}` : m.price_eur_m2 ? `${eur(m.price_eur_m2, loc)} ${t.perM2}` : "", x, yy + 66, 10, gold, true, 50);
       T(st, x + 85, yy + 66, 7, m.stock_location === "on_order" ? "#D1102A" : ink, false, 40, "right");
     }
   }

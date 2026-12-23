@@ -107,7 +107,7 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
   let y = 50;
   const cols = (yy: number, c: string[], bold: boolean, color: string) => {
     T(c[0], 18, yy, 8, color, bold, 8); T(c[1], 26, yy, 8, color, bold, 88);
-    T(c[2], 132, yy, 8, color, bold, 20, "right"); T(c[3], 164, yy, 8, color, bold, 32, "right"); T(c[4], 194, yy, 8, color, bold, 32, "right");
+    T(c[2], 132, yy, 8, color, bold, 20, "right"); T(c[3], 162, yy, 8, color, bold, 32, "right"); T(c[4], 191, yy, 8, color, bold, 32, "right");
   };
   R(16, y, 178, 8, "#222C33"); cols(y + 5.4, [...L.cols], true, "#FFFFFF"); y += 8;
   model.rows.forEach((r, i) => {
@@ -117,7 +117,7 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
     pdf.setDrawColor("#E6E7E9"); pdf.line(16, y + 12, 194, y + 12); y += 12;
   });
   R(150, y + 2, 44, 9, gold);
-  T(L.totalRow, 18, y + 8, 9, dark, true); T(model.slabs, 132, y + 8, 9, dark, true, 20, "right"); T(model.total, 192, y + 8, 9, dark, true, 42, "right");
+  T(L.totalRow, 18, y + 8, 9, dark, true); T(model.slabs, 132, y + 8, 9, dark, true, 20, "right"); T(model.total, 191, y + 8, 9, dark, true, 42, "right");
 
   // Аркуш на кожен матеріал
   model.rows.forEach((r, i) => {

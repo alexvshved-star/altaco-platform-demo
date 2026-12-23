@@ -8,10 +8,10 @@ type Quartz = {
 };
 const sm: Quartz[] = raw.materials.filter((item: Quartz) => item.type === "sm-quartz" && item.published);
 for (const lang of ["uk", "en"]) {
-  test(`SM Quartz · ${lang} · м² у каталозі, точна роздрібна ціна в заявці`, async ({ page }) => {
+  test(`SM Quartz · ${lang} · ціна за м² і за сляб, точна роздрібна ціна в заявці`, async ({ page }) => {
     test.setTimeout(90_000);
     const prefix = lang === "en" ? "/en" : "";
-    const fmt = new Intl.NumberFormat(lang === "en" ? "en-GB" : "uk-UA", { maximumFractionDigits: 2 });
+    const fmt = new Intl.NumberFormat(lang === "en" ? "en-GB" : "uk-UA", { maximumFractionDigits: 0 });
     expect(sm.length).toBeGreaterThan(0);
     for (const item of sm) {
       const { h, w } = item.slab_size_mm;
@@ -19,7 +19,7 @@ for (const lang of ["uk", "en"]) {
       expect(item.price_eur_m2).toEqual(Number((slab * 1e6 / (h * w)).toFixed(2)));
       await page.goto(`${prefix}/katalog/${item.id}/`);
       await expect(page.locator('[data-role="price"]')).toContainText(fmt.format(item.price_eur_m2));
-      await expect(page.locator('[data-role="slab-price"]')).toHaveCount(0);
+      await expect(page.locator('[data-role="slab-price"]')).toHaveText("€" + fmt.format(slab));
       await page.locator("[data-add]").last().click();
       await expect(page.locator("[data-line-total]")).toHaveText("€" + fmt.format(slab / 2));
       const qty = page.locator("[data-q]");
