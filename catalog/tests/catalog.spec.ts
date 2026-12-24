@@ -153,33 +153,34 @@ test.describe("Картка матеріалу", () => {
     await expect(back).toHaveAttribute("href", /\/katalog\/$/);
   });
 
-  test("Форма: лист у пошту й скопійований текст після зміни поля містять нові дані, без старих (Р-40, Р-41)", async ({ page }) => {
-    // Перехід на mailto: і буфер обміну підміняємо: нічого не відкривається й не надсилається.
+  test("Форма: лист у пошту й скопійований текст після зміни поля містять нові дані, без старих (Р-40, Р-42)", async ({ page }) => {
+    // Буфер обміну підміняємо стандартним API браузера; лист читаємо з data-mailto блоку —
+    // той самий рядок, з яким форма відкриває поштову програму. Нічого не надсилається.
     await page.addInitScript(() => {
-      const w = window as unknown as { __mailtos: string[]; __copied: string[]; __altacoMailto: (u: string) => void };
-      w.__mailtos = []; w.__copied = [];
-      w.__altacoMailto = (u: string) => { w.__mailtos.push(u); };
+      const w = window as unknown as { __copied: string[] };
+      w.__copied = [];
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t: string) => { w.__copied.push(t); } } });
     });
-    const lastMail = () => page.evaluate(() => decodeURIComponent((window as unknown as { __mailtos: string[] }).__mailtos.at(-1) ?? ""));
     const lastCopy = () => page.evaluate(() => (window as unknown as { __copied: string[] }).__copied.at(-1) ?? "");
     for (const [path, form] of [["/", "footer form"], ["/muzstone/", "form.mz-form"]] as const) {
       await page.goto(path);
       const f = page.locator(form);
       const prepared = f.locator('[data-role="mail-prepared"]');
+      const mail = async () => decodeURIComponent((await prepared.getAttribute("data-mailto")) ?? "");
       await f.locator("[name=name]").fill("Тест");
       await f.locator("[name=contact]").fill("test@example.com");
       await f.locator("[name=text]").fill("Перша версія + & 123");
       await f.locator("button[type=submit]").click();
       await expect(prepared).toBeVisible();
-      expect(await lastMail()).toContain("Перша версія + & 123");
+      expect(await mail()).toMatch(/^mailto:/);
+      expect(await mail()).toContain("Перша версія + & 123");
       await f.locator("[name=text]").fill("Друга версія");
       await expect(prepared).toHaveCount(0);
       await f.locator("button[type=submit]").click();
       await expect(prepared).toBeVisible();
-      const mail = await lastMail();
-      expect(mail).toContain("Друга версія");
-      expect(mail).not.toContain("Перша версія");
+      const m2 = await mail();
+      expect(m2).toContain("Друга версія");
+      expect(m2).not.toContain("Перша версія");
       await prepared.locator('[data-role="mail-copy"]').click();
       await expect.poll(lastCopy).toContain("Друга версія");
       const copied = await lastCopy();

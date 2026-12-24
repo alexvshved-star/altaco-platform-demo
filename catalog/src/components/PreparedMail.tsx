@@ -3,6 +3,7 @@
 // Якщо програма не відкрилась або не налаштована, текст можна скопіювати й надіслати самому,
 // тож звернення не губиться мовчки.
 import { useState } from "react";
+import { mailtoUrl } from "@/lib/mailto";
 
 export interface PreparedMailText {
   note: string;      // що сталося і що робити далі
@@ -44,7 +45,7 @@ export default function PreparedMail({
   const [state, setState] = useState<"" | "ok" | "fail">("");
   const full = `${subject}\n\n${body}`;
   return (
-    <div role="status" className={className} data-role="mail-prepared">
+    <div role="status" className={className} data-role="mail-prepared" data-mailto={mailtoUrl(email, subject, body)}>
       <p style={{ margin: 0 }}>{text.note} <a href={`mailto:${email}`} style={linkStyle}>{email}</a></p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 10, alignItems: "center" }}>
         <button
