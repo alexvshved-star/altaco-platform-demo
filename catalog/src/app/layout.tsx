@@ -17,6 +17,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang={t.htmlLang}>
       <head>
         <link rel="sitemap" href={withBase("/sitemap.xml")} />
+        {/* Щоб AI-агент знайшов машинні дані з будь-якої сторінки. */}
+        <link rel="alternate" type="application/json" title="ALTACO catalog feed" href={withBase("/catalog.json")} />
+        <link rel="alternate" type="text/plain" title="llms.txt" href={withBase("/llms.txt")} />
       </head>
       <body style={{ margin: 0 }}>{children}</body>
     </html>

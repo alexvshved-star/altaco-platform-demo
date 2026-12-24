@@ -9,6 +9,8 @@
   "properties": {
     "$schema_version": { "type": "string" },
     "$comment": { "type": "string" },
+    "stock_as_of": { "type": "string", "format": "date", "description": "Дата, коли наявність востаннє звірено з таблицею «Онлайн склад» (лише дата, без часу)." },
+    "prices_as_of": { "type": "string", "format": "date", "description": "Дата, коли ціни востаннє звірено з прайсом." },
     "lines": {
       "type": "array",
       "items": {

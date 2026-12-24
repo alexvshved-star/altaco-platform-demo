@@ -175,6 +175,36 @@ if (!existsSync(sitemapIndex)) {
   if (!cyrillic.length && !leaked.length) pass(`Sitemap: ${urls.length} URL, латиниця, лише published`);
 }
 
+// ── 7. Ціна сляба однакова у фіді, на картці й у заявці (з неї ж будується PDF КП), Р-39 ──
+{
+  const feed = JSON.parse(readFileSync(path.join(dist, "catalog.json"), "utf-8"));
+  const reqPath = path.join(dist, "zayavka", "index.html");
+  const reqHtml = existsSync(reqPath) ? readFileSync(reqPath, "utf-8").replace(/\\"/g, '"') : "";
+  const digits = (s) => Number(String(s).replace(/[^\d]/g, ""));
+  let ok = 0;
+  for (const m of feed.materials) {
+    const raw = materialById.get(m.id);
+    if (m.price_m2 != null && m.price_slab == null) { fail(`catalog.json ${m.id}: є ціна за м², але price_slab = null`); continue; }
+    if (m.price_slab == null) { ok++; continue; }
+    const quoted = raw.slab_groups?.[0]?.price_eur_slab;
+    if (quoted && m.price_slab !== quoted) { fail(`catalog.json ${m.id}: price_slab ${m.price_slab} ≠ ціна сляба з прайсу ${quoted}`); continue; }
+    const page = readFileSync(path.join(dist, "katalog", m.id, "index.html"), "utf-8");
+    const card = page.match(/data-role="slab-price"[^>]*>([^<]+)</);
+    if (!card || digits(card[1]) !== m.price_slab) { fail(`${m.id}: ціна сляба на картці "${card?.[1] ?? "—"}" ≠ фід ${m.price_slab}`); continue; }
+    const i = reqHtml.indexOf(`"id":"${m.id}"`);
+    const req = i >= 0 ? reqHtml.slice(i, i + 1500).match(/"slab":([\d.]+)/) : null;
+    if (!req || Number(req[1]) !== m.price_slab) { fail(`${m.id}: ціна сляба в заявці ${req?.[1] ?? "—"} ≠ фід ${m.price_slab}`); continue; }
+    const step = raw.line === "santa-margherita" ? 0.5 : 1;
+    if (m.min_order_slabs !== step || m.order_step_slabs !== step) { fail(`catalog.json ${m.id}: мінімум/крок ${m.min_order_slabs}/${m.order_step_slabs} ≠ ${step}`); continue; }
+    ok++;
+  }
+  if (ok === feed.materials.length) pass(`Ціна сляба: ${ok}/${feed.materials.length} — фід = картка = заявка (і PDF), мінімум і крок узгоджені`);
+  const llms = readFileSync(path.join(dist, "llms.txt"), "utf-8");
+  if (/округлено до цілого євро/.test(llms)) fail("/llms.txt описує округлення ціни сляба до цілого євро, а сайт округлює до 10 €");
+  if (feed.stock_as_of !== (contract.stock_as_of ?? null)) fail(`catalog.json: stock_as_of ${feed.stock_as_of} ≠ контракт ${contract.stock_as_of}`);
+  else pass(`catalog.json: stock_as_of = ${feed.stock_as_of} з контракту, окремо від часу збірки`);
+}
+
 if (failures > 0) {
   console.error(`\nКонтроль публічних артефактів провалено: ${failures} помилок.`);
   process.exit(1);

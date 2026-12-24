@@ -11,9 +11,12 @@ import {
   finishLabel,
   materialColors,
   colorLabel,
+  getDataDates,
+  orderStep,
+  publishedSlabPrice,
 } from "./catalog";
 import { withBase } from "./base";
-import { slabAreaM2, slabTotal } from "./format";
+import { slabAreaM2 } from "./format";
 import { BUSINESS } from "../config";
 import { t } from "../i18n/uk";
 import type { Material } from "./types";
@@ -36,6 +39,11 @@ export interface PublicMaterial {
   area_m2?: number;
   price_m2: number | null;
   price_slab: number | null;
+  /** price_list — ціна сляба з прайсу як є; calculated — площа × ціна/м², до найближчих 10 €. */
+  price_slab_source?: "price_list" | "calculated";
+  /** Мінімальна кількість і крок у заявці, у слябах. */
+  min_order_slabs: number;
+  order_step_slabs: number;
   currency: "EUR";
   availability: "InStock" | "PreOrder";
   availability_status: string;
@@ -48,7 +56,12 @@ export interface PublicMaterial {
 
 export interface PublicFeed {
   version: string;
+  /** Час збірки сайту — не свіжість даних. */
   generated_at: string;
+  /** Дата звірки наявності з таблицею складу (YYYY-MM-DD, без часу). */
+  stock_as_of: string | null;
+  /** Дата звірки цін із прайсом (YYYY-MM-DD, без часу). */
+  prices_as_of: string | null;
   business: { name: string; url: string; address: string; city: string };
   lines: { id: string; name: string; description?: string }[];
   materials: PublicMaterial[];
@@ -81,7 +94,9 @@ function firstSentence(text: string): string | undefined {
 function toPublic(m: Material, siteUrl: string): PublicMaterial {
   const colors = materialColors(m).map((v) => colorLabel(v));
   const area = m.quotedSlab?.area ?? slabAreaM2(m.slabSize) ?? undefined;
-  const priceSlab = area != null && m.priceFromEurM2 != null ? slabTotal(area, 1, m.priceFromEurM2) : null;
+  // Та сама ціна сляба, що на картці, у заявці й PDF (для Santa Margherita — з прайсу «Онлайн склад»).
+  const priceSlab = publishedSlabPrice(m);
+  const step = orderStep(m);
   const avail = availabilityStatus(m);
   const photo = m.photos[0] ?? null;
 
@@ -106,7 +121,10 @@ function toPublic(m: Material, siteUrl: string): PublicMaterial {
     ...(m.slabSize ? { size: `${m.slabSize.h} × ${m.slabSize.w} мм` } : {}),
     ...(area != null ? { area_m2: area } : {}),
     price_m2: m.priceFromEurM2,
-    price_slab: m.quotedSlab ? null : priceSlab,
+    price_slab: priceSlab,
+    ...(priceSlab != null ? { price_slab_source: m.quotedSlab ? ("price_list" as const) : ("calculated" as const) } : {}),
+    min_order_slabs: step,
+    order_step_slabs: step,
     currency: "EUR" as const,
     availability: m.availability,
     availability_status: avail.status,
@@ -121,8 +139,10 @@ function toPublic(m: Material, siteUrl: string): PublicMaterial {
 export function buildPublicFeed(siteUrl: string): PublicFeed {
   const root = new URL(withBase("/"), siteUrl).href;
   return {
-    version: "1.1.0",
+    version: "1.2.0",
     generated_at: new Date().toISOString(),
+    stock_as_of: getDataDates().stockAsOf,
+    prices_as_of: getDataDates().pricesAsOf,
     business: {
       name: BUSINESS.name,
       url: root,

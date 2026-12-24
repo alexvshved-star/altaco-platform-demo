@@ -50,6 +50,10 @@ export interface RawMaterial {
 
 export interface RawContract {
   $schema_version?: string;
+  /** Дата звірки наявності з «Онлайн склад», YYYY-MM-DD. */
+  stock_as_of?: string;
+  /** Дата звірки цін із прайсом, YYYY-MM-DD. */
+  prices_as_of?: string;
   lines: Line[];
   materials: RawMaterial[];
   availability_overlay?: unknown;

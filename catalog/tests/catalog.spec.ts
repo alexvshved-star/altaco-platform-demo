@@ -108,6 +108,18 @@ test.describe("Картка матеріалу", () => {
     }
   });
 
+  test("фільтри живуть в адресі: «Назад» з картки повертає той самий список (Р-39)", async ({ page }) => {
+    await page.goto("/katalog/");
+    await page.locator('[data-facet="line"]').selectOption("santa-margherita");
+    await expect(page).toHaveURL(/[?&]line=santa-margherita/);
+    const count = await page.locator('[data-role="count"]').textContent();
+    await page.locator(".material-card a").first().click();
+    await expect(page.locator('[data-role="slab-price"]')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('[data-facet="line"]')).toHaveValue("santa-margherita");
+    await expect(page.locator('[data-role="count"]')).toHaveText(count!);
+  });
+
   test("404 для не-published і неіснуючих id", async ({ page }) => {
     for (const id of [...unpublished.map((m) => m.id), "no-such-material"]) {
       const resp = await page.goto(`/katalog/${id}`);
@@ -136,6 +148,25 @@ test.describe("Публічні артефакти", () => {
       expect(raw).not.toContain(word);
     }
     for (const m of unpublished) expect(raw).not.toContain(m.id);
+  });
+
+  test("/catalog.json: ціна сляба є в кожної позиції з ціною й збігається з карткою; дата складу окремо від збірки (Р-39)", async ({ request }) => {
+    const feed = await (await request.get("/catalog.json")).json();
+    expect(feed.stock_as_of).toBe(contract.stock_as_of);
+    expect(feed.prices_as_of).toBe(contract.prices_as_of);
+    for (const m of feed.materials) {
+      if (m.price_m2 == null) continue;
+      expect(m.price_slab, m.id).not.toBeNull();
+      const raw = contract.materials.find((x: { id: string }) => x.id === m.id);
+      const quoted = raw.slab_groups?.[0]?.price_eur_slab;
+      if (quoted) expect(m.price_slab, m.id).toBe(quoted);
+      const step = raw.line === "santa-margherita" ? 0.5 : 1;
+      expect(m.min_order_slabs, m.id).toBe(step);
+      expect(m.order_step_slabs, m.id).toBe(step);
+      const html = await (await request.get(m.page_url.replace(/^https?:\/\/[^/]+/, ""))).text();
+      const card = html.match(/data-role="slab-price"[^>]*>([^<]+)</);
+      expect(Number(card?.[1].replace(/[^\d]/g, "")), m.id).toBe(m.price_slab);
+    }
   });
 
   test("/llms.txt живий і посилається на фід", async ({ request }) => {
