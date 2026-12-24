@@ -302,7 +302,8 @@ export function formatLabel(m: { format?: Material["format"] }, l: Locale = "uk"
 /** Назва для показу: «Duetto · шматок сляба». Цілий сляб — назва як є. */
 export function displayName(m: { name: string; format?: Material["format"] }, l: Locale = "uk"): string {
   const f = formatLabel(m, l);
-  return f ? `${m.name} · ${f}` : m.name;
+  // Ідемпотентно: назва, що вже має позначку, не отримує її вдруге.
+  return f && !m.name.endsWith(` · ${f}`) ? `${m.name} · ${f}` : m.name;
 }
 
 /** Копія матеріалу з назвою для показу — для сторінок, де назва йде в багато місць. */

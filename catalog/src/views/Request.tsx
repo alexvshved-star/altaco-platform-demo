@@ -36,6 +36,7 @@ export default function Request({ locale }: { locale: Locale }) {
         stock: m.stockLocation !== "on_order",
         city: m.stockLocation === "dnipro" ? t.ui.city.dnipro : t.ui.city.kyiv,
         step: orderStep(m),
+        piece: m.format === "piece",
       };
     });
   return <div lang={t.htmlLang}><RequestClient items={items} /></div>;
