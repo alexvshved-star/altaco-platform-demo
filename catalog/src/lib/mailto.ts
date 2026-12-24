@@ -1,11 +1,6 @@
-// Відкриває поштову програму листом mailto: (Р-10). Тести Playwright підставляють
-// window.__altacoMailto, бо перехід на mailto: перехопити інакше не можна (Р-41).
-// На сайті цієї функції немає, і лист відкривається як завжди.
-export function openMailto(url: string): void {
-  const hook = (window as Window & { __altacoMailto?: (u: string) => void }).__altacoMailto;
-  if (typeof hook === "function") {
-    hook(url);
-    return;
-  }
-  window.location.href = url;
+// Адреса листа mailto: (Р-10). Одна функція і для переходу в поштову програму,
+// і для атрибута data-mailto у блоці підготовленого листа: тест читає лист звідти,
+// тож службової функції для тестів на сайті немає (Р-42).
+export function mailtoUrl(email: string, subject: string, body: string): string {
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
