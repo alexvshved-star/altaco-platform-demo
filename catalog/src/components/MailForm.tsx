@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import PreparedMail from "./PreparedMail";
 import { BUSINESS } from "@/config";
 import { useLocale } from "@/i18n/useLocale";
+import { openMailto } from "@/lib/mailto";
 
 export default function MailForm({ subject, note, children, extra, style, resetKey }: { subject: string; note: string; children: ReactNode; extra?: () => string; style?: React.CSSProperties; resetKey?: string }) {
   const [sent, setSent] = useState<string | null>(null);
@@ -29,7 +30,7 @@ export default function MailForm({ subject, note, children, extra, style, resetK
           extra ? `\n${extra()}` : "",
         ].filter(Boolean).join("\n");
         setSent(body);
-        window.location.href = `mailto:${BUSINESS.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        openMailto(`mailto:${BUSINESS.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
       }}
     >
       {children}

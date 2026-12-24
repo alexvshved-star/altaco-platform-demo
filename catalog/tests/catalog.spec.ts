@@ -153,15 +153,38 @@ test.describe("Картка матеріалу", () => {
     await expect(back).toHaveAttribute("href", /\/katalog\/$/);
   });
 
-  test("Форма: після зміни поля підготовлений лист ховається, новий містить нові дані (Р-40)", async ({ page }) => {
+  test("Форма: лист у пошту й скопійований текст після зміни поля містять нові дані, без старих (Р-40, Р-41)", async ({ page }) => {
+    // Перехід на mailto: і буфер обміну підміняємо: нічого не відкривається й не надсилається.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __mailtos: string[]; __copied: string[]; __altacoMailto: (u: string) => void };
+      w.__mailtos = []; w.__copied = [];
+      w.__altacoMailto = (u: string) => { w.__mailtos.push(u); };
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t: string) => { w.__copied.push(t); } } });
+    });
+    const lastMail = () => page.evaluate(() => decodeURIComponent((window as unknown as { __mailtos: string[] }).__mailtos.at(-1) ?? ""));
+    const lastCopy = () => page.evaluate(() => (window as unknown as { __copied: string[] }).__copied.at(-1) ?? "");
     for (const [path, form] of [["/", "footer form"], ["/muzstone/", "form.mz-form"]] as const) {
       await page.goto(path);
       const f = page.locator(form);
-      await f.locator("[name=text]").fill("Тест + & 123");
+      const prepared = f.locator('[data-role="mail-prepared"]');
+      await f.locator("[name=name]").fill("Тест");
+      await f.locator("[name=contact]").fill("test@example.com");
+      await f.locator("[name=text]").fill("Перша версія + & 123");
       await f.locator("button[type=submit]").click();
-      await expect(f.locator('[data-role="mail-prepared"]')).toBeVisible();
-      await f.locator("[name=text]").fill("Версія 2");
-      await expect(f.locator('[data-role="mail-prepared"]')).toHaveCount(0);
+      await expect(prepared).toBeVisible();
+      expect(await lastMail()).toContain("Перша версія + & 123");
+      await f.locator("[name=text]").fill("Друга версія");
+      await expect(prepared).toHaveCount(0);
+      await f.locator("button[type=submit]").click();
+      await expect(prepared).toBeVisible();
+      const mail = await lastMail();
+      expect(mail).toContain("Друга версія");
+      expect(mail).not.toContain("Перша версія");
+      await prepared.locator('[data-role="mail-copy"]').click();
+      await expect.poll(lastCopy).toContain("Друга версія");
+      const copied = await lastCopy();
+      expect(copied).toContain("test@example.com");
+      expect(copied).not.toContain("Перша версія");
     }
   });
 

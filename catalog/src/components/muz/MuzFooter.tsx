@@ -5,6 +5,7 @@ import PreparedMail from "../PreparedMail";
 import { withBase } from "@/lib/base";
 import { getMuz } from "@/i18n/muz";
 import { useLocale } from "@/i18n/useLocale";
+import { openMailto } from "@/lib/mailto";
 
 export default function MuzFooter({ ghost = false }: { ghost?: boolean }) {
   const c = getMuz(useLocale().locale).contacts;
@@ -27,7 +28,7 @@ export default function MuzFooter({ ghost = false }: { ghost?: boolean }) {
               const d = new FormData(e.currentTarget);
               const body = [`${c.mailName}: ${d.get("name") ?? ""}`, `${c.mailContact}: ${d.get("contact") ?? ""}`, String(d.get("text") ?? "")].join("\n");
               setSent(body);
-              window.location.href = `mailto:${c.email}?subject=${encodeURIComponent(c.subject)}&body=${encodeURIComponent(body)}`;
+              openMailto(`mailto:${c.email}?subject=${encodeURIComponent(c.subject)}&body=${encodeURIComponent(body)}`);
             }}
           >
             <div className="mz-two">
