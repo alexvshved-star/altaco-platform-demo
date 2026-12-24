@@ -4,13 +4,15 @@ import { jsPDF } from "jspdf";
 import type { Dict } from "@/i18n/uk";
 
 export interface KpRow {
-  name: string; q: string; slabPrice: string; total: string; price: string;
+  name: string; q: string; /** Кількість з одиницею для зведення: «1 шм.», «0,5 сл.» (Р-45). */ qUnit: string; slabPrice: string; total: string; price: string;
   type: string; finish: string; format: string; area: string; coll: string; img: string; half: string;
   /** Шматок сляба: підписи «шматок» замість «сляб» (Р-43). */
   piece?: boolean;
 }
 export interface KpModel {
-  date: string; title: string; sub: string; coll: string; slabs: string; total: string;
+  date: string; title: string; sub: string; coll: string; total: string;
+  /** Обсяг на обкладинці: «СЛЯБІВ: 2,5 · ШМАТКІВ: 1» (Р-45). */ qty: string;
+  /** Обсяг у підсумку зведення: «2,5 сл. · 1 шм.». */ qtyShort: string;
   client: string; cover: string; rows: KpRow[];
   /** Підписи PDF мовою сторінки (Р-36). */
   labels: Dict["pdf"];
@@ -96,14 +98,15 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
   T(model.title.toUpperCase(), 17.5, 89, 23, "#FFFFFF", true, 150);
   T(model.sub, 17.5, 111, 10, gold);
   T(model.coll, 17.5, 123, 8, "#A2AAB0", false, 170);
-  T(L.slabs + model.slabs, 17.5, 142, 10, "#FFFFFF", true);
+  T(model.qty, 17.5, 142, 10, "#FFFFFF", true, 170);
   T(L.totalVat + model.total, 17.5, 153, 14, gold, true);
   if (model.client) T(L.forClient + model.client, 17.5, 162, 8, "#A2AAB0", false, 170);
   pdf.addImage(pics[0], "JPEG", 0, 172, 210, 70);
   T(L.prepared + model.date, 17.5, 281, 7, "#A2AAB0");
 
-  // Зведення
-  pdf.addPage(); head("02");
+  // Зведення. Номер сторінки — справжній (Р-45): зведення може зайняти більше однієї сторінки.
+  let pg = 2;
+  pdf.addPage(); head(String(pg).padStart(2, "0"));
   T(L.summary, 16, 34, 19, ink);
   T(L.pricesNote + model.date, 16, 41, 8, muted);
   let y = 50;
@@ -111,19 +114,21 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
     T(c[0], 18, yy, 8, color, bold, 8); T(c[1], 26, yy, 8, color, bold, 88);
     T(c[2], 132, yy, 8, color, bold, 20, "right"); T(c[3], 162, yy, 8, color, bold, 32, "right"); T(c[4], 191, yy, 8, color, bold, 32, "right");
   };
-  R(16, y, 178, 8, "#222C33"); cols(y + 5.4, [...L.cols], true, "#FFFFFF"); y += 8;
+  const colHead = () => { R(16, y, 178, 8, "#222C33"); cols(y + 5.4, [...L.cols], true, "#FFFFFF"); y += 8; };
+  colHead();
   model.rows.forEach((r, i) => {
-    if (y > 262) { pdf.addPage(); head("02"); y = 30; }
-    cols(y + 5.4, [String(i + 1), r.name, r.q, r.slabPrice, r.total], false, dark);
+    // На продовженні таблиці — новий номер сторінки й ті самі заголовки колонок.
+    if (y > 262) { pdf.addPage(); pg++; head(String(pg).padStart(2, "0")); y = 30; colHead(); }
+    cols(y + 5.4, [String(i + 1), r.name, r.qUnit, r.slabPrice, r.total], false, dark);
     T(r.format + " / " + r.finish, 26, y + 9.6, 6.5, muted, false, 100);
     pdf.setDrawColor("#E6E7E9"); pdf.line(16, y + 12, 194, y + 12); y += 12;
   });
   R(150, y + 2, 44, 9, gold);
-  T(L.totalRow, 18, y + 8, 9, dark, true); T(model.slabs, 132, y + 8, 9, dark, true, 20, "right"); T(model.total, 191, y + 8, 9, dark, true, 42, "right");
+  T(L.totalRow, 18, y + 8, 9, dark, true); T(model.qtyShort, 132, y + 8, 9, dark, true, 60, "right"); T(model.total, 191, y + 8, 9, dark, true, 42, "right");
 
   // Аркуш на кожен матеріал
   model.rows.forEach((r, i) => {
-    pdf.addPage(); head(String(i + 3).padStart(2, "0"));
+    pdf.addPage(); pg++; head(String(pg).padStart(2, "0"));
     T(r.name, 16, 34, 19, ink, false, 178);
     T((r.piece ? L.pieceQty : L.qty) + r.q, 16, 44, 8, gold, true);
     if (r.half) T(r.half, 16, 50, 7, muted);

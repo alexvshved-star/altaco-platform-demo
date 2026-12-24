@@ -7,6 +7,7 @@ import { readCart, writeCart, type CartLine } from "@/scripts/cart";
 import { useCart } from "./useCart";
 import MailForm from "./MailForm";
 import { localePath } from "@/i18n";
+import { qtySummary } from "@/lib/qty";
 import { useLocale } from "@/i18n/useLocale";
 
 export interface RequestItem {
@@ -66,7 +67,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
     drop("stale");
   };
 
-  const slabs = lines.reduce((s, l) => s + l.q, 0);
+  const vol = qtySummary(lines.map((l) => ({ q: l.q, piece: l.m.piece })), P, num);
   const total = lines.reduce((s, l) => s + lineTotal(l.m, l.q), 0);
   const orderOnly = lines.filter((l) => !l.m.stock).map((l) => l.m.name);
 
@@ -82,7 +83,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
       const date = `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
       const name = `ALTACO_Commercial_Offer_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.pdf`;
       const first = ls[0].m;
-      const kSlabs = ls.reduce((s, l) => s + l.q, 0);
+      const kVol = qtySummary(ls.map((l) => ({ q: l.q, piece: l.m.piece })), P, (n) => plain(num(n)));
       const kTotal = ls.reduce((s, l) => s + lineTotal(l.m, l.q), 0);
       const { buildKpPdf, pdfFile, canSharePdf } = await import("@/scripts/kp-pdf");
       const blob = await buildKpPdf({
@@ -91,12 +92,13 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
         sub: ls.length === 1 ? `${first.type} / ${first.finish}`.toUpperCase() : P.positions.replace("{n}", String(ls.length)),
         coll: ls.length === 1 ? first.coll : P.warehouse,
         labels: P,
-        slabs: plain(num(kSlabs)),
+        qty: kVol.long,
+        qtyShort: kVol.short,
         total: plain(eur(kTotal)),
         client: (client.current?.value ?? "").trim(),
         cover: first.cover,
         rows: ls.map(({ m, q }) => ({
-          name: m.name, q: plain(num(q)), slabPrice: plain(eur(m.slab)), total: plain(eur(lineTotal(m, q))), price: plain(eur(m.price)),
+          name: m.name, q: plain(num(q)), qUnit: plain(`${num(q)} ${m.piece ? P.unitPc : P.unitSl}`), slabPrice: plain(eur(m.slab)), total: plain(eur(lineTotal(m, q))), price: plain(eur(m.price)),
           type: m.type, finish: m.finish, format: plain(m.format), area: plain(new Intl.NumberFormat(t.numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 3 }).format(m.area)) + " " + u.m2, coll: m.coll, img: m.pdfImg,
           half: q % 1 !== 0 ? P.half : "",
           piece: m.piece,
@@ -185,7 +187,8 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
               ))}
             </ul>
             <div className="prices" style={{ marginTop: 24 }}>
-              <span><span className="v h9" data-slabs>{num(slabs)}</span><span className="u">{u.slabsTotal.toUpperCase()}</span></span>
+              {(vol.slabs > 0 || vol.pieces === 0) && <span><span className="v h9" data-slabs>{num(vol.slabs)}</span><span className="u">{u.slabsTotal.toUpperCase()}</span></span>}
+              {vol.pieces > 0 && <span><span className="v h9" data-pieces>{num(vol.pieces)}</span><span className="u">{u.piecesTotal.toUpperCase()}</span></span>}
               <span><span className="v h9" style={{ color: "#111820" }} data-total>{eur(total)}</span><span className="u">{u.total.toUpperCase()}</span></span>
               <span className="note">{t.card.priceNote}</span>
             </div>
