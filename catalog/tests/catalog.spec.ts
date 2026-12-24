@@ -120,6 +120,21 @@ test.describe("Картка матеріалу", () => {
     await expect(page.locator('[data-role="count"]')).toHaveText(count!);
   });
 
+  test("«← Каталог» на картці повертає до того самого списку; зміна мови зберігає фільтри (Р-39)", async ({ page }) => {
+    await page.goto("/katalog/?line=santa-margherita&sort=price-desc");
+    await page.locator(".material-card a").first().click();
+    await page.locator('[data-role="back-to-catalog"]').click();
+    await expect(page).toHaveURL(/\/katalog\/\?line=santa-margherita&sort=price-desc$/);
+    await expect(page.locator('[data-facet="line"]')).toHaveValue("santa-margherita");
+    await page.locator('a[hreflang="en"]').first().click();
+    await expect(page).toHaveURL(/\/en\/katalog\/\?line=santa-margherita&sort=price-desc$/);
+    await expect(page.locator('[data-facet="line"]')).toHaveValue("santa-margherita");
+    await page.goto("/katalog/sm-trevi-silk-3300/");
+    await page.evaluate(() => sessionStorage.clear());
+    await page.reload();
+    await expect(page.locator('[data-role="back-to-catalog"]')).toHaveAttribute("href", /\/katalog\/$/);
+  });
+
   test("404 для не-published і неіснуючих id", async ({ page }) => {
     for (const id of [...unpublished.map((m) => m.id), "no-such-material"]) {
       const resp = await page.goto(`/katalog/${id}`);

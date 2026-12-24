@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import MaterialImage from "@/components/MaterialImage";
 import JsonLd from "@/components/JsonLd";
 import { AddButtons, Gallery } from "@/components/ItemClient";
+import CatalogBackLink from "@/components/CatalogBackLink";
 import { getMaterials, getMaterialById, typeLabel, finishLabel, imageAlt, orderStep } from "@/lib/catalog";
 import { formatPriceM2, slabPricing } from "@/lib/format";
 import { productJsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
@@ -103,7 +104,7 @@ export default function MaterialView({ id, locale }: { id: string; locale: Local
       </div>
 
       <main className="wrap" style={{ paddingTop: 24, paddingBottom: 40 }}>
-        <nav aria-label={t.ui.breadcrumbAria} style={{ marginBottom: 6 }}><Link href={localePath(locale, "/katalog/")} className="ulink" style={{ display: "inline-flex", alignItems: "center", minHeight: 40 }}>{t.ui.back}</Link></nav>
+        <nav aria-label={t.ui.breadcrumbAria} style={{ marginBottom: 6 }}><CatalogBackLink id={m.id} href={localePath(locale, "/katalog/")} label={t.ui.back} className="ulink" style={{ display: "inline-flex", alignItems: "center", minHeight: 40 }} /></nav>
         <p className="ghost" aria-hidden>{t.ui.specs}</p>
         <div className="spec-grid">
           {gallery.length ? <Gallery photos={gallery} alt={imageAlt(m, locale)} /> : <MaterialImage material={m} className="sq" />}

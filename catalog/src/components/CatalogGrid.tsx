@@ -8,6 +8,7 @@ import type { CardView } from "@/lib/cards";
 import type { Facet } from "@/lib/catalog";
 import { pluralMaterials } from "@/i18n";
 import { useLocale } from "@/i18n/useLocale";
+import { rememberCatalogReturn } from "./CatalogBackLink";
 
 function Chevron() {
   return <svg aria-hidden viewBox="0 0 16 10" width="14" height="9"><path d="M1 1l7 7 7-7" fill="none" stroke="#AD8B4F" strokeWidth="1.4" /></svg>;
@@ -47,16 +48,15 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
   const [init] = useState(() => (hydrated ? readUrl(facets) : { sel: {}, sort: "" }));
   const [sel, setSel] = useState<Record<string, string>>(init.sel);
   const [sort, setSort] = useState(init.sort);
-  const [ready, setReady] = useState(hydrated);
+  const [ready, setReady] = useState(false);
 
-  // Перше завантаження сторінки за посиланням із фільтрами: застосувати їх після гідратації.
+  // Після монтування адреса вже остаточна (перше завантаження за посиланням із фільтрами,
+  // перехід «← Каталог» чи зміна мови), тож читаємо її ще раз і лише тоді починаємо писати.
   useEffect(() => {
-    if (!hydrated) {
-      hydrated = true;
-      const u = readUrl(facets);
-      setSel(u.sel);
-      setSort(u.sort);
-    }
+    hydrated = true;
+    const u = readUrl(facets);
+    setSel(u.sel);
+    setSort(u.sort);
     setReady(true);
   }, [facets]);
 
@@ -111,7 +111,7 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
       <div className="grid" data-role="grid">
         {shown.map((c) => (
           <article key={c.id} className="material-card" data-id={c.id} data-name={c.name} data-price={c.price ?? ""}>
-            <Link href={c.url.replace(process.env.NEXT_PUBLIC_BASE_PATH ?? "", "") || "/"} aria-label={`${c.name}, ${c.priceText}`}>
+            <Link href={c.url.replace(process.env.NEXT_PUBLIC_BASE_PATH ?? "", "") || "/"} aria-label={`${c.name}, ${c.priceText}`} onClick={() => rememberCatalogReturn(c.id, window.location.search)}>
               <span className="frame">
                 {c.photo ? <img src={c.photo} alt={c.alt} loading="lazy" decoding="async" /> : <span className="ph" dangerouslySetInnerHTML={{ __html: c.placeholder ?? "" }} />}
               </span>

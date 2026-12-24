@@ -162,6 +162,8 @@ body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); fo
 .chips button { min-height: 40px; padding: 0 18px; border: 1px solid var(--a-gold); background: transparent; color: var(--a-gold-light); font: inherit; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
 .chips button[aria-pressed="true"] { background: var(--a-gold); color: var(--a-ink); }
 .status-box { margin: 0; padding: 10px 12px; border: 1px solid var(--a-gold); font-size: 14px; color: #fff; }
+/* Блок «Підготувати лист» стоїть на темному тлі: світле золото замість --a-gold-text, щоб посилання читалися (Р-39). */
+.status-box .ulink, .status-box a { color: var(--a-gold-light) !important; }
 
 /* Хто ми */
 .adv { max-width: 1280px; margin: 0 auto; background: #1a1f25 repeat; background-size: 430px auto; }
