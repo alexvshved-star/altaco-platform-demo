@@ -1,6 +1,7 @@
 // English descriptions of catalogue materials (Р-36). Translated from the Ukrainian
 // descriptions in data/altaco_materials.json; names stay as they are.
 export const MATERIAL_EN: Record<string, string> = {
+  "travertino-grigio-vc": "Polished travertine with the pores filled with polymer.",
   "azul-macauba":
     "A rare quartzite from the Brazilian state of Bahia, from around the town of Macaúbas. Blue veins over a warm white-grey base form a wave-like pattern that never repeats from slab to slab. The high hardness and low porosity of quartzite make it suitable for countertops and heavily used surfaces, and the depth of its colour makes it an accent stone for walls and islands. Every slab is unique.",
   "arabescato-classico":

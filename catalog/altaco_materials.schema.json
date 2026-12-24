@@ -51,6 +51,7 @@
         "published": { "type": "boolean" },
         "stock_location": { "type": "string", "enum": ["kyiv", "dnipro", "on_order"] },
         "description": { "type": "string" },
+        "format": { "type": "string", "enum": ["piece", "sample"], "description": "Не цілий сляб: piece — шматок сляба, sample — зразковий сляб (Р-43). Без поля — цілий сляб." },
 
         "_comment_future": "Опціональні поля майбутнього багатого контракту — дозволені, не обовʼязкові.",
         "origin": { "type": "string" },
