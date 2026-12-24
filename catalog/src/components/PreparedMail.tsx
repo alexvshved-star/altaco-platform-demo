@@ -50,7 +50,8 @@ export default function PreparedMail({
         <button
           type="button"
           className={`lnk ${linkClassName}`}
-          style={{ minHeight: 44, padding: "0 4px", color: "inherit", ...linkStyle }}
+          // Базові стилі тут, бо на сторінках Muz Stone класу .lnk немає (інакше — сіра системна кнопка).
+          style={{ minHeight: 44, padding: "0 4px", background: "none", border: 0, font: "inherit", cursor: "pointer", textDecoration: "underline", color: "inherit", ...linkStyle }}
           data-role="mail-copy"
           onClick={async () => setState((await copyText(full)) ? "ok" : "fail")}
         >
