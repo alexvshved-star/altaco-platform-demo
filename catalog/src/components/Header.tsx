@@ -2,7 +2,7 @@
 // Шапка за макетами FINAL; на телефоні — як на aquamarine-fairy (бургер + «Заявка»). Перемикач UK/EN (Р-36).
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Wordmark } from "./Brand";
 import { useCart } from "./useCart";
 import { localeOf, localePath, switchPath } from "@/i18n";
@@ -20,11 +20,20 @@ export default function Header() {
   useEffect(() => { setOpen(false); }, [full]);
   const n = useCart()?.length ?? 0;
   const u = t.ui;
+  const router = useRouter();
+  // У каталозі фільтри живуть в адресі (?line=…); значення однакові для обох мов,
+  // тож при зміні мови переносимо їх разом зі шляхом (Р-39).
+  const keepQuery = (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (current !== "catalog" || !/^\/katalog\/?$/.test(p) || !window.location.search) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    router.push(`${href}${window.location.search}`);
+  };
   const cur = (k: NavKey) => (current === k ? ("page" as const) : undefined);
   const lang = (cls?: string) => (
     <span className={cls} role="group" aria-label={u.langSwitch}>
-      <Link href={switchPath(full, "uk")} hrefLang="uk" lang="uk" className={locale === "uk" ? "lang-on" : "lang"} aria-current={locale === "uk" ? "true" : undefined}>{u.langUk}</Link>
-      <Link href={switchPath(full, "en")} hrefLang="en" lang="en" className={locale === "en" ? "lang-on" : "lang"} aria-current={locale === "en" ? "true" : undefined}>{u.langEn}</Link>
+      <Link href={switchPath(full, "uk")} onClick={keepQuery(switchPath(full, "uk"))} hrefLang="uk" lang="uk" className={locale === "uk" ? "lang-on" : "lang"} aria-current={locale === "uk" ? "true" : undefined}>{u.langUk}</Link>
+      <Link href={switchPath(full, "en")} onClick={keepQuery(switchPath(full, "en"))} hrefLang="en" lang="en" className={locale === "en" ? "lang-on" : "lang"} aria-current={locale === "en" ? "true" : undefined}>{u.langEn}</Link>
     </span>
   );
   return (
