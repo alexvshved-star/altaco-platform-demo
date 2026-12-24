@@ -21,7 +21,7 @@ ${BUSINESS.name} продає сляби натурального каменю (
 
 ## Машинний фід
 
-- [Каталог JSON](${base}/catalog.json): повний публічний каталог. Поля позиції: id, name, slug, type, line, brand, color, finish, thickness_mm, size, area_m2, price_m2, price_slab, price_slab_source, min_order_slabs, order_step_slabs, currency (EUR), availability, availability_status, city, image_url, page_url, applications, short_description. Поля фіда: stock_as_of і prices_as_of — дати звірки з таблицею складу (зараз ${stockAsOf ?? "невідомо"} і ${pricesAsOf ?? "невідомо"}, без часу); generated_at — лише час збірки сайту, а не свіжість даних. Лише публічні поля — складських залишків та внутрішніх умов фід не містить.
+- [Каталог JSON](${base}/catalog.json): повний публічний каталог. Поля позиції: id, name, slug, format і format_label (лише якщо це не цілий сляб: piece — шматок сляба, sample — зразковий сляб; ціна такої позиції — за її площу), type, line, brand, color, finish, thickness_mm, size, area_m2, price_m2, price_slab, price_slab_source, min_order_slabs, order_step_slabs, currency (EUR), availability, availability_status, city, image_url, page_url, applications, short_description. Поля фіда: stock_as_of і prices_as_of — дати звірки з таблицею складу (зараз ${stockAsOf ?? "невідомо"} і ${pricesAsOf ?? "невідомо"}, без часу); generated_at — лише час збірки сайту, а не свіжість даних. Лише публічні поля — складських залишків та внутрішніх умов фід не містить.
 
 ## Сторінки
 

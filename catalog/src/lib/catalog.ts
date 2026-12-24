@@ -104,6 +104,7 @@ function normalize(m: RawMaterial): Material {
     origin: m.origin,
     color: m.color,
     slabSize: m.slab_size_mm,
+    format: m.format,
     description: m.description ?? "",
     url: withBase(`/katalog/${m.id}/`),
   };
@@ -213,8 +214,9 @@ const FINISH_TAXONOMY: TaxoEntry[] = [
   { value: "satinato", label: "сатин (satinato)", en: "satin (satinato)" },
   { value: "spazzolato", label: "браширований (spazzolato)", en: "brushed (spazzolato)" },
   { value: "sm-silk", label: "sm шовк (матовий)", en: "SM silk (matte)" },
-  { value: "levigato", label: "матовий (levigato)", en: "honed (levigato)" },
+  { value: "levigato", label: "матовий (levigato / honed)", en: "honed (levigato)" },
   { value: "pec", label: "структурований (P.E.C)", en: "textured (P.E.C)" },
+  { value: "flamed-brushed", label: "термооброблений і браширований (flamed & brushed)", en: "flamed & brushed" },
   { value: "metropolis", label: "Metropolis", en: "Metropolis" },
   { value: "raw", label: "пильний (не оброблений)", en: "sawn (unfinished)" },
 ];
@@ -286,10 +288,32 @@ export function getFacets(materials: Material[] = getMaterials(), locale: Locale
   ];
 }
 
+// Позначка формату в назві (Р-43): шматок сляба й зразковий сляб не мають виглядати як цілий сляб
+// ні в каталозі, ні в заявці, ні в КП, ні у фіді.
+const FORMAT_LABEL = {
+  piece: { uk: "шматок сляба", en: "slab piece" },
+  sample: { uk: "зразковий сляб", en: "sample slab" },
+} as const;
+
+export function formatLabel(m: { format?: Material["format"] }, l: Locale = "uk"): string | undefined {
+  return m.format ? FORMAT_LABEL[m.format][l] : undefined;
+}
+
+/** Назва для показу: «Duetto · шматок сляба». Цілий сляб — назва як є. */
+export function displayName(m: { name: string; format?: Material["format"] }, l: Locale = "uk"): string {
+  const f = formatLabel(m, l);
+  return f ? `${m.name} · ${f}` : m.name;
+}
+
+/** Копія матеріалу з назвою для показу — для сторінок, де назва йде в багато місць. */
+export function withDisplayName(m: Material, l: Locale = "uk"): Material {
+  return { ...m, name: displayName(m, l) };
+}
+
 /** Змістовний alt: «[Назва] — [тип], поверхня [фініш], ALTACO» — без загального «фото/камінь». */
 export function imageAlt(m: Material, l: Locale = "uk"): string {
   const finish = m.finish ? (l === "en" ? `, ${finishLabel(m.finish, l)} finish` : `, поверхня ${finishLabel(m.finish)}`) : "";
-  return `${m.name} — ${typeLabel(m.type, l)}${finish}, ALTACO`;
+  return `${displayName(m, l)} — ${typeLabel(m.type, l)}${finish}, ALTACO`;
 }
 
 export const ALL_MATERIALS_COUNT = all.length;

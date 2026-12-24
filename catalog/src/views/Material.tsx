@@ -5,7 +5,7 @@ import MaterialImage from "@/components/MaterialImage";
 import JsonLd from "@/components/JsonLd";
 import { AddButtons, Gallery } from "@/components/ItemClient";
 import CatalogBackLink from "@/components/CatalogBackLink";
-import { getMaterials, getMaterialById, typeLabel, finishLabel, imageAlt, orderStep } from "@/lib/catalog";
+import { getMaterials, getMaterialById, withDisplayName, typeLabel, finishLabel, imageAlt, orderStep } from "@/lib/catalog";
 import { formatPriceM2, slabPricing } from "@/lib/format";
 import { productJsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
 import { getShowcase } from "@/lib/showcase";
@@ -26,7 +26,7 @@ function find(id: string) {
 }
 
 export function materialMeta(id: string, locale: Locale) {
-  const m = find(id);
+  const m = withDisplayName(find(id), locale);
   const t = getT(locale);
   const en = locale === "en";
   // SEO з полів матеріалу (Р-29): тип, колекція, обробка, товщина, місто наявності, ціна.
@@ -56,7 +56,7 @@ export function materialMeta(id: string, locale: Locale) {
 }
 
 export default function MaterialView({ id, locale }: { id: string; locale: Locale }) {
-  const m = find(id);
+  const m = withDisplayName(find(id), locale);
   const t = getT(locale);
   const en = locale === "en";
   const siteUrl = `${SITE_URL}/`;

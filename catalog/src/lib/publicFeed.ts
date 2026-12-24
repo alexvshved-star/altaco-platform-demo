@@ -14,6 +14,8 @@ import {
   getDataDates,
   orderStep,
   publishedSlabPrice,
+  displayName,
+  formatLabel,
 } from "./catalog";
 import { withBase } from "./base";
 import { slabAreaM2 } from "./format";
@@ -24,6 +26,9 @@ import type { Material } from "./types";
 export interface PublicMaterial {
   id: string;
   name: string;
+  /** Лише для не цілого сляба: piece — шматок, sample — зразковий сляб (Р-43). */
+  format?: "piece" | "sample";
+  format_label?: string;
   slug: string;
   type: string;
   type_label: string;
@@ -72,6 +77,8 @@ const FINISH_NORMALIZED: Record<string, string> = {
   polished: "polished",
   satinato: "satin",
   levigato: "honed",
+  spazzolato: "brushed",
+  "flamed-brushed": "flamed_brushed",
   honed: "honed",
   pec: "textured",
   brushed: "brushed",
@@ -102,8 +109,9 @@ function toPublic(m: Material, siteUrl: string): PublicMaterial {
 
   return {
     id: m.id,
-    name: m.name,
+    name: displayName(m),
     slug: m.id,
+    ...(m.format ? { format: m.format, format_label: formatLabel(m) } : {}),
     type: m.type,
     type_label: typeLabel(m.type),
     line: m.line,

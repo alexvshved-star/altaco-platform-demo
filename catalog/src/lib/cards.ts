@@ -1,5 +1,5 @@
 // Вигляд картки каталогу (серверна частина): усе, що потрібно клієнтській сітці з фільтрами.
-import { typeLabel, finishLabel, materialColors, imageAlt } from "./catalog";
+import { typeLabel, finishLabel, materialColors, imageAlt, displayName } from "./catalog";
 import { formatPriceM2 } from "./format";
 import { placeholderSvg } from "./placeholder";
 import { withBase } from "./base";
@@ -31,11 +31,11 @@ export function cardView(m: Material, locale: Locale = "uk"): CardView {
   const onOrder = m.stockLocation === "on_order";
   return {
     id: m.id,
-    name: m.name,
+    name: displayName(m, locale),
     url: withBase(localePath(locale, `/katalog/${m.id}/`)),
     photo: m.photos[0] ?? null,
     alt: imageAlt(m, locale),
-    placeholder: m.photos[0] ? null : placeholderSvg(m.id, m.name),
+    placeholder: m.photos[0] ? null : placeholderSvg(m.id, displayName(m, locale)),
     meta: [
       typeLabel(m.type, locale),
       m.finishes.map((f) => finishLabel(f, locale)).join(", "),
