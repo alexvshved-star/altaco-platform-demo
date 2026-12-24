@@ -21,6 +21,7 @@ export default function MuzFooter({ ghost = false }: { ghost?: boolean }) {
           </div>
           <form
             className="mz-form"
+            onChange={() => setSent(null)}
             onSubmit={(e) => {
               e.preventDefault();
               const d = new FormData(e.currentTarget);

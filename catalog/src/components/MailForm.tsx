@@ -1,18 +1,23 @@
 "use client";
 // Форми без бекенду: складають лист на пошту ALTACO у поштовій програмі (як «Запросити КП», Р-10).
 // Кнопка чесно каже «Підготувати лист»; після неї — копіювання тексту й Telegram (Р-39).
-import { useState, type ReactNode } from "react";
+// Підготовлений лист — знімок форми на момент натискання. Будь-яка зміна полів чи заявки
+// (resetKey) ховає його, щоб не скопіювати застарілі дані (Р-40).
+import { useEffect, useState, type ReactNode } from "react";
 import PreparedMail from "./PreparedMail";
 import { BUSINESS } from "@/config";
 import { useLocale } from "@/i18n/useLocale";
 
-export default function MailForm({ subject, note, children, extra, style }: { subject: string; note: string; children: ReactNode; extra?: () => string; style?: React.CSSProperties }) {
+export default function MailForm({ subject, note, children, extra, style, resetKey }: { subject: string; note: string; children: ReactNode; extra?: () => string; style?: React.CSSProperties; resetKey?: string }) {
   const [sent, setSent] = useState<string | null>(null);
   const { t } = useLocale();
+  // Змінився вміст заявки чи вибраний спосіб зв'язку — підготовлений лист уже не той.
+  useEffect(() => { setSent(null); }, [resetKey]);
   return (
     <form
       className="form"
       style={style}
+      onChange={() => setSent(null)}
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);

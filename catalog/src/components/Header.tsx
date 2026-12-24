@@ -7,6 +7,7 @@ import { Wordmark } from "./Brand";
 import { useCart } from "./useCart";
 import { localeOf, localePath, switchPath } from "@/i18n";
 import { useLocale } from "@/i18n/useLocale";
+import { currentCatalogReturn, rememberCatalogReturn } from "./CatalogBackLink";
 
 export type NavKey = "catalog" | "about" | "request" | undefined;
 
@@ -24,6 +25,13 @@ export default function Header() {
   // У каталозі фільтри живуть в адресі (?line=…); значення однакові для обох мов,
   // тож при зміні мови переносимо їх разом зі шляхом (Р-39).
   const keepQuery = (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // На картці матеріалу: передаємо повернення до відфільтрованого списку сторінці іншою мовою (Р-40).
+    const card = p.match(/^\/katalog\/([a-z0-9-]+)\/?$/);
+    if (card) {
+      const back = currentCatalogReturn();
+      if (back) rememberCatalogReturn(card[1], back);
+      return;
+    }
     if (current !== "catalog" || !/^\/katalog\/?$/.test(p) || !window.location.search) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
