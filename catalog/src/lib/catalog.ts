@@ -155,6 +155,12 @@ export function getDataDates(): { stockAsOf: string | null; pricesAsOf: string |
  * Опублікована ціна одного сляба — ЄДИНЕ джерело для фіда, заявки й PDF (Р-39).
  * Santa Margherita — ціна сляба з прайсу як є; решта — площа × ціна/м², до найближчих 10 €.
  */
+/** Площа одиниці товару — ЄДИНЕ джерело для картки, фіда, JSON-LD, заявки й КП (Р-46).
+ *  Santa Margherita — прайсова площа з «Онлайн склад» (5,445 м²), решта — h × w, до 0,01 м². */
+export function materialAreaM2(m: Pick<Material, "quotedSlab" | "slabSize">): number | null {
+  return m.quotedSlab?.area ?? slabAreaM2(m.slabSize);
+}
+
 export function publishedSlabPrice(m: Material): number | null {
   if (m.quotedSlab) return m.quotedSlab.price;
   const area = slabAreaM2(m.slabSize);

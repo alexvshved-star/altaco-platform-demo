@@ -8,6 +8,8 @@ export interface KpRow {
   type: string; finish: string; format: string; area: string; coll: string; img: string; half: string;
   /** Шматок сляба: підписи «шматок» замість «сляб» (Р-43). */
   piece?: boolean;
+  /** Слово до кількості у правильній формі: «сляб», «сляби», «2,5 сляба» (Р-46). */
+  qWord: string;
 }
 export interface KpModel {
   date: string; title: string; sub: string; coll: string; total: string;
@@ -140,7 +142,7 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
     [[L.priceM2, r.price], [r.piece ? L.pricePiece : L.priceSlab, r.slabPrice], [L.lineSum.replace("{q}", r.q).replace("{p}", r.slabPrice), r.total]].forEach((p, j) => {
       const x = 16 + j * 60; T(p[0], x, 184, 6.5, muted, false, 58); T(p[1], x, 196, 15, j === 2 ? dark : ink, j === 2);
     });
-    R(112, 204, 82, 10, gold); T((r.piece ? L.pieceBadge : L.badge).replace("{q}", r.q).replace("{t}", r.total), 116, 210.5, 8, dark, true, 76);
+    R(112, 204, 82, 10, gold); T(L.badge.replace("{q}", r.q).replace("{u}", r.qWord.toUpperCase()).replace("{t}", r.total), 116, 210.5, 8, dark, true, 76);
     T(L.terms, 16, 230, 8, ink, true);
     let yy = 236;
     L.termsList.forEach((n) => { yy += T(n, 16, yy, 6.8, muted, false, 178) + 1.2; });

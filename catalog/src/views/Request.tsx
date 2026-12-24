@@ -1,7 +1,6 @@
 // Заявка й КП у PDF (Р-31, Р-36): на сторінку йдуть лише публічні поля каталогу (без кількостей на складі).
 import RequestClient, { type RequestItem } from "@/components/RequestClient";
-import { getMaterials, displayName, typeLabel, finishLabel, orderStep, publishedSlabPrice } from "@/lib/catalog";
-import { slabAreaM2 } from "@/lib/format";
+import { getMaterials, displayName, typeLabel, finishLabel, orderStep, publishedSlabPrice, materialAreaM2 } from "@/lib/catalog";
 import { getShowcase } from "@/lib/showcase";
 import { pageMeta } from "@/lib/meta";
 import { getT, localePath, type Locale } from "@/i18n";
@@ -16,7 +15,7 @@ export default function Request({ locale }: { locale: Locale }) {
   const items: RequestItem[] = getMaterials()
     .filter((m) => m.priceFromEurM2 && m.slabSize)
     .map((m) => {
-      const area = m.quotedSlab?.area ?? slabAreaM2(m.slabSize)!;
+      const area = materialAreaM2(m)!;
       const sc = getShowcase(m.id);
       return {
         id: m.id,

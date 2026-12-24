@@ -6,11 +6,12 @@
   "description": "ALTACO Marketplace — публічний каталог над контрактом даних. Next.js (App Router), статичний експорт.",
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/validate-data.mjs && next build && node scripts/check-public-artifacts.mjs",
+    "build": "node scripts/validate-data.mjs && npm run test:units --silent && next build && node scripts/check-public-artifacts.mjs",
     "preview": "node scripts/serve-out.mjs",
     "validate": "node scripts/validate-data.mjs",
     "test:negative-data": "node scripts/test-negative-data.mjs",
     "test:marketplace": "node scripts/test-marketplace.mjs",
+    "test:units": "node --experimental-strip-types --no-warnings scripts/test-units.mjs",
     "test:e2e": "playwright test",
     "check": "tsc --noEmit",
     "photos": "node scripts/optimize-photos.mjs",

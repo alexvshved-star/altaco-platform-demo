@@ -16,9 +16,9 @@ import {
   publishedSlabPrice,
   displayName,
   formatLabel,
+  materialAreaM2,
 } from "./catalog";
 import { withBase } from "./base";
-import { slabAreaM2 } from "./format";
 import { BUSINESS } from "../config";
 import { t } from "../i18n/uk";
 import type { Material } from "./types";
@@ -100,7 +100,7 @@ function firstSentence(text: string): string | undefined {
 
 function toPublic(m: Material, siteUrl: string): PublicMaterial {
   const colors = materialColors(m).map((v) => colorLabel(v));
-  const area = m.quotedSlab?.area ?? slabAreaM2(m.slabSize) ?? undefined;
+  const area = materialAreaM2(m) ?? undefined;
   // Та сама ціна сляба, що на картці, у заявці й PDF (для Santa Margherita — з прайсу «Онлайн склад»).
   const priceSlab = publishedSlabPrice(m);
   const step = orderStep(m);
