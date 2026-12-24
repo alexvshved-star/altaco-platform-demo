@@ -175,6 +175,40 @@ if (!existsSync(sitemapIndex)) {
   if (!cyrillic.length && !leaked.length) pass(`Sitemap: ${urls.length} URL, латиниця, лише published`);
 }
 
+// ── 7а. Площа однакова на картці (UK/EN), у JSON-LD, фіді й заявці (Р-46) ──
+{
+  const feed = JSON.parse(readFileSync(path.join(dist, "catalog.json"), "utf-8"));
+  const reqHtml = (() => { const p = path.join(dist, "zayavka", "index.html"); return existsSync(p) ? readFileSync(p, "utf-8").replace(/\\"/g, '"') : ""; })();
+  const uk = new Intl.NumberFormat("uk-UA", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+  const en = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+  const sp = (s) => String(s).replace(/[\s\u00A0\u202F]/g, "");
+  let ok = 0, withArea = 0;
+  for (const m of feed.materials) {
+    if (m.area_m2 == null) { ok++; continue; }
+    withArea++;
+    const raw = materialById.get(m.id);
+    const listArea = raw.slab_groups?.[0]?.price_eur_slab ? raw.slab_groups[0].slab_area_m2 : null;
+    if (listArea != null && m.area_m2 !== listArea) { fail(`catalog.json ${m.id}: area_m2 ${m.area_m2} ≠ прайсова площа ${listArea}`); continue; }
+    const want = sp(uk.format(m.area_m2) + "м²");
+    const page = readFileSync(path.join(dist, "katalog", m.id, "index.html"), "utf-8");
+    const card = page.match(/Площа<\/dt><dd>([^<]+)</);
+    if (!card || sp(card[1]) !== want) { fail(`${m.id}: площа на картці "${card?.[1] ?? "—"}" ≠ фід ${m.area_m2}`); continue; }
+    const ld = page.match(/"name":"Площа (?:слябу|шматка сляба)","value":"([^"]+)"/);
+    if (!ld || sp(ld[1]) !== want) { fail(`${m.id}: площа в JSON-LD "${ld?.[1] ?? "—"}" ≠ фід ${m.area_m2}`); continue; }
+    if ((raw.format === "piece") !== ld[0].includes("шматка")) { fail(`${m.id}: JSON-LD називає ${raw.format === "piece" ? "шматок слябом" : "сляб шматком"}`); continue; }
+    const enPath = path.join(dist, "en", "katalog", m.id, "index.html");
+    if (existsSync(enPath)) {
+      const enCard = readFileSync(enPath, "utf-8").match(/Area<\/dt><dd>([^<]+)</);
+      if (!enCard || sp(enCard[1]) !== sp(en.format(m.area_m2) + "m²")) { fail(`${m.id}: площа на EN-картці "${enCard?.[1] ?? "—"}" ≠ фід ${m.area_m2}`); continue; }
+    }
+    const i = reqHtml.indexOf(`"id":"${m.id}"`);
+    const req = i >= 0 ? reqHtml.slice(i, i + 1500).match(/"area":([\d.]+)/) : null;
+    if (!req || Number(req[1]) !== m.area_m2) { fail(`${m.id}: площа в заявці ${req?.[1] ?? "—"} ≠ фід ${m.area_m2}`); continue; }
+    ok++;
+  }
+  if (ok === feed.materials.length) pass(`Площа: ${withArea}/${feed.materials.length} — картка UK/EN = JSON-LD = фід = заявка (і PDF), SM — прайсова`);
+}
+
 // ── 7. Ціна сляба однакова у фіді, на картці й у заявці (з неї ж будується PDF КП), Р-39 ──
 {
   const feed = JSON.parse(readFileSync(path.join(dist, "catalog.json"), "utf-8"));

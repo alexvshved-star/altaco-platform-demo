@@ -8,6 +8,8 @@ import { useCart } from "./useCart";
 import MailForm from "./MailForm";
 import { localePath } from "@/i18n";
 import { qtySummary } from "@/lib/qty";
+import { countWord } from "@/lib/plural";
+import { lineTotal as slabLineTotal, requestMailText, splitOffer } from "@/lib/requestMail";
 import { useLocale } from "@/i18n/useLocale";
 
 export interface RequestItem {
@@ -26,7 +28,7 @@ const fmt = (loc: string) => ({
   num: (n: number) => new Intl.NumberFormat(loc, { maximumFractionDigits: 1 }).format(n),
 });
 const plain = (s: string) => s.replace(/[\u00A0\u2009\u202F]/g, " "); // шрифт PDF має лише звичайний пробіл
-const lineTotal = (m: RequestItem, q: number) => Math.round(m.slab * q);
+const lineTotal = (m: RequestItem, q: number) => slabLineTotal(m.slab, q);
 
 export default function RequestClient({ items }: { items: RequestItem[] }) {
   const { locale, t } = useLocale();
@@ -67,12 +69,14 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
     drop("stale");
   };
 
-  const vol = qtySummary(lines.map((l) => ({ q: l.q, piece: l.m.piece })), P, num);
-  const total = lines.reduce((s, l) => s + lineTotal(l.m, l.q), 0);
-  const orderOnly = lines.filter((l) => !l.m.stock).map((l) => l.m.name);
+  // Р-46: сума «разом», КП і лист рахуються лише з позицій у наявності.
+  const { inOffer, toOrder, total } = splitOffer(lines);
+  const vol = qtySummary(inOffer.map((l) => ({ q: l.q, piece: l.m.piece })), P, num);
+  const orderOnly = toOrder.map((l) => l.m.name);
+  const volWord = (n: number, piece: boolean) => countWord(n, piece ? "piece" : "slab", locale).toUpperCase();
 
   async function make() {
-    const ls = lines.filter((l) => l.m.stock);
+    const ls = inOffer;
     if (!ls.length) { setPdf({ state: "only-stock" }); return; }
     drop("idle");
     const my = ++ticket.current;
@@ -84,7 +88,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
       const name = `ALTACO_Commercial_Offer_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.pdf`;
       const first = ls[0].m;
       const kVol = qtySummary(ls.map((l) => ({ q: l.q, piece: l.m.piece })), P, (n) => plain(num(n)));
-      const kTotal = ls.reduce((s, l) => s + lineTotal(l.m, l.q), 0);
+      const kTotal = total;
       const { buildKpPdf, pdfFile, canSharePdf } = await import("@/scripts/kp-pdf");
       const blob = await buildKpPdf({
         date,
@@ -101,6 +105,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
           name: m.name, q: plain(num(q)), qUnit: plain(`${num(q)} ${m.piece ? P.unitPc : P.unitSl}`), slabPrice: plain(eur(m.slab)), total: plain(eur(lineTotal(m, q))), price: plain(eur(m.price)),
           type: m.type, finish: m.finish, format: plain(m.format), area: plain(new Intl.NumberFormat(t.numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 3 }).format(m.area)) + " " + u.m2, coll: m.coll, img: m.pdfImg,
           half: q % 1 !== 0 ? P.half : "",
+          qWord: countWord(q, m.piece ? "piece" : "slab", locale),
           piece: m.piece,
         })),
       });
@@ -179,19 +184,27 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
                     />
                   </label>
                   <span className="sum">
-                    <span className="h9" style={{ fontSize: 18 }} data-line-total>{eur(lineTotal(m, q))}</span>
-                    <span style={{ fontSize: 12, color: "#5e636a" }}>{num(q)} × {eur(m.slab)}</span>
+                    {m.stock ? (
+                      <>
+                        <span className="h9" style={{ fontSize: 18 }} data-line-total>{eur(lineTotal(m, q))}</span>
+                        <span style={{ fontSize: 12, color: "#5e636a" }}>{num(q)} × {eur(m.slab)}</span>
+                      </>
+                    ) : (
+                      <span style={{ fontSize: 12, color: "#5e636a", maxWidth: 160, textAlign: "right" }} data-to-order>{u.toOrderPrice}</span>
+                    )}
                     <button type="button" className="lnk ulink" style={{ minHeight: 36, fontSize: 12 }} data-remove onClick={() => update((c) => c.filter((l) => l.id !== m.id))}>{u.remove}</button>
                   </span>
                 </li>
               ))}
             </ul>
-            <div className="prices" style={{ marginTop: 24 }}>
-              {(vol.slabs > 0 || vol.pieces === 0) && <span><span className="v h9" data-slabs>{num(vol.slabs)}</span><span className="u">{u.slabsTotal.toUpperCase()}</span></span>}
-              {vol.pieces > 0 && <span><span className="v h9" data-pieces>{num(vol.pieces)}</span><span className="u">{u.piecesTotal.toUpperCase()}</span></span>}
-              <span><span className="v h9" style={{ color: "#111820" }} data-total>{eur(total)}</span><span className="u">{u.total.toUpperCase()}</span></span>
-              <span className="note">{t.card.priceNote}</span>
-            </div>
+            {inOffer.length > 0 && (
+              <div className="prices" style={{ marginTop: 24 }}>
+                {(vol.slabs > 0 || vol.pieces === 0) && <span><span className="v h9" data-slabs>{num(vol.slabs)}</span><span className="u">{volWord(vol.slabs, false)}</span></span>}
+                {vol.pieces > 0 && <span><span className="v h9" data-pieces>{num(vol.pieces)}</span><span className="u">{volWord(vol.pieces, true)}</span></span>}
+                <span><span className="v h9" style={{ color: "#111820" }} data-total>{eur(total)}</span><span className="u">{(toOrder.length ? u.totalInOffer : u.total).toUpperCase()}</span></span>
+                <span className="note">{t.card.priceNote}</span>
+              </div>
+            )}
             {orderOnly.length > 0 && <p className="msg err" style={{ fontSize: 12, marginTop: 12 }}>{u.orderOnlyNote.replace("{names}", orderOnly.join(", "))}</p>}
             <div className="btn-row">
               <Link className="btn btn-line" href={localePath(locale, "/katalog/")}>{u.addMore}</Link>
@@ -222,7 +235,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
             subject={u.mailSubjectRequest}
             note={u.sendReq}
             style={{ marginTop: 22 }}
-            extra={() => lines.map((l, i) => `${i + 1}. ${l.m.name}: ${num(l.q)} ${l.m.piece ? u.mailPc : u.mailSl} × ${eur(l.m.slab)} = ${eur(lineTotal(l.m, l.q))}`).join("\n") + (lines.length ? `\n${u.mailTotal}: ${eur(total)}` : "")}
+            extra={() => requestMailText(lines.map(({ m, q }) => ({ name: m.name, q, slab: m.slab, stock: m.stock, piece: m.piece })), u, eur, num)}
             resetKey={`${channel}|${lines.map((l) => `${l.m.id}:${l.q}`).join(",")}`}
           >
             <div className="two">

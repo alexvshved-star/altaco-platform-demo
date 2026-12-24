@@ -38,6 +38,11 @@ export function slabAreaM2(slabSize: { w: number; h: number } | undefined): numb
   return round2((slabSize.h * slabSize.w) / 1_000_000);
 }
 
+/** Підпис площі — один для картки, JSON-LD і PDF (Р-46): «6,44 м²», SM «5,445 м²». */
+export function areaLabel(area: number, l: Locale = "uk"): string {
+  return l === "en" ? `${num2En.format(area)} m²` : `${num2.format(area)} м²`;
+}
+
 export function slabTotal(areaM2: number, qty: number, pricePerM2: number): number {
   return Math.round((areaM2 * qty * pricePerM2) / 10) * 10; // до найближчих 10 €
 }
@@ -51,7 +56,7 @@ export function slabPricing(
 ): { areaDisplay: string | null; slabPriceDisplay: string | null } {
   const area = exactArea ?? slabAreaM2(slabSize);
   if (area == null) return { areaDisplay: null, slabPriceDisplay: null };
-  const areaDisplay = l === "en" ? `${num2En.format(area)} m²` : `${num2.format(area)} м²`;
+  const areaDisplay = areaLabel(area, l);
   // Santa Margherita: ціна за сляб — та, що в «Онлайн склад», без перерахунку.
   if (quotedSlabPrice) return { areaDisplay, slabPriceDisplay: `€${eurF(l).format(quotedSlabPrice)} ${l === "en" ? "/ slab" : "/ сляб"}` };
   if (exactArea != null || pricePerM2 == null || pricePerM2 <= 0) return { areaDisplay, slabPriceDisplay: null };

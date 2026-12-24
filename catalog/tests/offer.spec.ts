@@ -50,6 +50,29 @@ for (const lang of ["uk", "en"]) {
     await expect(page.locator("[data-pdf-status]")).toContainText(lang === "en" ? "Build the PDF again" : "Сформуйте PDF повторно");
   });
 
+  test(`Заявка · ${lang} · форми кількості й нейтральний вступ (Р-46)`, async ({ page }) => {
+    const en = lang === "en";
+    await page.goto(`${prefix}/zayavka/`);
+    await expect(page.locator("main .lead")).toHaveText(en
+      ? "Add materials from the catalogue, set the quantity you need, and we will prepare a commercial offer."
+      : "Додайте матеріали з каталогу, вкажіть потрібну кількість, і ми підготуємо комерційну пропозицію.");
+    await page.goto(`${prefix}/katalog/duetto-kusok/`);
+    await page.locator("[data-add]").last().click();
+    await expect(page.locator("[data-pieces] + .u")).toHaveText(en ? "PIECE" : "ШМАТОК");
+    await expect(page.locator("[data-slabs]")).toHaveCount(0);
+    await page.goto(`${prefix}/katalog/carbon-grey-kusok/`);
+    await page.locator("[data-add]").last().click();
+    await expect(page.locator("[data-pieces] + .u")).toHaveText(en ? "PIECES" : "ШМАТКИ");
+    await page.goto(`${prefix}/katalog/sm-caledonia-silk-3200/`);
+    await page.locator("[data-add]").last().click();
+    await expect(page.locator("[data-slabs]")).toHaveText(en ? "0.5" : "0,5");
+    await expect(page.locator("[data-slabs] + .u")).toHaveText(en ? "SLABS" : "СЛЯБА");
+    const sm = page.locator('.cart-row[data-id="sm-caledonia-silk-3200"] [data-q]');
+    await sm.fill("1");
+    await sm.blur();
+    await expect(page.locator("[data-slabs] + .u")).toHaveText(en ? "SLAB" : "СЛЯБ");
+  });
+
   test(`Презентація · ${lang} · повний PDF`, async ({ page }) => {
     await page.goto(`${prefix}/`);
     const downloading = page.waitForEvent("download");
