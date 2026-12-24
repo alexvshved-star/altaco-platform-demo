@@ -8,6 +8,7 @@ import path from "node:path";
 import { SHOW_DRAFTS } from "../config";
 import { withBase } from "./base";
 import type { Locale } from "../i18n";
+import { slabAreaM2, slabTotal } from "./format";
 import type {
   Availability,
   Line,
@@ -142,6 +143,27 @@ export function getLineName(id: string): string {
 
 export function getSchemaVersion(): string {
   return contract.$schema_version ?? "unknown";
+}
+
+/** Дати звірки з «Онлайн склад» (лише дата: точного часу джерело не дає). */
+export function getDataDates(): { stockAsOf: string | null; pricesAsOf: string | null } {
+  return { stockAsOf: contract.stock_as_of ?? null, pricesAsOf: contract.prices_as_of ?? null };
+}
+
+/**
+ * Опублікована ціна одного сляба — ЄДИНЕ джерело для фіда, заявки й PDF (Р-39).
+ * Santa Margherita — ціна сляба з прайсу як є; решта — площа × ціна/м², до найближчих 10 €.
+ */
+export function publishedSlabPrice(m: Material): number | null {
+  if (m.quotedSlab) return m.quotedSlab.price;
+  const area = slabAreaM2(m.slabSize);
+  if (area == null || m.priceFromEurM2 == null || m.priceFromEurM2 <= 0) return null;
+  return slabTotal(area, 1, m.priceFromEurM2);
+}
+
+/** Мінімум і крок у заявці, у слябах: Santa Margherita продається від 0,5 сляба (рішення Олександра, Р-38). */
+export function orderStep(m: { line: string }): number {
+  return m.line === "santa-margherita" ? 0.5 : 1;
 }
 
 // ── Фасети фільтрів за Р-28. ──

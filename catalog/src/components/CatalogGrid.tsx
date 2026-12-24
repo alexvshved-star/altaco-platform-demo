@@ -1,6 +1,8 @@
 "use client";
 // Фільтри й сітка (FINAL page3). Фасети й значення — з контракту; комбінація = перетин.
-import { useMemo, useState } from "react";
+// Вибір фільтрів і сортування живе в адресі (?type=…&sort=…), тож «Назад» з картки
+// повертає той самий список (Р-39).
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { CardView } from "@/lib/cards";
 import type { Facet } from "@/lib/catalog";
@@ -11,10 +13,56 @@ function Chevron() {
   return <svg aria-hidden viewBox="0 0 16 10" width="14" height="9"><path d="M1 1l7 7 7-7" fill="none" stroke="#AD8B4F" strokeWidth="1.4" /></svg>;
 }
 
+const SORTS = ["price-asc", "price-desc", "name"];
+
+// Після першої гідратації сторінки читати адресу можна вже в початковому стані:
+// так при поверненні «Назад» перший кадр одразу відфільтрований і прокрутка не стрибає.
+let hydrated = false;
+
+function readUrl(facets: Facet[]): { sel: Record<string, string>; sort: string } {
+  const q = new URLSearchParams(window.location.search);
+  const sel: Record<string, string> = {};
+  for (const f of facets) {
+    const v = q.get(f.key);
+    if (v && f.values.some((x) => x.value === v)) sel[f.key] = v;
+  }
+  const sort = q.get("sort") ?? "";
+  return { sel, sort: SORTS.includes(sort) ? sort : "" };
+}
+
+function writeUrl(sel: Record<string, string>, sort: string) {
+  const q = new URLSearchParams(window.location.search);
+  for (const k of [...q.keys()]) q.delete(k);
+  for (const [k, v] of Object.entries(sel)) if (v) q.set(k, v);
+  if (sort) q.set("sort", sort);
+  const qs = q.toString();
+  const next = `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`;
+  if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+    window.history.replaceState(window.history.state, "", next);
+  }
+}
+
 export default function CatalogGrid({ cards, facets }: { cards: CardView[]; facets: Facet[] }) {
   const { locale, t } = useLocale();
-  const [sel, setSel] = useState<Record<string, string>>({});
-  const [sort, setSort] = useState("");
+  const [init] = useState(() => (hydrated ? readUrl(facets) : { sel: {}, sort: "" }));
+  const [sel, setSel] = useState<Record<string, string>>(init.sel);
+  const [sort, setSort] = useState(init.sort);
+  const [ready, setReady] = useState(hydrated);
+
+  // Перше завантаження сторінки за посиланням із фільтрами: застосувати їх після гідратації.
+  useEffect(() => {
+    if (!hydrated) {
+      hydrated = true;
+      const u = readUrl(facets);
+      setSel(u.sel);
+      setSort(u.sort);
+    }
+    setReady(true);
+  }, [facets]);
+
+  useEffect(() => {
+    if (ready) writeUrl(sel, sort);
+  }, [sel, sort, ready]);
   const shown = useMemo(() => {
     const list = cards.filter((c) => Object.entries(sel).every(([k, v]) => !v || (c.facets[k] ?? []).includes(v)));
     if (!sort) return list;

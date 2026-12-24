@@ -1,13 +1,14 @@
 "use client";
 // «Контакти» + підвал Muz Stone за макетами. Форма без бекенду: лист у поштовій програмі (як у ALTACO, Р-10).
 import { useState } from "react";
+import PreparedMail from "../PreparedMail";
 import { withBase } from "@/lib/base";
 import { getMuz } from "@/i18n/muz";
 import { useLocale } from "@/i18n/useLocale";
 
 export default function MuzFooter({ ghost = false }: { ghost?: boolean }) {
   const c = getMuz(useLocale().locale).contacts;
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<string | null>(null);
   return (
     <footer id="contacts" className="mz-footer">
       <div className="mz-in">
@@ -24,8 +25,8 @@ export default function MuzFooter({ ghost = false }: { ghost?: boolean }) {
               e.preventDefault();
               const d = new FormData(e.currentTarget);
               const body = [`${c.mailName}: ${d.get("name") ?? ""}`, `${c.mailContact}: ${d.get("contact") ?? ""}`, String(d.get("text") ?? "")].join("\n");
+              setSent(body);
               window.location.href = `mailto:${c.email}?subject=${encodeURIComponent(c.subject)}&body=${encodeURIComponent(body)}`;
-              setSent(true);
             }}
           >
             <div className="mz-two">
@@ -34,7 +35,17 @@ export default function MuzFooter({ ghost = false }: { ghost?: boolean }) {
             </div>
             <label>{c.question}<textarea name="text" rows={3} /></label>
             <div className="mz-send"><span>{c.note}</span><button type="submit" className="mz-btn mz-btn-or">{c.send}</button></div>
-            {sent && <p role="status" className="mz-status">{c.sent}</p>}
+            {sent != null && (
+              <PreparedMail
+                className="mz-status"
+                email={c.email}
+                subject={c.subject}
+                body={sent}
+                linkClassName=""
+                linkStyle={{ color: "#fff", textDecoration: "underline", fontSize: 13 }}
+                text={{ note: c.sent, copy: c.copy, copied: c.copied, copyFailed: c.copyFailed }}
+              />
+            )}
           </form>
         </div>
         <img className="mz-flogo" src={withBase("/muz/logo-dark.png")} alt="MUZ STONE" width={231} height={50} />

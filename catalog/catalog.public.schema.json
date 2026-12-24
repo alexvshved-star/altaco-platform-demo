@@ -4,11 +4,13 @@
   "title": "ALTACO public catalog feed (/catalog.json)",
   "description": "Схема публічної проєкції контракту. Тільки published-позиції, БЕЗ внутрішніх полів (qty_slabs, notes_internal, todo_manual, $comment*, availability_overlay). Цей фід їсть консультант Фази 2 і зовнішні агенти (GPTBot/ClaudeBot/PerplexityBot).",
   "type": "object",
-  "required": ["version", "generated_at", "business", "lines", "materials"],
+  "required": ["version", "generated_at", "stock_as_of", "prices_as_of", "business", "lines", "materials"],
   "additionalProperties": false,
   "properties": {
     "version": { "type": "string" },
-    "generated_at": { "type": "string", "format": "date-time" },
+    "generated_at": { "type": "string", "format": "date-time", "description": "Час збірки сайту, не свіжість даних." },
+    "stock_as_of": { "type": ["string", "null"], "format": "date", "description": "Дата звірки наявності з таблицею складу, без часу." },
+    "prices_as_of": { "type": ["string", "null"], "format": "date", "description": "Дата звірки цін із прайсом, без часу." },
     "business": {
       "type": "object",
       "required": ["name", "url"],
@@ -37,7 +39,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "name", "slug", "type", "line", "brand", "page_url", "currency", "availability", "availability_status", "price_m2", "price_slab"],
+        "required": ["id", "name", "slug", "type", "line", "brand", "page_url", "currency", "availability", "availability_status", "price_m2", "price_slab", "min_order_slabs", "order_step_slabs"],
         "additionalProperties": false,
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
@@ -56,7 +58,10 @@
           "size": { "type": "string" },
           "area_m2": { "type": "number", "minimum": 0 },
           "price_m2": { "type": ["number", "null"], "minimum": 0 },
-          "price_slab": { "type": ["number", "null"], "minimum": 0 },
+          "price_slab": { "type": ["number", "null"], "minimum": 0, "description": "Опублікована ціна одного сляба в EUR — та сама, що на картці, у заявці й PDF. Використовувати як є, не перераховувати." },
+          "price_slab_source": { "type": "string", "enum": ["price_list", "calculated"] },
+          "min_order_slabs": { "type": "number", "exclusiveMinimum": 0 },
+          "order_step_slabs": { "type": "number", "exclusiveMinimum": 0 },
           "currency": { "type": "string", "enum": ["EUR"] },
           "availability": { "type": "string", "enum": ["InStock", "PreOrder"] },
           "availability_status": { "type": "string" },

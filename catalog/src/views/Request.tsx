@@ -1,7 +1,7 @@
 // Заявка й КП у PDF (Р-31, Р-36): на сторінку йдуть лише публічні поля каталогу (без кількостей на складі).
 import RequestClient, { type RequestItem } from "@/components/RequestClient";
-import { getMaterials, typeLabel, finishLabel } from "@/lib/catalog";
-import { slabAreaM2, slabTotal } from "@/lib/format";
+import { getMaterials, typeLabel, finishLabel, orderStep, publishedSlabPrice } from "@/lib/catalog";
+import { slabAreaM2 } from "@/lib/format";
 import { getShowcase } from "@/lib/showcase";
 import { pageMeta } from "@/lib/meta";
 import { getT, localePath, type Locale } from "@/i18n";
@@ -32,10 +32,10 @@ export default function Request({ locale }: { locale: Locale }) {
         thick: m.quotedSlab ? `${m.slabSize!.h} × ${m.slabSize!.w} × ${m.thicknesses_mm.join("/")}` : m.thicknesses_mm.join(", "),
         area,
         price: m.priceFromEurM2!,
-        slab: m.quotedSlab?.price ?? slabTotal(area, 1, m.priceFromEurM2!),
+        slab: publishedSlabPrice(m)!,
         stock: m.stockLocation !== "on_order",
         city: m.stockLocation === "dnipro" ? t.ui.city.dnipro : t.ui.city.kyiv,
-        step: m.line === "santa-margherita" ? 0.5 : 1,
+        step: orderStep(m),
       };
     });
   return <div lang={t.htmlLang}><RequestClient items={items} /></div>;

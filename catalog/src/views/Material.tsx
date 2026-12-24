@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import MaterialImage from "@/components/MaterialImage";
 import JsonLd from "@/components/JsonLd";
 import { AddButtons, Gallery } from "@/components/ItemClient";
-import { getMaterials, getMaterialById, typeLabel, finishLabel, imageAlt } from "@/lib/catalog";
+import { getMaterials, getMaterialById, typeLabel, finishLabel, imageAlt, orderStep } from "@/lib/catalog";
 import { formatPriceM2, slabPricing } from "@/lib/format";
 import { productJsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
 import { getShowcase } from "@/lib/showcase";
@@ -81,7 +81,7 @@ export default function MaterialView({ id, locale }: { id: string; locale: Local
   const priceShort = price.replace(/ \/ (м²|m²)$/, "");
   const slabShort = slabPriceDisplay?.replace(/ \/ (сляб|slab)$/, "") ?? null;
   // Крок кількості: натуральний камінь — цілі сляби; Santa Margherita — 0,5.
-  const step = m.line === "santa-margherita" ? 0.5 : 1;
+  const step = orderStep(m);
 
   return (
     <div lang={t.htmlLang}>
