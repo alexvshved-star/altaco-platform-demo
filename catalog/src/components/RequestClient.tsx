@@ -12,6 +12,8 @@ import { useLocale } from "@/i18n/useLocale";
 export interface RequestItem {
   id: string; name: string; path: string; img: string; pdfImg: string; cover: string; type: string; finish: string;
   coll: string; format: string; thick: string; area: number; price: number; slab: number; stock: boolean; city: string; step: number;
+  /** Шматок сляба (Р-43): ціна й кількість — за шматок. */
+  piece?: boolean;
 }
 
 type Pdf =
@@ -97,6 +99,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
           name: m.name, q: plain(num(q)), slabPrice: plain(eur(m.slab)), total: plain(eur(lineTotal(m, q))), price: plain(eur(m.price)),
           type: m.type, finish: m.finish, format: plain(m.format), area: plain(new Intl.NumberFormat(t.numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 3 }).format(m.area)) + " " + u.m2, coll: m.coll, img: m.pdfImg,
           half: q % 1 !== 0 ? P.half : "",
+          piece: m.piece,
         })),
       });
       if (my !== ticket.current) return;
@@ -156,9 +159,9 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
                     <Link href={m.path} className="h9" style={{ fontSize: 17, color: "#7d8086", textDecoration: "none" }}>{m.name}</Link>
                     <span className="small-up">{[m.type, m.finish, m.thick ? `${m.thick} ${u.mm}` : ""].filter(Boolean).join(" · ")}</span>
                     <span className="small-up" style={{ color: m.stock ? "#111820" : "#d1102a" }}>{m.stock ? `${u.inStock} · ${m.city}` : u.onOrder}</span>
-                    <span style={{ fontSize: 13, color: "#5e636a" }}>{eur(m.slab)} {u.perSlab} · {eur(m.price)} {u.perM2}</span>
+                    <span style={{ fontSize: 13, color: "#5e636a" }}>{eur(m.slab)} {m.piece ? u.perPiece : u.perSlab} · {eur(m.price)} {u.perM2}</span>
                   </span>
-                  <label className="qty">{u.slabs}
+                  <label className="qty">{m.piece ? u.pieces : u.slabs}
                     <input
                       type="number" inputMode="decimal" min={m.step} step={m.step} defaultValue={q} key={`${m.id}-${q}`} data-q
                       ref={(el) => {
@@ -216,7 +219,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
             subject={u.mailSubjectRequest}
             note={u.sendReq}
             style={{ marginTop: 22 }}
-            extra={() => lines.map((l, i) => `${i + 1}. ${l.m.name}: ${num(l.q)} ${u.mailSl} × ${eur(l.m.slab)} = ${eur(lineTotal(l.m, l.q))}`).join("\n") + (lines.length ? `\n${u.mailTotal}: ${eur(total)}` : "")}
+            extra={() => lines.map((l, i) => `${i + 1}. ${l.m.name}: ${num(l.q)} ${l.m.piece ? u.mailPc : u.mailSl} × ${eur(l.m.slab)} = ${eur(lineTotal(l.m, l.q))}`).join("\n") + (lines.length ? `\n${u.mailTotal}: ${eur(total)}` : "")}
             resetKey={`${channel}|${lines.map((l) => `${l.m.id}:${l.q}`).join(",")}`}
           >
             <div className="two">

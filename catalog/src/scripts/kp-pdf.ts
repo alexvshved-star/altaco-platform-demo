@@ -6,6 +6,8 @@ import type { Dict } from "@/i18n/uk";
 export interface KpRow {
   name: string; q: string; slabPrice: string; total: string; price: string;
   type: string; finish: string; format: string; area: string; coll: string; img: string; half: string;
+  /** Шматок сляба: підписи «шматок» замість «сляб» (Р-43). */
+  piece?: boolean;
 }
 export interface KpModel {
   date: string; title: string; sub: string; coll: string; slabs: string; total: string;
@@ -123,17 +125,17 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
   model.rows.forEach((r, i) => {
     pdf.addPage(); head(String(i + 3).padStart(2, "0"));
     T(r.name, 16, 34, 19, ink, false, 178);
-    T(L.qty + r.q, 16, 44, 8, gold, true);
+    T((r.piece ? L.pieceQty : L.qty) + r.q, 16, 44, 8, gold, true);
     if (r.half) T(r.half, 16, 50, 7, muted);
     R(16, 54, 178, 8, "#222C33"); T(r.type.toUpperCase(), 19, 59.5, 7, "#FFFFFF", true, 100); T(r.finish.toUpperCase(), 191, 59.5, 7, "#FFFFFF", true, 60, "right");
     pdf.addImage(pics[i + 1], "JPEG", 16, 62, 178, 88);
-    [[L.format, r.format], [L.area, r.area], [L.coll, r.coll]].forEach((f, j) => {
+    [[r.piece ? L.pieceFormat : L.format, r.format], [r.piece ? L.pieceArea : L.area, r.area], [L.coll, r.coll]].forEach((f, j) => {
       const x = 16 + j * 60; T(f[0], x, 160, 6.5, muted); T(f[1], x, 167, 8.5, ink, false, 56);
     });
-    [[L.priceM2, r.price], [L.priceSlab, r.slabPrice], [L.lineSum.replace("{q}", r.q).replace("{p}", r.slabPrice), r.total]].forEach((p, j) => {
+    [[L.priceM2, r.price], [r.piece ? L.pricePiece : L.priceSlab, r.slabPrice], [L.lineSum.replace("{q}", r.q).replace("{p}", r.slabPrice), r.total]].forEach((p, j) => {
       const x = 16 + j * 60; T(p[0], x, 184, 6.5, muted, false, 58); T(p[1], x, 196, 15, j === 2 ? dark : ink, j === 2);
     });
-    R(112, 204, 82, 10, gold); T(L.badge.replace("{q}", r.q).replace("{t}", r.total), 116, 210.5, 8, dark, true, 76);
+    R(112, 204, 82, 10, gold); T((r.piece ? L.pieceBadge : L.badge).replace("{q}", r.q).replace("{t}", r.total), 116, 210.5, 8, dark, true, 76);
     T(L.terms, 16, 230, 8, ink, true);
     let yy = 236;
     L.termsList.forEach((n) => { yy += T(n, 16, yy, 6.8, muted, false, 178) + 1.2; });
