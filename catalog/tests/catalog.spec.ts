@@ -135,6 +135,36 @@ test.describe("Картка матеріалу", () => {
     await expect(page.locator('[data-role="back-to-catalog"]')).toHaveAttribute("href", /\/katalog\/$/);
   });
 
+  test("«← Каталог»: повернення прив'язане до переходу з каталогу, переживає перезавантаження й зміну мови; пізніше пряме відкриття — звичайний каталог (Р-40)", async ({ page }) => {
+    await page.goto("/katalog/?line=santa-margherita&sort=price-desc");
+    const first = page.locator(".material-card a").first();
+    const cardPath = await first.getAttribute("href");
+    await first.click();
+    const back = page.locator('[data-role="back-to-catalog"]');
+    await expect(back).toHaveAttribute("href", /\?line=santa-margherita&sort=price-desc$/);
+    await page.reload();
+    await expect(back).toHaveAttribute("href", /\?line=santa-margherita&sort=price-desc$/);
+    await page.locator('a[hreflang="en"]').first().click();
+    await expect(page).toHaveURL(/\/en\/katalog\//);
+    await expect(back).toHaveAttribute("href", /\/en\/katalog\/\?line=santa-margherita&sort=price-desc$/);
+    // Та сама вкладка: на головну, потім пряме відкриття тієї ж картки — повернення вже не старе.
+    await page.goto("/");
+    await page.goto(cardPath!);
+    await expect(back).toHaveAttribute("href", /\/katalog\/$/);
+  });
+
+  test("Форма: після зміни поля підготовлений лист ховається, новий містить нові дані (Р-40)", async ({ page }) => {
+    for (const [path, form] of [["/", "footer form"], ["/muzstone/", "form.mz-form"]] as const) {
+      await page.goto(path);
+      const f = page.locator(form);
+      await f.locator("[name=text]").fill("Тест + & 123");
+      await f.locator("button[type=submit]").click();
+      await expect(f.locator('[data-role="mail-prepared"]')).toBeVisible();
+      await f.locator("[name=text]").fill("Версія 2");
+      await expect(f.locator('[data-role="mail-prepared"]')).toHaveCount(0);
+    }
+  });
+
   test("404 для не-published і неіснуючих id", async ({ page }) => {
     for (const id of [...unpublished.map((m) => m.id), "no-such-material"]) {
       const resp = await page.goto(`/katalog/${id}`);

@@ -217,6 +217,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
             note={u.sendReq}
             style={{ marginTop: 22 }}
             extra={() => lines.map((l, i) => `${i + 1}. ${l.m.name}: ${num(l.q)} ${u.mailSl} × ${eur(l.m.slab)} = ${eur(lineTotal(l.m, l.q))}`).join("\n") + (lines.length ? `\n${u.mailTotal}: ${eur(total)}` : "")}
+            resetKey={`${channel}|${lines.map((l) => `${l.m.id}:${l.q}`).join(",")}`}
           >
             <div className="two">
               <label>{u.name}<input type="text" name="name" autoComplete="name" ref={client} onChange={() => drop("stale")} /></label>
