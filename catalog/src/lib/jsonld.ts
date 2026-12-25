@@ -104,7 +104,6 @@ export function organizationJsonLd(siteUrl: string): Record<string, unknown> {
       streetAddress: BUSINESS.street,
       addressLocality: BUSINESS.city,
       addressCountry: BUSINESS.country,
-      postalCode: BUSINESS.postalCode,
     },
     areaServed: "Україна",
   };
@@ -166,7 +165,6 @@ export function localBusinessJsonLd(siteUrl: string): Record<string, unknown> {
       streetAddress: BUSINESS.street,
       addressLocality: BUSINESS.city,
       addressCountry: BUSINESS.country,
-      postalCode: BUSINESS.postalCode,
     },
     openingHours: BUSINESS.hours,
     areaServed: "Україна",

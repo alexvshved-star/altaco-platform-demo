@@ -193,6 +193,9 @@ export const en: Dict = {
   pdf: {
     docTitle: "ALTACO commercial offer",
     head: "COMMERCIAL OFFER",
+    number: "COMMERCIAL OFFER No. {no}",
+    valid: "VALID UNTIL {until} ({days} DAYS)",
+    validTerm: "Offer No. {no} is valid for {days} days from the date of issue, until {until}.",
     footer: "ALTACO / KYIV / +380 97 242 21 21",
     selection: "Selection of materials",
     positions: "ITEMS: {n}",
@@ -226,7 +229,6 @@ export const en: Dict = {
       "Prices in EUR, VAT included. Payment in UAH at the agreed exchange rate on the payment date.",
       "An ALTACO manager confirms availability, quantity, reservation, shipping date and payment.",
       "Photos show the character of the material; the actual pattern of a specific slab is agreed separately.",
-      "Prices and availability must be confirmed by a manager before ordering.",
     ],
   },
   footer: {

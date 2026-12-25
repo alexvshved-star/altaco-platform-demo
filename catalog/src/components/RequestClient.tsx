@@ -10,6 +10,7 @@ import { localePath } from "@/i18n";
 import { qtySummary } from "@/lib/qty";
 import { countWord } from "@/lib/plural";
 import { lineTotal as slabLineTotal, requestMailText, splitOffer } from "@/lib/requestMail";
+import { kpStamp } from "@/lib/kpNumber";
 import { useLocale } from "@/i18n/useLocale";
 
 export interface RequestItem {
@@ -84,14 +85,16 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
     try {
       const d = new Date();
       const pad = (n: number) => String(n).padStart(2, "0");
-      const date = `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+      const { no, date, validUntil } = kpStamp(d);
       const name = `ALTACO_Commercial_Offer_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.pdf`;
       const first = ls[0].m;
       const kVol = qtySummary(ls.map((l) => ({ q: l.q, piece: l.m.piece })), P, (n) => plain(num(n)));
       const kTotal = total;
       const { buildKpPdf, pdfFile, canSharePdf } = await import("@/scripts/kp-pdf");
       const blob = await buildKpPdf({
+        no,
         date,
+        validUntil,
         title: ls.length === 1 ? first.name : P.selection,
         sub: ls.length === 1 ? `${first.type} / ${first.finish}`.toUpperCase() : P.positions.replace("{n}", String(ls.length)),
         coll: ls.length === 1 ? first.coll : P.warehouse,

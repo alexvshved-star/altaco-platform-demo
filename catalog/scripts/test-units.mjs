@@ -2,6 +2,7 @@
 // Лише тестові дані: реальний контракт не змінюємо й статус «під замовлення» не підробляємо.
 // Запуск: npm run test:units (Node 22.6+ читає .ts через --experimental-strip-types).
 import { countWord } from "../src/lib/plural.ts";
+import { kpStamp } from "../src/lib/kpNumber.ts";
 import { requestMailText, splitOffer } from "../src/lib/requestMail.ts";
 import { t as ukDict } from "../src/i18n/uk.ts";
 import { en as enDict } from "../src/i18n/en.ts";
@@ -70,6 +71,12 @@ eq(requestMailText(mixed.map((l) => ({ ...l, name: l.name.replace("шматок 
   "2. Arabescato Classico: 1 sl.",
 ].join("\n"), "EN: змішана заявка");
 eq(mail([]), "", "порожня заявка: порожній текст");
+
+// Р-47: номер і строк дії КП; перехід через місяць, рік і зміну годинника.
+const stamp = (...a) => { const s = kpStamp(new Date(...a)); return `${s.no} | ${s.date} | ${s.validUntil}`; };
+eq(stamp(2026, 11, 25, 9, 4), "2026-1225-0904 | 25.12.2026 | 08.01.2027", "КП: номер, дата й строк через Новий рік");
+eq(stamp(2028, 1, 20, 23, 59), "2028-0220-2359 | 20.02.2028 | 05.03.2028", "КП: строк через високосний лютий");
+eq(stamp(2027, 2, 20, 0, 0), "2027-0320-0000 | 20.03.2027 | 03.04.2027", "КП: строк через переведення годинника");
 
 if (failures) { console.error(`\n${failures} перевірок не пройдено.`); process.exit(1); }
 console.log("\nУсі перевірки пройдено.");
