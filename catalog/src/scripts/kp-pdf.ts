@@ -58,6 +58,9 @@ function imgData(url: string, w: number, h: number, type = "image/jpeg"): Promis
   });
 }
 
+/** Фото матеріалу: якщо не завантажилось, КП формується без нього (Р-48). */
+const photo = (url: string, w: number, h: number) => imgData(url, w, h).catch(() => null);
+
 function loadAssets() {
   if (!assets) {
     assets = Promise.all([
@@ -73,7 +76,7 @@ function loadAssets() {
 export async function buildKpPdf(model: KpModel): Promise<Blob> {
   const [A, pics] = await Promise.all([
     loadAssets(),
-    Promise.all([imgData(model.cover, 1400, 467), ...model.rows.map((r) => imgData(r.img, 1400, 692))]),
+    Promise.all([photo(model.cover, 1400, 467), ...model.rows.map((r) => photo(r.img, 1400, 692))]),
   ]);
   const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
   pdf.addFileToVFS("Arimo-Regular.ttf", A.regular); pdf.addFont("Arimo-Regular.ttf", "Arimo", "normal");
@@ -106,7 +109,7 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
   T(model.qty, 17.5, 142, 10, "#FFFFFF", true, 170);
   T(L.totalVat + model.total, 17.5, 153, 14, gold, true);
   if (model.client) T(L.forClient + model.client, 17.5, 162, 8, "#A2AAB0", false, 170);
-  pdf.addImage(pics[0], "JPEG", 0, 172, 210, 70);
+  if (pics[0]) pdf.addImage(pics[0], "JPEG", 0, 172, 210, 70);
   T(L.prepared + model.date, 17.5, 275, 7, "#A2AAB0");
   T(stamp(L.valid), 17.5, 281, 8, gold, true);
 
@@ -139,7 +142,9 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
     T((r.piece ? L.pieceQty : L.qty) + r.q, 16, 44, 8, gold, true);
     if (r.half) T(r.half, 16, 50, 7, muted);
     R(16, 54, 178, 8, "#222C33"); T(r.type.toUpperCase(), 19, 59.5, 7, "#FFFFFF", true, 100); T(r.finish.toUpperCase(), 191, 59.5, 7, "#FFFFFF", true, 60, "right");
-    pdf.addImage(pics[i + 1], "JPEG", 16, 62, 178, 88);
+    const pic = pics[i + 1];
+    if (pic) pdf.addImage(pic, "JPEG", 16, 62, 178, 88);
+    else { R(16, 62, 178, 88, "#EDEEF0"); T(L.noPhoto, 19, 107, 8, muted); }
     [[r.piece ? L.pieceFormat : L.format, r.format], [r.piece ? L.pieceArea : L.area, r.area], [L.coll, r.coll]].forEach((f, j) => {
       const x = 16 + j * 60; T(f[0], x, 160, 6.5, muted); T(f[1], x, 167, 8.5, ink, false, 56);
     });

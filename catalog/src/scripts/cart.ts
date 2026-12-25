@@ -17,18 +17,23 @@ export function readCart(): CartLine[] {
   }
 }
 
-export function writeCart(lines: CartLine[]): void {
-  try { localStorage.setItem(KEY, JSON.stringify(lines.slice(0, MAX_LINES))); } catch { /* приватний режим */ }
+/** false — браузер не дав зберегти заявку (приватний режим, заборонене сховище). */
+export function writeCart(lines: CartLine[]): boolean {
+  let saved = true;
+  try { localStorage.setItem(KEY, JSON.stringify(lines.slice(0, MAX_LINES))); } catch { saved = false; }
   window.dispatchEvent(new CustomEvent("altaco:cart"));
+  return saved;
 }
 
-export function addToCart(id: string, step = 1): void {
+/** Чому матеріал не потрапив у заявку: full — уже MAX_LINES позицій, blocked — сховище недоступне (Р-48). */
+export type AddResult = "ok" | "full" | "blocked";
+
+export function addToCart(id: string, step = 1): AddResult {
   const lines = readCart();
-  if (!lines.some((l) => l.id === id)) {
-    if (lines.length >= MAX_LINES) return;
-    lines.push({ id, q: step });
-  }
-  writeCart(lines);
+  if (lines.some((l) => l.id === id)) return "ok";
+  if (lines.length >= MAX_LINES) return "full";
+  lines.push({ id, q: step });
+  return writeCart(lines) ? "ok" : "blocked";
 }
 
 export function cartCount(): number {

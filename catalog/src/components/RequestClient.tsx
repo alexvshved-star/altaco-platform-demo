@@ -31,6 +31,25 @@ const fmt = (loc: string) => ({
 const plain = (s: string) => s.replace(/[\u00A0\u2009\u202F]/g, " "); // шрифт PDF має лише звичайний пробіл
 const lineTotal = (m: RequestItem, q: number) => slabLineTotal(m.slab, q);
 
+/** Поле кількості. Нативний change (Enter, стрілки або вихід з поля), а не кожна введена цифра.
+ *  Поле не перестворюється після зміни, тож фокус лишається для наступного натискання (Р-48). */
+function QtyInput({ q, step, onQty }: { q: number; step: number; onQty: (v: number) => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (ref.current) ref.current.value = String(q); }, [q]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.onchange = () => {
+      let v = Number(el.value.replace(",", "."));
+      if (!Number.isFinite(v) || v < step) v = step;
+      v = Math.round(v / step) * step;
+      el.value = String(v);
+      if (v !== q) onQty(v);
+    };
+  });
+  return <input type="number" inputMode="decimal" min={step} step={step} defaultValue={q} data-q ref={ref} />;
+}
+
 export default function RequestClient({ items }: { items: RequestItem[] }) {
   const { locale, t } = useLocale();
   const { eur, num } = fmt(t.numberLocale);
@@ -172,19 +191,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
                     <span style={{ fontSize: 13, color: "#5e636a" }}>{eur(m.slab)} {m.piece ? u.perPiece : u.perSlab} · {eur(m.price)} {u.perM2}</span>
                   </span>
                   <label className="qty">{m.piece ? u.pieces : u.slabs}
-                    <input
-                      type="number" inputMode="decimal" min={m.step} step={m.step} defaultValue={q} key={`${m.id}-${q}`} data-q
-                      ref={(el) => {
-                        // Нативний change (Enter або вихід з поля), а не кожна введена цифра.
-                        if (el) el.onchange = () => {
-                          let v = Number(String(el.value).replace(",", "."));
-                          if (!Number.isFinite(v) || v < m.step) v = m.step;
-                          v = Math.round(v / m.step) * m.step;
-                          if (v !== q) update((c) => c.map((l) => (l.id === m.id ? { id: m.id, q: v } : l)));
-                          else el.value = String(q);
-                        };
-                      }}
-                    />
+                    <QtyInput q={q} step={m.step} onQty={(v) => update((c) => c.map((l) => (l.id === m.id ? { id: m.id, q: v } : l)))} />
                   </label>
                   <span className="sum">
                     {m.stock ? (
@@ -238,7 +245,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
             subject={u.mailSubjectRequest}
             note={u.sendReq}
             style={{ marginTop: 22 }}
-            extra={() => requestMailText(lines.map(({ m, q }) => ({ name: m.name, q, slab: m.slab, stock: m.stock, piece: m.piece })), u, eur, num)}
+            extra={() => requestMailText(lines.map(({ m, q }) => ({ name: m.name, spec: [m.finish, m.format].filter(Boolean).join(", "), q, slab: m.slab, stock: m.stock, piece: m.piece })), u, eur, num)}
             resetKey={`${channel}|${lines.map((l) => `${l.m.id}:${l.q}`).join(",")}`}
           >
             <div className="two">

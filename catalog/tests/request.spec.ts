@@ -1,0 +1,66 @@
+import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import raw from "../../data/altaco_materials.json" assert { type: "json" };
+
+// Помилки заявки з рев'ю 25.12.2026 (Р-48).
+const ids = (raw as { materials: { id: string; published?: boolean }[] }).materials.filter((m) => m.published).map((m) => m.id);
+
+async function openWith(page: Page, cart: { id: string; q: number }[]) {
+  await page.goto("/zayavka/");
+  await page.evaluate((c) => localStorage.setItem("altaco.request.v1", JSON.stringify(c)), cart);
+  await page.reload();
+  await expect(page.locator(".cart-row")).toHaveCount(cart.length);
+}
+
+for (const lang of ["uk", "en"]) {
+  test(`21-й матеріал: пояснення замість мовчазної втрати · ${lang}`, async ({ page }) => {
+    const prefix = lang === "en" ? "/en" : "";
+    await openWith(page, ids.slice(0, 20).map((id) => ({ id, q: 1 })));
+    await page.goto(`${prefix}/katalog/${ids[20]}/`);
+    await page.locator("[data-add]").last().click();
+    await expect(page.locator("[data-add-fail]")).toContainText("20");
+    await expect(page).toHaveURL(new RegExp(`/katalog/${ids[20]}/`));
+    // Матеріал, що вже є в заявці, відкриває її й тоді, коли вона повна.
+    await page.goto(`${prefix}/katalog/${ids[0]}/`);
+    await page.locator("[data-add]").last().click();
+    await expect(page).toHaveURL(/\/zayavka\/?$/);
+  });
+}
+
+test("сховище браузера недоступне: пояснення й пошта", async ({ page }) => {
+  await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException("denied"); }; });
+  await page.goto("/katalog/wild-silk/");
+  await page.locator("[data-add]").last().click();
+  await expect(page.locator("[data-add-fail] a")).toHaveAttribute("href", /^mailto:/);
+});
+
+test("лист розрізняє матеріали з однаковою назвою", async ({ page }) => {
+  await openWith(page, ["sm-trevi-polished-3300", "sm-trevi-silk-3300"].map((id) => ({ id, q: 1 })));
+  await page.locator("main + section button[type=submit]").click();
+  const mail = decodeURIComponent((await page.locator('[data-role="mail-prepared"]').getAttribute("data-mailto"))!);
+  expect(mail).toContain("1. Trevi, полірований, 3300 × 1650 × 20 мм: 1 сл.");
+  expect(mail).toContain("2. Trevi, sm шовк (матовий), 3300 × 1650 × 20 мм: 1 сл.");
+});
+
+test("фото не завантажилось: КП усе одно формується", async ({ page }) => {
+  await openWith(page, [{ id: "cristallo", q: 1 }, { id: "wild-silk", q: 1 }]);
+  await page.route("**/photos/cristallo/**", (r) => r.abort());
+  await page.locator("[data-make]").click();
+  const dl = page.waitForEvent("download");
+  await page.locator("[data-pdf-download]").click({ timeout: 20_000 });
+  expect(readFileSync((await (await dl).path())!).subarray(0, 5).toString()).toBe("%PDF-");
+});
+
+test("стрілки міняють кількість кілька разів поспіль, фокус лишається", async ({ page }) => {
+  await openWith(page, [{ id: "wild-silk", q: 1 }, { id: "sm-trevi-silk-3300", q: 0.5 }]);
+  const [whole, half] = [page.locator("[data-q]").first(), page.locator("[data-q]").last()];
+  await whole.focus();
+  for (const v of ["2", "3", "4"]) { await page.keyboard.press("ArrowUp"); await expect(whole).toHaveValue(v); await expect(page.locator("[data-slabs]")).toHaveText(`${v},5`); }
+  await expect(whole).toBeFocused();
+  await half.focus();
+  await page.keyboard.press("ArrowUp"); await page.keyboard.press("ArrowUp");
+  await expect(half).toHaveValue("1.5");
+  // Недопустиме значення повертається до мінімуму.
+  await whole.fill("-3"); await whole.blur();
+  await expect(whole).toHaveValue("1");
+});
