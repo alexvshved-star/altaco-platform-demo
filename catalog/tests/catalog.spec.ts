@@ -14,7 +14,7 @@ interface RawMaterial {
   tags?: string[];
   thicknesses_mm?: number[];
   published: boolean;
-  format?: "piece" | "sample";
+  slab_size_mm?: { w: number; h: number };
 }
 
 const contract = JSON.parse(
@@ -28,9 +28,6 @@ const unpublished = contract.materials.filter((m) => m.published !== true);
 // Єдине джерело очікуваного формату ціни — дзеркало src/lib/format.ts.
 const PRICE_ON_REQUEST = "Ціна за запитом";
 
-// Назва з позначкою формату (Р-43): шматок і зразковий сляб не мають виглядати як цілий сляб.
-const FORMAT_LABEL = { piece: { uk: "шматок сляба", en: "slab piece" }, sample: { uk: "зразковий сляб", en: "sample slab" } } as const;
-const shownName = (m: RawMaterial, l: "uk" | "en" = "uk") => (m.format ? `${m.name} · ${FORMAT_LABEL[m.format][l]}` : m.name);
 function expectedGridPrice(m: RawMaterial): string {
   // Одинична ціна (без slab_groups) → звичайний формат, як у картці й макеті.
   if (!m.price_eur_m2 || m.price_eur_m2 <= 0) return PRICE_ON_REQUEST;
@@ -46,6 +43,23 @@ test.describe("Каталог", () => {
     await page.goto("/katalog/");
     await expect(page.locator(".material-card")).toHaveCount(published.length);
     await expect(page.locator('[data-role="count"]')).toContainText(String(published.length));
+  });
+
+  test("порядок за замовчуванням: натуральний камінь, потім Santa Margherita; однаковий UK і EN (Р-49)", async ({ page }) => {
+    const lineOf = new Map(published.map((m) => [m.id, m.line]));
+    const read = () => page.locator(".material-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-id")!));
+    await page.goto("/katalog/");
+    const uk = await read();
+    expect(uk.slice(0, 5)).toEqual(["azul-macauba", "arabescato-classico", "black-tempest", "black-tempest-2022", "brown-silk"]);
+    const firstSm = uk.findIndex((id) => lineOf.get(id) === "santa-margherita");
+    expect(uk.slice(firstSm).every((id) => lineOf.get(id) === "santa-margherita")).toBe(true);
+    // Після сортування «За замовчуванням» повертає той самий порядок.
+    await page.locator('[data-role="sort"]').selectOption("price-asc");
+    expect(await read()).not.toEqual(uk);
+    await page.locator('[data-role="sort"]').selectOption("");
+    expect(await read()).toEqual(uk);
+    await page.goto("/en/katalog/");
+    expect(await read()).toEqual(uk);
   });
 
   test("кожен фільтр звужує видачу; комбінація = перетин; скинути повертає все", async ({ page }) => {
@@ -102,28 +116,23 @@ test.describe("Каталог", () => {
 });
 
 test.describe("Картка матеріалу", () => {
-  test("шматок, зразковий сляб і цілий сляб мають свої підписи обома мовами", async ({ page }) => {
-    const piece = published.find((m) => m.format === "piece")!;
-    const sample = published.find((m) => m.format === "sample")!;
-    const slab = published.find((m) => !m.format && m.line !== "santa-margherita")!;
-    for (const l of ["uk", "en"] as const) {
-      const pre = l === "en" ? "/en" : "";
-      await page.goto(`${pre}/katalog/${piece.id}`);
-      await expect(page.locator("h1")).toHaveText(shownName(piece, l));
-      await expect(page.locator('[data-role="slab-price"] + .u')).toHaveText(l === "en" ? "/ PIECE" : "/ ШМАТОК");
-      await page.goto(`${pre}/katalog/${sample.id}`);
-      await expect(page.locator("h1")).toHaveText(shownName(sample, l));
-      await expect(page.locator('[data-role="slab-price"] + .u')).toHaveText(l === "en" ? "/ SLAB" : "/ СЛЯБ");
-      await page.goto(`${pre}/katalog/${slab.id}`);
-      await expect(page.locator("h1")).toHaveText(slab.name);
-      await expect(page.locator('[data-role="slab-price"] + .u')).toHaveText(l === "en" ? "/ SLAB" : "/ СЛЯБ");
+  test("одиниця для всіх — сляб, без позначок формату; розмір на сторінці (Р-49)", async ({ page }) => {
+    for (const id of ["duetto-kusok", "carbon-grey", "carbon-grey-kusok", "travertino-grigio"]) {
+      const m = published.find((x) => x.id === id)!;
+      for (const l of ["uk", "en"] as const) {
+        await page.goto(`${l === "en" ? "/en" : ""}/katalog/${id}`);
+        await expect(page.locator("h1")).toHaveText(m.name);
+        await expect(page.locator('[data-role="slab-price"] + .u')).toHaveText(l === "en" ? "/ SLAB" : "/ СЛЯБ");
+        await expect(page.locator("dl").first()).toContainText(`${m.slab_size_mm!.h} × ${m.slab_size_mm!.w}`);
+        await expect(page.locator("body")).not.toContainText(/шматок сляба|зразковий сляб|slab piece|sample slab/i);
+      }
     }
   });
 
   test("кожна published-картка відкривається за /katalog/{id} з назвою, ціною, характеристиками", async ({ page }) => {
     for (const m of published) {
       await page.goto(`/katalog/${m.id}`);
-      await expect(page.locator("h1")).toHaveText(shownName(m));
+      await expect(page.locator("h1")).toHaveText(m.name);
       await expect(page.locator('[data-role="price"]')).toHaveText(expectedCardPrice(m));
       await expect(page.locator("dl").first()).toContainText(
         contract.lines.find((l) => l.id === m.line)!.name,

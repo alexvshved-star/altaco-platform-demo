@@ -7,17 +7,14 @@ import { readCart, writeCart, type CartLine } from "@/scripts/cart";
 import { useCart } from "./useCart";
 import MailForm from "./MailForm";
 import { localePath } from "@/i18n";
-import { qtySummary } from "@/lib/qty";
-import { countWord } from "@/lib/plural";
+import { slabWord } from "@/lib/plural";
 import { lineTotal as slabLineTotal, requestMailText, splitOffer } from "@/lib/requestMail";
 import { kpStamp } from "@/lib/kpNumber";
 import { useLocale } from "@/i18n/useLocale";
 
 export interface RequestItem {
   id: string; name: string; path: string; img: string; pdfImg: string; cover: string; type: string; finish: string;
-  coll: string; format: string; thick: string; area: number; price: number; slab: number; stock: boolean; city: string; step: number;
-  /** Шматок сляба (Р-43): ціна й кількість — за шматок. */
-  piece?: boolean;
+  coll: string; format: string; area: number; price: number; slab: number; stock: boolean; city: string; step: number;
 }
 
 type Pdf =
@@ -91,9 +88,8 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
 
   // Р-46: сума «разом», КП і лист рахуються лише з позицій у наявності.
   const { inOffer, toOrder, total } = splitOffer(lines);
-  const vol = qtySummary(inOffer.map((l) => ({ q: l.q, piece: l.m.piece })), P, num);
+  const slabs = inOffer.reduce((s, l) => s + l.q, 0);
   const orderOnly = toOrder.map((l) => l.m.name);
-  const volWord = (n: number, piece: boolean) => countWord(n, piece ? "piece" : "slab", locale).toUpperCase();
 
   async function make() {
     const ls = inOffer;
@@ -107,7 +103,6 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
       const { no, date, validUntil } = kpStamp(d);
       const name = `ALTACO_Commercial_Offer_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.pdf`;
       const first = ls[0].m;
-      const kVol = qtySummary(ls.map((l) => ({ q: l.q, piece: l.m.piece })), P, (n) => plain(num(n)));
       const kTotal = total;
       const { buildKpPdf, pdfFile, canSharePdf } = await import("@/scripts/kp-pdf");
       const blob = await buildKpPdf({
@@ -118,17 +113,16 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
         sub: ls.length === 1 ? `${first.type} / ${first.finish}`.toUpperCase() : P.positions.replace("{n}", String(ls.length)),
         coll: ls.length === 1 ? first.coll : P.warehouse,
         labels: P,
-        qty: kVol.long,
-        qtyShort: kVol.short,
+        qty: P.slabs + plain(num(slabs)),
+        qtyShort: plain(`${num(slabs)} ${P.unitSl}`),
         total: plain(eur(kTotal)),
         client: (client.current?.value ?? "").trim(),
         cover: first.cover,
         rows: ls.map(({ m, q }) => ({
-          name: m.name, q: plain(num(q)), qUnit: plain(`${num(q)} ${m.piece ? P.unitPc : P.unitSl}`), slabPrice: plain(eur(m.slab)), total: plain(eur(lineTotal(m, q))), price: plain(eur(m.price)),
+          name: m.name, q: plain(num(q)), qUnit: plain(`${num(q)} ${P.unitSl}`), slabPrice: plain(eur(m.slab)), total: plain(eur(lineTotal(m, q))), price: plain(eur(m.price)),
           type: m.type, finish: m.finish, format: plain(m.format), area: plain(new Intl.NumberFormat(t.numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 3 }).format(m.area)) + " " + u.m2, coll: m.coll, img: m.pdfImg,
           half: q % 1 !== 0 ? P.half : "",
-          qWord: countWord(q, m.piece ? "piece" : "slab", locale),
-          piece: m.piece,
+          qWord: slabWord(q, locale),
         })),
       });
       if (my !== ticket.current) return;
@@ -186,11 +180,11 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
                   <Link href={m.path} aria-label={m.name} style={{ flex: "0 0 auto", display: "block", borderRadius: 10 }}><img src={m.img} alt="" /></Link>
                   <span className="info">
                     <Link href={m.path} className="h9" style={{ fontSize: 17, color: "#7d8086", textDecoration: "none" }}>{m.name}</Link>
-                    <span className="small-up">{[m.type, m.finish, m.thick ? `${m.thick} ${u.mm}` : ""].filter(Boolean).join(" · ")}</span>
+                    <span className="small-up">{[m.type, m.finish, m.format].filter(Boolean).join(" · ")}</span>
                     <span className="small-up" style={{ color: m.stock ? "#111820" : "#d1102a" }}>{m.stock ? `${u.inStock} · ${m.city}` : u.onOrder}</span>
-                    <span style={{ fontSize: 13, color: "#5e636a" }}>{eur(m.slab)} {m.piece ? u.perPiece : u.perSlab} · {eur(m.price)} {u.perM2}</span>
+                    <span style={{ fontSize: 13, color: "#5e636a" }}>{eur(m.slab)} {u.perSlab} · {eur(m.price)} {u.perM2}</span>
                   </span>
-                  <label className="qty">{m.piece ? u.pieces : u.slabs}
+                  <label className="qty">{u.slabs}
                     <QtyInput q={q} step={m.step} onQty={(v) => update((c) => c.map((l) => (l.id === m.id ? { id: m.id, q: v } : l)))} />
                   </label>
                   <span className="sum">
@@ -209,8 +203,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
             </ul>
             {inOffer.length > 0 && (
               <div className="prices" style={{ marginTop: 24 }}>
-                {(vol.slabs > 0 || vol.pieces === 0) && <span><span className="v h9" data-slabs>{num(vol.slabs)}</span><span className="u">{volWord(vol.slabs, false)}</span></span>}
-                {vol.pieces > 0 && <span><span className="v h9" data-pieces>{num(vol.pieces)}</span><span className="u">{volWord(vol.pieces, true)}</span></span>}
+                <span><span className="v h9" data-slabs>{num(slabs)}</span><span className="u">{slabWord(slabs, locale).toUpperCase()}</span></span>
                 <span><span className="v h9" style={{ color: "#111820" }} data-total>{eur(total)}</span><span className="u">{(toOrder.length ? u.totalInOffer : u.total).toUpperCase()}</span></span>
                 <span className="note">{t.card.priceNote}</span>
               </div>
@@ -245,7 +238,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
             subject={u.mailSubjectRequest}
             note={u.sendReq}
             style={{ marginTop: 22 }}
-            extra={() => requestMailText(lines.map(({ m, q }) => ({ name: m.name, spec: [m.finish, m.format].filter(Boolean).join(", "), q, slab: m.slab, stock: m.stock, piece: m.piece })), u, eur, num)}
+            extra={() => requestMailText(lines.map(({ m, q }) => ({ name: m.name, spec: [m.finish, m.format].filter(Boolean).join(", "), q, slab: m.slab, stock: m.stock })), u, eur, num)}
             resetKey={`${channel}|${lines.map((l) => `${l.m.id}:${l.q}`).join(",")}`}
           >
             <div className="two">

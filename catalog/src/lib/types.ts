@@ -7,7 +7,7 @@ export type Availability = "InStock" | "PreOrder";
 /** Локація наявності — джерело бейджа на картці й у каталозі. */
 export type StockLocation = "kyiv" | "dnipro" | "on_order";
 
-/** Формат позиції, якщо це не цілий сляб (Р-43). */
+/** Внутрішня позначка контракту (Р-43). На сайті, у КП і фідах не показується (Р-49). */
 export type MaterialFormat = "piece" | "sample";
 
 export interface Line {
@@ -49,7 +49,7 @@ export interface RawMaterial {
   applications?: string[];
   slab_groups?: SlabGroup[];
   stock_location?: StockLocation;
-  /** Не цілий сляб: piece — шматок сляба, sample — зразковий сляб (Р-43). Без поля — цілий сляб. */
+  /** Не цілий сляб: piece — шматок сляба, sample — зразковий сляб (Р-43). Публічно не показується (Р-49). */
   format?: MaterialFormat;
 }
 
@@ -90,8 +90,6 @@ export interface Material {
   origin?: string;
   color?: string;
   slabSize?: { w: number; h: number };
-  /** Шматок сляба або зразковий сляб; undefined — цілий сляб (Р-43). */
-  format?: MaterialFormat;
   /** Описовий текст; "" → блок опису не рендериться. */
   description: string;
   url: string;

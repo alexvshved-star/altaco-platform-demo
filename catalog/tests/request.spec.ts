@@ -42,6 +42,16 @@ test("лист розрізняє матеріали з однаковою на�
   expect(mail).toContain("2. Trevi, sm шовк (матовий), 3300 × 1650 × 20 мм: 1 сл.");
 });
 
+test("дві Carbon Grey розрізняються розміром у заявці й листі (Р-49)", async ({ page }) => {
+  await openWith(page, ["carbon-grey", "carbon-grey-kusok"].map((id) => ({ id, q: 1 })));
+  await expect(page.locator('[data-id="carbon-grey"] .info')).toContainText("3370 × 1910 × 20 мм");
+  await expect(page.locator('[data-id="carbon-grey-kusok"] .info')).toContainText("3350 × 1150 × 20 мм");
+  await page.locator("main + section button[type=submit]").click();
+  const mail = decodeURIComponent((await page.locator('[data-role="mail-prepared"]').getAttribute("data-mailto"))!);
+  expect(mail).toMatch(/1\. Carbon Grey, .*3370 × 1910 × 20 мм: 1 сл\./);
+  expect(mail).toMatch(/2\. Carbon Grey, .*3350 × 1150 × 20 мм: 1 сл\./);
+});
+
 test("фото не завантажилось: КП усе одно формується", async ({ page }) => {
   await openWith(page, [{ id: "cristallo", q: 1 }, { id: "wild-silk", q: 1 }]);
   await page.route("**/photos/cristallo/**", (r) => r.abort());

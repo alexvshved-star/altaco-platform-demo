@@ -45,8 +45,6 @@
           "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
           "name": { "type": "string" },
           "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-          "format": { "type": "string", "enum": ["piece", "sample"], "description": "Лише для не цілого сляба: piece — шматок сляба, sample — зразковий сляб." },
-          "format_label": { "type": "string" },
           "type": { "type": "string" },
           "type_label": { "type": "string" },
           "line": { "type": "string" },

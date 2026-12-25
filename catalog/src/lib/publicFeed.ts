@@ -14,8 +14,6 @@ import {
   getDataDates,
   orderStep,
   publishedSlabPrice,
-  displayName,
-  formatLabel,
   materialAreaM2,
 } from "./catalog";
 import { withBase } from "./base";
@@ -26,9 +24,6 @@ import type { Material } from "./types";
 export interface PublicMaterial {
   id: string;
   name: string;
-  /** Лише для не цілого сляба: piece — шматок, sample — зразковий сляб (Р-43). */
-  format?: "piece" | "sample";
-  format_label?: string;
   slug: string;
   type: string;
   type_label: string;
@@ -109,9 +104,8 @@ function toPublic(m: Material, siteUrl: string): PublicMaterial {
 
   return {
     id: m.id,
-    name: displayName(m),
+    name: m.name,
     slug: m.id,
-    ...(m.format ? { format: m.format, format_label: formatLabel(m) } : {}),
     type: m.type,
     type_label: typeLabel(m.type),
     line: m.line,
@@ -147,7 +141,7 @@ function toPublic(m: Material, siteUrl: string): PublicMaterial {
 export function buildPublicFeed(siteUrl: string): PublicFeed {
   const root = new URL(withBase("/"), siteUrl).href;
   return {
-    version: "1.2.0",
+    version: "1.3.0",
     generated_at: new Date().toISOString(),
     stock_as_of: getDataDates().stockAsOf,
     prices_as_of: getDataDates().pricesAsOf,

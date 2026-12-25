@@ -5,18 +5,16 @@ import type { Dict } from "@/i18n/uk";
 import { KP_VALID_DAYS } from "@/lib/kpNumber";
 
 export interface KpRow {
-  name: string; q: string; /** Кількість з одиницею для зведення: «1 шм.», «0,5 сл.» (Р-45). */ qUnit: string; slabPrice: string; total: string; price: string;
+  name: string; q: string; /** Кількість з одиницею для зведення: «0,5 сл.». */ qUnit: string; slabPrice: string; total: string; price: string;
   type: string; finish: string; format: string; area: string; coll: string; img: string; half: string;
-  /** Шматок сляба: підписи «шматок» замість «сляб» (Р-43). */
-  piece?: boolean;
   /** Слово до кількості у правильній формі: «сляб», «сляби», «2,5 сляба» (Р-46). */
   qWord: string;
 }
 export interface KpModel {
   /** Номер і строк дії (Р-47). */ no: string; validUntil: string;
   date: string; title: string; sub: string; coll: string; total: string;
-  /** Обсяг на обкладинці: «СЛЯБІВ: 2,5 · ШМАТКІВ: 1» (Р-45). */ qty: string;
-  /** Обсяг у підсумку зведення: «2,5 сл. · 1 шм.». */ qtyShort: string;
+  /** Обсяг на обкладинці: «СЛЯБІВ: 2,5». */ qty: string;
+  /** Обсяг у підсумку зведення: «2,5 сл.». */ qtyShort: string;
   client: string; cover: string; rows: KpRow[];
   /** Підписи PDF мовою сторінки (Р-36). */
   labels: Dict["pdf"];
@@ -139,16 +137,16 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
   model.rows.forEach((r, i) => {
     pdf.addPage(); pg++; head(String(pg).padStart(2, "0"));
     T(r.name, 16, 34, 19, ink, false, 178);
-    T((r.piece ? L.pieceQty : L.qty) + r.q, 16, 44, 8, gold, true);
+    T(L.qty + r.q, 16, 44, 8, gold, true);
     if (r.half) T(r.half, 16, 50, 7, muted);
     R(16, 54, 178, 8, "#222C33"); T(r.type.toUpperCase(), 19, 59.5, 7, "#FFFFFF", true, 100); T(r.finish.toUpperCase(), 191, 59.5, 7, "#FFFFFF", true, 60, "right");
     const pic = pics[i + 1];
     if (pic) pdf.addImage(pic, "JPEG", 16, 62, 178, 88);
     else { R(16, 62, 178, 88, "#EDEEF0"); T(L.noPhoto, 19, 107, 8, muted); }
-    [[r.piece ? L.pieceFormat : L.format, r.format], [r.piece ? L.pieceArea : L.area, r.area], [L.coll, r.coll]].forEach((f, j) => {
+    [[r.half ? L.formatFull : L.format, r.format], [r.half ? L.areaFull : L.area, r.area], [L.coll, r.coll]].forEach((f, j) => {
       const x = 16 + j * 60; T(f[0], x, 160, 6.5, muted); T(f[1], x, 167, 8.5, ink, false, 56);
     });
-    [[L.priceM2, r.price], [r.piece ? L.pricePiece : L.priceSlab, r.slabPrice], [L.lineSum.replace("{q}", r.q).replace("{p}", r.slabPrice), r.total]].forEach((p, j) => {
+    [[L.priceM2, r.price], [L.priceSlab, r.slabPrice], [L.lineSum.replace("{q}", r.q).replace("{p}", r.slabPrice), r.total]].forEach((p, j) => {
       const x = 16 + j * 60; T(p[0], x, 184, 6.5, muted, false, 58); T(p[1], x, 196, 15, j === 2 ? dark : ink, j === 2);
     });
     R(112, 204, 82, 10, gold); T(L.badge.replace("{q}", r.q).replace("{u}", r.qWord.toUpperCase()).replace("{t}", r.total), 116, 210.5, 8, dark, true, 76);

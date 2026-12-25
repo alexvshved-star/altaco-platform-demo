@@ -5,7 +5,7 @@ import MaterialImage from "@/components/MaterialImage";
 import JsonLd from "@/components/JsonLd";
 import { AddButtons, Gallery } from "@/components/ItemClient";
 import CatalogBackLink from "@/components/CatalogBackLink";
-import { getMaterials, getMaterialById, withDisplayName, typeLabel, finishLabel, imageAlt, orderStep } from "@/lib/catalog";
+import { getMaterials, getMaterialById, typeLabel, finishLabel, imageAlt, orderStep } from "@/lib/catalog";
 import { formatPriceM2, slabPricing } from "@/lib/format";
 import { productJsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
 import { getShowcase } from "@/lib/showcase";
@@ -26,7 +26,7 @@ function find(id: string) {
 }
 
 export function materialMeta(id: string, locale: Locale) {
-  const m = withDisplayName(find(id), locale);
+  const m = find(id);
   const t = getT(locale);
   const en = locale === "en";
   // SEO з полів матеріалу (Р-29): тип, колекція, обробка, товщина, місто наявності, ціна.
@@ -38,7 +38,7 @@ export function materialMeta(id: string, locale: Locale) {
   const priceText = m.priceFromEurM2 ? formatPriceM2(m.priceFromEurM2, locale) : en ? "on request" : "за запитом";
   if (en) {
     const title = inStock
-      ? `${m.name} — ${typeL}, ${m.lineName} | ${m.format === "piece" ? "piece" : "slab"} in stock in ${cityLoc} and to order | ${t.site.name}`
+      ? `${m.name} — ${typeL}, ${m.lineName} | slab in stock in ${cityLoc} and to order | ${t.site.name}`
       : `${m.name} — ${typeL}, ${m.lineName} | to order in Ukraine | ${t.site.name}`;
     const description =
       `${m.name}: ${typeL}, ${m.lineName} collection, ${finishText} finish, ${thicknessText} thick. ` +
@@ -47,7 +47,7 @@ export function materialMeta(id: string, locale: Locale) {
   }
   const availText = inStock ? `В наявності у ${cityLoc}` : "Під замовлення";
   const title = inStock
-    ? `${m.name} — ${typeL}, ${m.lineName} | ${m.format === "piece" ? "шматок" : "сляб"} у ${cityLoc} та під замовлення | ${t.site.name}`
+    ? `${m.name} — ${typeL}, ${m.lineName} | сляб у ${cityLoc} та під замовлення | ${t.site.name}`
     : `${m.name} — ${typeL}, ${m.lineName} | під замовлення в Україні | ${t.site.name}`;
   const description =
     `${m.name} — ${typeL}, колекція ${m.lineName}, обробка ${finishText}, товщина ${thicknessText}. ` +
@@ -56,7 +56,7 @@ export function materialMeta(id: string, locale: Locale) {
 }
 
 export default function MaterialView({ id, locale }: { id: string; locale: Locale }) {
-  const m = withDisplayName(find(id), locale);
+  const m = find(id);
   const t = getT(locale);
   const en = locale === "en";
   const siteUrl = `${SITE_URL}/`;
@@ -124,7 +124,7 @@ export default function MaterialView({ id, locale }: { id: string; locale: Local
 
         <div className="prices">
           <span><span className="v h9" data-role="price" data-price-text={price}>{priceShort}{priceShort !== price && <span className="u"> {t.ui.perM2}</span>}</span></span>
-          {slabShort && <span><span className="v h9" data-role="slab-price">{slabShort}</span><span className="u">/ {m.format === "piece" ? t.ui.pieceUnit : t.ui.slabUnit}</span></span>}
+          {slabShort && <span><span className="v h9" data-role="slab-price">{slabShort}</span><span className="u">/ {t.ui.slabUnit}</span></span>}
           <span className="note">{t.card.priceNote}</span>
         </div>
         <AddButtons id={m.id} step={step} />
