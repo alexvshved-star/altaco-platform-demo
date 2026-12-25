@@ -304,6 +304,23 @@ test.describe("Публічні артефакти", () => {
     expect(codes).toEqual(["01013", "01013"]); // Organization і LocalBusiness
   });
 
+  test("Muz Stone, головна: нові тексти без старих фраз, UK і EN (Р-56)", async ({ page }) => {
+    for (const [pre, title, h1, heads, line, old] of [
+      ["", "Muz Stone — камінь у серці вашого дому", /^Камінь у серці\s*вашого дому$/, ["Рішення з каменю, що закохують.", "Можливості", "Від окремого виробу до архітектури простору"], "Від окремого виробу", /до кожної оселі|Закохуємо|Що ми можемо|Наша команда пройде|будь-якої складності/],
+      ["/en", "Muz Stone — stone at the heart of your home", /^Stone at the heart\s*of your home$/, ["Stone solutions that win hearts.", "What MUZ STONE", "From a single piece to the architecture of a space"], "From a single piece", /every home|fall in love|What we can|Our team will go|any complexity/],
+    ] as const) {
+      await page.goto(`${pre}/muzstone/`);
+      await expect(page).toHaveTitle(title);
+      await expect(page.locator("h1")).toHaveText(h1);
+      for (const t of heads) await expect(page.locator("main h2").filter({ hasText: t })).toHaveCount(1);
+      await expect(page.locator("#works")).toHaveCSS("color", "rgb(236, 236, 236)"); // світлий на темному тлі
+      await expect(page.locator(".mz-cards li")).toHaveCount(6);
+      const text = await page.locator("main").innerText();
+      expect(text.toLowerCase().split(line.toLowerCase()).length - 1).toBe(1);
+      expect(text).not.toMatch(new RegExp(old.source, "i"));
+    }
+  });
+
   test("/catalog.json: published 1:1, без внутрішніх полів", async ({ request }) => {
     const feed = await (await request.get("/catalog.json")).json();
     expect(feed.materials.map((m: { id: string }) => m.id).sort()).toEqual(

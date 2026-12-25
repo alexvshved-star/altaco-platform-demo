@@ -39,7 +39,6 @@ export default function MuzHome({ locale }: { locale: Locale }) {
       <section id="services" className="mz-dark mz-services" style={{ backgroundImage: `linear-gradient(#11161bed,#11161bc9),url(${withBase("/muz/atelier.webp")})` }}>
         <div className="mz-in">
           <h2 className="mz-ghost mz-ghost-dark mz-center">{h.servicesGhost[0]}<br />{h.servicesGhost[1]}</h2>
-          <h3 className="mz-sub-t">{h.servicesTitle}</h3>
           <p className="mz-lead">{h.servicesLead}</p>
           <ol className="mz-cards">
             {h.services.map((s, i) => (
@@ -51,10 +50,12 @@ export default function MuzHome({ locale }: { locale: Locale }) {
             ))}
           </ol>
           <a href="#works" className="mz-down" aria-label={h.works[0].t}><svg viewBox="0 0 40 20" width="34" height="17" aria-hidden><path d="M2 2l18 16L38 2" fill="none" stroke="#EC5A2B" strokeWidth="1.6" /></svg></a>
+          {/* Заголовок робіт стоїть на темному тлі, бо фото нижче заходять на цю секцію. */}
+          <h2 id="works" className="mz-h2 mz-center mz-works-t">{h.worksTitle}</h2>
         </div>
       </section>
 
-      <section id="works" className="mz-light mz-works-sec">
+      <section aria-labelledby="works" className="mz-light mz-works-sec">
         <div className="mz-in">
           <ul className="mz-works">
             {h.works.map((w) => (

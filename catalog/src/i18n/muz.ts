@@ -2,6 +2,7 @@
 // головна — FINAL / sayt_Muz Stone_paga1.jpg; «Види каменю» — FINAL / sayt_Muz Stone_paga2.jpg.
 // Р-36: тексти-заглушки дизайнера замінено (описи під «Нашими роботами», повтор у «Сервіс та
 // підтримка»), блок прикладів-відгуків прибрано до появи справжніх. Англійська — muzEn нижче.
+// Р-56: тексти головної — за листом Muz Stone (грудень 2026).
 
 export const muz = {
   name: "MUZ STONE",
@@ -37,27 +38,28 @@ export const muz = {
     ghost: "Контакти",
   },
   home: {
-    title: "Muz Stone — камінь до кожної оселі",
-    description: "MUZ STONE — кам'яна мануфактура: підбір матеріалу, проєктування, виготовлення й монтаж виробів з каменю.",
-    hero: ["Камінь до кожної оселі -", "камінь у серці вашого дому"],
-    heroSub: ["Спроєктуємо, виготовимо та встановимо вироби з каменю будь-якої складності.", "- Проєктуємо. Створюємо. Втілюємо в камені."],
+    title: "Muz Stone — камінь у серці вашого дому",
+    description: "MUZ STONE — кам'яна мануфактура, де камінь стає частиною архітектури: вибір матеріалу, проєктування, виготовлення й монтаж.",
+    hero: ["Камінь у серці", "вашого дому"],
+    heroSub: ["Проєктуємо. Створюємо.", "Втілюємо в камені."],
     consult: "Замовити консультацію",
-    aboutTitle: "Закохуємо в камінь через унікальні рішення — рішення з каменю, що закохують.",
+    aboutTitle: "Рішення з каменю, що закохують.",
     aboutText: [
-      "MUZ STONE — кам'яна мануфактура, де працює команда професіоналів та однодумців. Ми пропонуємо широкий асортимент високоякісних матеріалів і супроводжуємо проєкт від першої ідеї та вибору каменю до виготовлення й монтажу.",
+      "MUZ STONE — кам'яна мануфактура, де камінь стає частиною архітектури.",
+      "Ми супроводжуємо проєкт від першої ідеї та вибору матеріалу до бездоганного виготовлення й монтажу.",
     ],
     teamAlt: "Команда MUZ STONE",
-    servicesGhost: ["Що ми можемо", "для вас зробити"],
-    servicesTitle: "Можливості MUZ STONE",
-    servicesLead: "Наша команда пройде з вами шлях від першої консультації до готового виробу та подальшого обслуговування.",
+    servicesGhost: ["Можливості", "MUZ STONE"],
+    servicesLead: "Втілюємо ваш задум від першої консультації до бездоганного результату.",
     services: [
       { t: "Знайомство та вибір матеріалу", d: ["Розуміємо вашу ідею та допомагаємо обрати оптимальний матеріал для її реалізації."] },
       { t: "Проєктування", d: ["Перетворюємо задум на продумане технічне рішення, враховуючи естетику, функціональність і особливості матеріалу."] },
       { t: "Точні заміри", d: ["Фіксуємо всі розміри та особливості об'єкта, щоб забезпечити точність майбутнього виробу."] },
       { t: "Виготовлення", d: ["Перетворюємо камінь на готовий виріб із увагою до кожної деталі."] },
       { t: "Доставка та монтаж", d: ["Дбайливо доставляємо та професійно встановлюємо виріб на об'єкті."] },
-      { t: "Сервіс та підтримка", d: ["Завершуємо проєкт і залишаємося поруч після монтажу — для консультацій, догляду та подальшого обслуговування.", "Від окремого виробу до архітектури простору."] },
+      { t: "Сервіс та підтримка", d: ["Завершуємо проєкт і залишаємося поруч після монтажу — для консультацій, догляду та подальшого обслуговування."] },
     ],
+    worksTitle: "Від окремого виробу до архітектури простору",
     works: [
       { id: "kaminy", t: "Каміни", d: "Портали й облицювання камінів з натурального каменю за індивідуальним проєктом." },
       { id: "stilnytsi", t: "Стільниці та барні стійки", d: "Стільниці для кухонь і ванних кімнат, барні стійки та острови з натурального й штучного каменю." },
@@ -129,27 +131,28 @@ export const muzEn: MuzDict = {
     ghost: "Contacts",
   },
   home: {
-    title: "Muz Stone — stone for every home",
-    description: "MUZ STONE is a stone workshop: material selection, design, fabrication and installation of stone pieces.",
-    hero: ["Stone for every home —", "stone at the heart of your home"],
-    heroSub: ["We design, fabricate and install stone pieces of any complexity.", "Design. Create. Bring it to life in stone."],
+    title: "Muz Stone — stone at the heart of your home",
+    description: "MUZ STONE is a stone workshop where stone becomes part of architecture: material selection, design, fabrication and installation.",
+    hero: ["Stone at the heart", "of your home"],
+    heroSub: ["We design. We create.", "We bring it to life in stone."],
     consult: "Book a consultation",
-    aboutTitle: "We make people fall in love with stone through unique solutions — stone solutions that win hearts.",
+    aboutTitle: "Stone solutions that win hearts.",
     aboutText: [
-      "MUZ STONE is a stone workshop with a team of professionals and like-minded people. We offer a wide range of high-quality materials and guide each project from the first idea and the choice of stone to fabrication and installation.",
+      "MUZ STONE is a stone workshop where stone becomes part of architecture.",
+      "We guide each project from the first idea and the choice of material to flawless fabrication and installation.",
     ],
     teamAlt: "The MUZ STONE team",
-    servicesGhost: ["What we can", "do for you"],
-    servicesTitle: "What MUZ STONE offers",
-    servicesLead: "Our team will go with you all the way from the first consultation to the finished piece and its aftercare.",
+    servicesGhost: ["What MUZ STONE", "offers"],
+    servicesLead: "We bring your idea to life, from the first consultation to a flawless result.",
     services: [
       { t: "Getting to know you and choosing the material", d: ["We understand your idea and help you choose the best material for it."] },
       { t: "Design", d: ["We turn the idea into a well-thought-out technical solution, taking into account aesthetics, function and the properties of the material."] },
       { t: "Precise measurements", d: ["We record all the dimensions and features of the site to make the future piece accurate."] },
       { t: "Fabrication", d: ["We turn stone into a finished piece with attention to every detail."] },
       { t: "Delivery and installation", d: ["We deliver carefully and install the piece on site professionally."] },
-      { t: "Service and support", d: ["We complete the project and stay close after installation for advice, care and maintenance.", "From a single piece to the architecture of a space."] },
+      { t: "Service and support", d: ["We complete the project and stay close after installation for advice, care and maintenance."] },
     ],
+    worksTitle: "From a single piece to the architecture of a space",
     works: [
       { id: "kaminy", t: "Fireplaces", d: "Natural stone fireplace surrounds and cladding to a custom design." },
       { id: "stilnytsi", t: "Countertops and bar counters", d: "Kitchen and bathroom countertops, bar counters and islands in natural and engineered stone." },
