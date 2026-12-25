@@ -556,7 +556,7 @@
       "published": true
     },
     {
-      "id": "duetto-kusok",
+      "id": "duetto",
       "name": "Duetto",
       "type": "quartzite",
       "line": "italian-stone",
@@ -713,7 +713,7 @@
       "published": true
     },
     {
-      "id": "carbon-grey-kusok",
+      "id": "carbon-grey-3350",
       "name": "Carbon Grey",
       "type": "quartzite",
       "line": "bagnara-selection",
@@ -753,8 +753,8 @@
       "published": true
     },
     {
-      "id": "nero-zimbabwe-na-2022",
-      "name": "Nero Zimbabwe NA 2022",
+      "id": "nero-zimbabwe-levigato",
+      "name": "Nero Zimbabwe",
       "type": "granite",
       "line": "bagnara-selection",
       "finish": "levigato",
@@ -766,8 +766,8 @@
       "published": true
     },
     {
-      "id": "black-tempest-2022",
-      "name": "Black Tempest 2022",
+      "id": "black-tempest-polished",
+      "name": "Black Tempest",
       "type": "quartzite",
       "line": "bagnara-selection",
       "finish": "polished",
@@ -792,8 +792,8 @@
       "published": true
     },
     {
-      "id": "azul-aran-2024",
-      "name": "Azul Aran 2024",
+      "id": "azul-aran-satinato",
+      "name": "Azul Aran",
       "type": "granite",
       "line": "bagnara-selection",
       "finish": "satinato",
@@ -805,8 +805,8 @@
       "published": true
     },
     {
-      "id": "mystic-grey-2025-1",
-      "name": "Mystic Grey 2025/1",
+      "id": "mystic-grey-3460",
+      "name": "Mystic Grey",
       "type": "granite",
       "line": "bagnara-selection",
       "finish": "satinato",
@@ -818,8 +818,8 @@
       "published": true
     },
     {
-      "id": "mystic-grey-2025-2",
-      "name": "Mystic Grey 2025/2",
+      "id": "mystic-grey-3540",
+      "name": "Mystic Grey",
       "type": "granite",
       "line": "bagnara-selection",
       "finish": "satinato",
@@ -948,8 +948,8 @@
       "published": true
     },
     {
-      "id": "azul-aran-2026",
-      "name": "Azul Aran 2026",
+      "id": "azul-aran-3570",
+      "name": "Azul Aran",
       "type": "granite",
       "line": "bagnara-selection",
       "finish": "polished",
@@ -961,8 +961,8 @@
       "published": true
     },
     {
-      "id": "nero-zimbabwe-2026",
-      "name": "Nero Zimbabwe 2026",
+      "id": "nero-zimbabwe-flamed-brushed",
+      "name": "Nero Zimbabwe",
       "type": "granite",
       "line": "bagnara-selection",
       "finish": "flamed-brushed",

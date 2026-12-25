@@ -39,7 +39,7 @@ export function cardView(m: Material, locale: Locale = "uk"): CardView {
     meta: [
       typeLabel(m.type, locale),
       m.finishes.map((f) => finishLabel(f, locale)).join(", "),
-      m.quotedSlab && m.slabSize ? `${m.slabSize.h} × ${m.slabSize.w} × ${m.thicknesses_mm.join("/")} ${t.ui.mm}`
+      m.slabSize && m.thicknesses_mm.length ? `${m.slabSize.h} × ${m.slabSize.w} × ${m.thicknesses_mm.join("/")} ${t.ui.mm}`.replaceAll(" ", "\u00a0") // розмір переноситься цілим
         : m.thicknesses_mm.length ? `${m.thicknesses_mm.join(", ")} ${t.ui.mm}` : "",
     ].filter(Boolean).join(" · "),
     priceText,
