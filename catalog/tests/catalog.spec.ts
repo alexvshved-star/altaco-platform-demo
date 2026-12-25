@@ -211,6 +211,24 @@ test.describe("Картка матеріалу", () => {
     await expect(page.locator(".material-card")).toHaveCount(published.filter((m) => m.type === "sm-quartz" && m.line === "santa-margherita").length);
   });
 
+  test("utm-мітки лишаються в адресі каталогу разом із фільтрами, а «← Каталог» веде до фільтрів (Р-58)", async ({ page }) => {
+    const utm = "utm_source=google&utm_campaign=kamin%20kyiv&gclid=abc-1";
+    const params = () => { const q = new URL(page.url()).searchParams; return [q.get("utm_source"), q.get("utm_campaign"), q.get("gclid")]; };
+    for (const pre of ["", "/en"]) {
+      await page.goto(`${pre}/katalog/?${utm}`);
+      await page.locator('[data-facet="line"]').selectOption("santa-margherita");
+      await expect(page).toHaveURL(/[?&]line=santa-margherita/);
+      expect(params()).toEqual(["google", "kamin kyiv", "abc-1"]);
+      await page.locator('[data-facet="line"]').selectOption("");
+      await expect(page).not.toHaveURL(/line=/);
+      expect(params()).toEqual(["google", "kamin kyiv", "abc-1"]);
+      await page.locator('[data-facet="line"]').selectOption("santa-margherita");
+      await expect(page).toHaveURL(/line=santa-margherita/);
+      await page.locator(".material-card a").first().click();
+      await expect(page.locator('[data-role="back-to-catalog"]')).toHaveAttribute("href", /\/katalog\/\?line=santa-margherita$/);
+    }
+  });
+
   test("«← Каталог» на картці повертає до того самого списку; зміна мови зберігає фільтри (Р-39)", async ({ page }) => {
     await page.goto("/katalog/?line=santa-margherita&sort=price-desc");
     await page.locator(".material-card a").first().click();
@@ -317,6 +335,20 @@ test.describe("Публічні артефакти", () => {
     const html = await (await request.get("/")).text();
     const codes = [...html.matchAll(/"postalCode":"(\d+)"/g)].map((m) => m[1]);
     expect(codes).toEqual(["01013", "01013"]); // Organization і LocalBusiness
+  });
+
+  test("Мова й розмітка UK/EN: html lang, назва компанії, мова адреси, посилання в llms.txt (Р-58)", async ({ request }) => {
+    for (const [pre, lang, city] of [["", "uk", "Київ"], ["/en", "en", "Kyiv"]] as const) {
+      for (const p of ["/", "/katalog/", "/pro-nas/", "/muzstone/"]) {
+        const html = await (await request.get(`${pre}${p}`)).text();
+        expect(html, `${pre}${p}`).toMatch(new RegExp(`<html[^>]* lang="${lang}"`));
+        if (p === "/muzstone/") continue;
+        const org = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1])).find((b) => b["@type"] === "Organization");
+        expect(org?.name).toBe("ALTACO");
+        expect(org?.address.addressLocality).toBe(city);
+      }
+    }
+    expect(await (await request.get("/llms.txt")).text()).toMatch(/\[Каталог\]\(https?:\/\/[^)]+\/katalog\/\)/);
   });
 
   test("Muz Stone, головна: нові тексти без старих фраз, UK і EN (Р-56)", async ({ page }) => {

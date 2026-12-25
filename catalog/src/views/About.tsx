@@ -36,7 +36,7 @@ export default function About({ locale }: { locale: Locale }) {
   const c = content[locale];
   return (
     <main className={s.about} lang={locale}>
-      {locale === "uk" && <JsonLd blocks={[organizationJsonLd(absoluteUrl("/"))]} />}
+      <JsonLd blocks={[organizationJsonLd(absoluteUrl("/"), locale)]} />
       <div className={s.banner}>
         <div className="wide" style={{ backgroundImage: `url(${withBase("/img/granite.webp")})` }}>
           <Wordmark label="ALTACO" width={892} fill="#fff" />

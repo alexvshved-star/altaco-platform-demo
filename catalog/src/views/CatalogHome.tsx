@@ -6,9 +6,9 @@ import JsonLd from "@/components/JsonLd";
 import { getMaterials, getFacets } from "@/lib/catalog";
 import { catalogOrder } from "@/lib/order";
 import { localBusinessJsonLd, organizationJsonLd, webSiteJsonLd, collectionPageJsonLd } from "@/lib/jsonld";
-import { SITE_URL } from "@/lib/base";
+import { SITE_URL, withBase } from "@/lib/base";
 import { pageMeta } from "@/lib/meta";
-import { getT, type Locale } from "@/i18n";
+import { getT, localePath, type Locale } from "@/i18n";
 
 export const catalogMeta = (locale: Locale) => {
   const t = getT(locale);
@@ -20,17 +20,15 @@ export default function CatalogHome({ locale }: { locale: Locale }) {
   const materials = catalogOrder(getMaterials());
   const facets = getFacets(materials, locale);
   const siteUrl = `${SITE_URL}/`;
-  const jsonLd = locale === "uk"
-    ? [
-        organizationJsonLd(siteUrl),
-        webSiteJsonLd(siteUrl),
-        localBusinessJsonLd(siteUrl),
-        collectionPageJsonLd(siteUrl, materials.map((m) => ({ name: m.name, url: m.url })), t.home.title, t.home.description),
-      ]
-    : [];
+  const jsonLd = [
+    organizationJsonLd(siteUrl, locale),
+    webSiteJsonLd(siteUrl, locale),
+    localBusinessJsonLd(siteUrl, locale),
+    collectionPageJsonLd(siteUrl, materials.map((m) => ({ name: m.name, url: withBase(localePath(locale, `/katalog/${m.id}/`)) })), t.home.title, t.home.description, locale),
+  ];
   return (
     <div lang={t.htmlLang}>
-      {jsonLd.length > 0 && <JsonLd blocks={jsonLd} />}
+      <JsonLd blocks={jsonLd} />
       <MossHero locale={locale} />
       <main id="catalog" className="wrap" style={{ paddingTop: 44, paddingBottom: 80 }}>
         <h1 className="ghost ghost-dark">{t.catalog.title}</h1>

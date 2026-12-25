@@ -47,7 +47,7 @@ export default function Home({ locale }: { locale: Locale }) {
 
   return (
     <main lang={locale} className={s.home}>
-      {locale === "uk" && <JsonLd blocks={[organizationJsonLd(site),webSiteJsonLd(site),localBusinessJsonLd(site)]} />}
+      <JsonLd blocks={[organizationJsonLd(site, locale), webSiteJsonLd(site, locale), localBusinessJsonLd(site, locale)]} />
       <div className={s.dark}>
         <section className={`wide ${s.hero}`}>
           <img className={s.stream} src={withBase("/img/stream.webp")} fetchPriority="high" alt={t.ui.heroAlt} width="1680" height="911" />

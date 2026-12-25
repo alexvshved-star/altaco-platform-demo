@@ -90,7 +90,7 @@ export default function MaterialView({ id, locale }: { id: string; locale: Local
 
   return (
     <div lang={t.htmlLang}>
-      {!en && <JsonLd blocks={[productJsonLd(m, siteUrl), breadcrumbJsonLd(m, siteUrl)]} />}
+      <JsonLd blocks={[productJsonLd(m, siteUrl, locale), breadcrumbJsonLd(m, siteUrl, locale)]} />
       <div style={{ background: "#111820" }}>
         <div className="item-hero">
           {heroSrc ? <img src={heroSrc} alt={sc.heroHasName ? m.name : ""} fetchPriority="high" /> : <MaterialImage material={m} className="ph" />}

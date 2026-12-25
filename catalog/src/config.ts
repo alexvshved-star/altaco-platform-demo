@@ -12,7 +12,6 @@ export const SHOW_DRAFTS: boolean =
 
 export const BUSINESS = {
   name: "ALTACO",
-  legalName: "ALTACO",
   street: "вул. Будіндустрії, 7",
   city: "Київ",
   postalCode: "01013",
