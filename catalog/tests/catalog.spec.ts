@@ -172,17 +172,23 @@ test.describe("Картка матеріалу", () => {
     }
   });
 
-  for (const l of ["uk", "en"] as const) {
-    test(`опис видно на сторінці кожного каменя · ${l} (Р-54)`, async ({ page }) => {
-      test.setTimeout(90_000);
-      for (const m of published) {
+  // Групами по 20, щоб тест не впирався в ліміт часу. Кількість груп — від довжини списку,
+  // тож нові камені потрапляють у перевірку самі (Р-60).
+  const GROUP = 20;
+  const groups = Array.from({ length: Math.ceil(published.length / GROUP) }, (_, i) => published.slice(i * GROUP, (i + 1) * GROUP));
+  test("групи описів охоплюють кожен камінь рівно один раз (Р-60)", () => {
+    expect(groups.flat().map((m) => m.id)).toEqual(published.map((m) => m.id));
+  });
+  for (const l of ["uk", "en"] as const) groups.forEach((group, i) => {
+    test(`опис видно на сторінці кожного каменя · ${l} · група ${i + 1} з ${groups.length} (Р-54)`, async ({ page }) => {
+      for (const m of group) {
         await page.goto(`${l === "en" ? "/en" : ""}/katalog/${m.id}/`, { waitUntil: "domcontentloaded" });
         const text = page.locator('[data-role="description"]');
         await expect(text).toBeVisible();
         await expect(text).toHaveText(l === "en" ? MATERIAL_EN[m.id] : m.description!);
       }
     });
-  }
+  });
 
   test("фільтри живуть в адресі: «Назад» з картки повертає той самий список (Р-39)", async ({ page }) => {
     await page.goto("/katalog/");

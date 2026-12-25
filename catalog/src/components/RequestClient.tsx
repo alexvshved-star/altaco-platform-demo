@@ -98,10 +98,8 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
     const my = ++ticket.current;
     setPdf({ state: "building" });
     try {
-      const d = new Date();
-      const pad = (n: number) => String(n).padStart(2, "0");
-      const { no, date, validUntil } = kpStamp(d);
-      const name = `ALTACO_Commercial_Offer_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.pdf`;
+      const { no, date, validUntil } = kpStamp(new Date());
+      const name = `ALTACO_Commercial_Offer_${no}.pdf`;
       const kTotal = total;
       const { buildKpPdf, pdfFile, canSharePdf } = await import("@/scripts/kp-pdf");
       const blob = await buildKpPdf({

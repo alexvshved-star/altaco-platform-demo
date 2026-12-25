@@ -8,6 +8,7 @@ const ids = (raw as { materials: { id: string; published?: boolean }[] }).materi
 const HALF = "sm-metropolis-oyster-metropolis-3200";
 const LONG = "nero-zimbabwe-flamed-brushed";
 const CLIENT = "Товариство з обмеженою відповідальністю «Архітектурно-будівельна компанія Північний Простір», Олександра Константинопольська";
+const NO = /\d{4}-\d{4}-\d{4}-[2-9A-HJ-NP-Z]{4}(?![\w-])/g;
 const flat = (s: string) => s.replace(/\s+/g, " ").trim();
 const count = (s: string, part: string) => s.split(part).length - 1;
 
@@ -20,11 +21,17 @@ async function kp(page: Page, cart: { id: string; q: number }[], o: { prefix?: s
   if (o.block) await page.route(o.block, (r) => r.abort());
   const sums = (await page.locator("[data-line-total]").allTextContents()).map(flat);
   const total = flat(await page.locator("[data-total]").innerText());
+  return { ...(await make(page)), sums, total };
+}
+
+/** Формує КП і читає завантажений файл. */
+async function make(page: Page) {
   await page.locator("[data-make]").click();
   const dl = page.waitForEvent("download");
   await page.locator("[data-pdf-download]").click({ timeout: 20_000 });
-  const pdf = readPdf(readFileSync((await (await dl).path())!));
-  return { ...pdf, text: flat(pdf.text), sums, total };
+  const file = await dl;
+  const pdf = readPdf(readFileSync((await file.path())!));
+  return { ...pdf, text: flat(pdf.text), file: file.suggestedFilename() };
 }
 
 for (const lang of ["uk", "en"] as const) {
@@ -41,8 +48,16 @@ for (const lang of ["uk", "en"] as const) {
       const pdf = await kp(page, cart, { prefix, client: CLIENT });
       expect(pdf.pages).toHaveLength(pages);
       expect(pdf.text.startsWith(W.head)).toBe(true);
-      expect(pdf.text).toMatch(en ? /OFFER No\. \d{4}-\d{4}-\d{4}/ : /ПРОПОЗИЦІЯ № \d{4}-\d{4}-\d{4}/);
+      expect(pdf.text).toMatch(en ? /OFFER No\. \d{4}-\d{4}-\d{4}-[2-9A-HJ-NP-Z]{4} / : /ПРОПОЗИЦІЯ № \d{4}-\d{4}-\d{4}-[2-9A-HJ-NP-Z]{4} /);
       if (en) expect(pdf.text).not.toContain("№");
+      // Номер один на весь документ: під заголовком, в умовах і вгорі кожної наступної сторінки (Р-60).
+      const nos = pdf.text.match(NO)!;
+      expect(nos).toHaveLength(pages + 1);
+      expect(new Set(nos).size).toBe(1);
+      expect(pdf.file).toBe(`ALTACO_Commercial_Offer_${nos[0]}.pdf`);
+      // Рядки з номером не переносяться: у PDF кожен рядок — окремий запис.
+      expect(pdf.pages[0].split("\n")).toContain(`${en ? "No." : "№"} ${nos[0]}`);
+      expect(pdf.pages.at(-1)!.split("\n").some((s) => s.includes(nos[0]) && /\d\d\.\d\d\.\d{4}\.$/.test(s))).toBe(true);
       expect(pdf.text).toMatch(W.valid);
       expect(pdf.text).toContain(CLIENT); // довге ім'я переноситься, але не обрізається
       expect(pdf.text).toContain(W.half);
@@ -61,6 +76,24 @@ for (const lang of ["uk", "en"] as const) {
       if (n < 20) expect(pdf.images).toBe(n + 2);
     });
   }
+}
+
+for (const prefix of ["", "/en"]) {
+  test(`два КП поспіль за ту саму хвилину: різні номери й назви файлів (Р-60) · ${prefix ? "en" : "uk"}`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 25, 15, 13));
+    const first = await kp(page, [{ id: "cristallo", q: 1 }], { prefix });
+    const second = await make(page);
+    const no = [first, second].map((pdf) => {
+      const nos = new Set(pdf.text.match(NO));
+      expect(nos.size).toBe(1);
+      const [n] = nos;
+      expect(n).toMatch(/^2026-1225-1513-/);
+      expect(pdf.file).toBe(`ALTACO_Commercial_Offer_${n}.pdf`);
+      return n;
+    });
+    expect(no[0]).not.toBe(no[1]);
+    expect(first.file).not.toBe(second.file);
+  });
 }
 
 test("підсумок не лишається сам на сторінці: 2–20 позицій (Р-52)", async ({ page }) => {
