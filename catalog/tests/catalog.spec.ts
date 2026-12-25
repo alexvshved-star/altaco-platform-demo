@@ -196,6 +196,21 @@ test.describe("Картка матеріалу", () => {
     await expect(page.locator('[data-role="count"]')).toHaveText(count!);
   });
 
+  test("фільтр і сортування, вибрані до завантаження скриптів, не губляться (Р-55)", async ({ page }) => {
+    let release = () => {};
+    const gate = new Promise<void>((r) => { release = r; });
+    await page.route("**/_next/static/**/*.js", async (r) => { await gate; await r.continue(); });
+    await page.goto("/katalog/?type=sm-quartz", { waitUntil: "commit" });
+    await page.locator('[data-facet="line"]').selectOption("santa-margherita");
+    await page.locator('[data-role="sort"]').selectOption("price-desc");
+    release();
+    await expect(page).toHaveURL(/\?type=sm-quartz&line=santa-margherita&sort=price-desc$/);
+    await expect(page.locator('[data-facet="type"]')).toHaveValue("sm-quartz");
+    await expect(page.locator('[data-facet="line"]')).toHaveValue("santa-margherita");
+    await expect(page.locator('[data-role="sort"]')).toHaveValue("price-desc");
+    await expect(page.locator(".material-card")).toHaveCount(published.filter((m) => m.type === "sm-quartz" && m.line === "santa-margherita").length);
+  });
+
   test("«← Каталог» на картці повертає до того самого списку; зміна мови зберігає фільтри (Р-39)", async ({ page }) => {
     await page.goto("/katalog/?line=santa-margherita&sort=price-desc");
     await page.locator(".material-card a").first().click();
