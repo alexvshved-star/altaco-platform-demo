@@ -253,7 +253,7 @@ test.describe("Картка матеріалу", () => {
       Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t: string) => { w.__copied.push(t); } } });
     });
     const lastCopy = () => page.evaluate(() => (window as unknown as { __copied: string[] }).__copied.at(-1) ?? "");
-    for (const [path, form] of [["/", "footer form"]] as const) { // форма Muz Stone прихована до появи їхньої пошти (Р-57)
+    for (const [path, form] of [["/", "footer form"], ["/muzstone/", "form.mz-form"]] as const) {
       await page.goto(path);
       const f = page.locator(form);
       const prepared = f.locator('[data-role="mail-prepared"]');
@@ -280,15 +280,18 @@ test.describe("Картка матеріалу", () => {
     }
   });
 
-  test("Muz Stone: пошти ALTACO немає на жодній сторінці, телефони й адреса лишилися (Р-57)", async ({ page, request }) => {
+  test("Muz Stone: у контактах і листі форми їхня пошта, пошти ALTACO немає (Р-57)", async ({ page, request }) => {
+    const email = "ivanmuzyka.dp@gmail.com";
     for (const pre of ["", "/en"]) for (const p of ["", "vyrobnytstvo/", "vydy-kamenyu/"]) {
       const url = `${pre}/muzstone/${p}`;
-      expect(await (await request.get(url)).text(), url).not.toMatch(/altacostone@|mailto:/);
+      expect(await (await request.get(url)).text(), url).not.toContain("altacostone@");
       await page.goto(url);
-      await expect(page.locator("#contacts a[href^='tel:']")).toHaveCount(2);
-      await expect(page.locator("#contacts")).toContainText("address:");
-      await expect(page.locator("#contacts")).not.toContainText("e-mail");
-      await expect(page.locator("#contacts form")).toHaveCount(0);
+      await expect(page.locator(`#contacts a[href="mailto:${email}"]`)).toHaveText(email);
+      await page.locator("#contacts [name=text]").fill("Тест");
+      await page.locator("#contacts button[type=submit]").click();
+      const prepared = page.locator('#contacts [data-role="mail-prepared"]');
+      expect(decodeURIComponent((await prepared.getAttribute("data-mailto")) ?? "")).toMatch(new RegExp(`^mailto:${email}\\?`));
+      await expect(page.locator("#contacts")).not.toContainText("altacostone");
     }
   });
 

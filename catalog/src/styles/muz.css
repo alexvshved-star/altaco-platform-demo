@@ -149,7 +149,7 @@
 .mz-flogo { display: block; width: 200px; height: auto; margin: 46px auto 16px; }
 .mz-copy { margin: 0; text-align: right; font-size: 10px; color: #cfd1d4; }
 @media (min-width: 760px) {
-  .mz-contacts { grid-template-columns: 1fr 1.6fr; gap: 0; }
+  .mz-contacts { grid-template-columns: minmax(max-content, 1fr) 1.6fr; gap: 0; }
   .mz-addr { padding-right: 34px; border-right: 1px solid #55585d; }
   .mz-form { padding-left: 34px; }
   .mz-two { grid-template-columns: 1fr 1fr; }
@@ -177,8 +177,6 @@
 .mz-front .mz-cards li { box-sizing: border-box; min-height: 196px; padding: 24px 28px 34px; }
 .mz-front .mz-footer, .mz-last .mz-footer { background: transparent; }
 .mz-footer .mz-in,.mz-story,.mz-conclusion { max-width: 854px; }
-.mz-front .mz-contacts-solo,.muz .mz-contacts-solo { display: block; text-align: center; }
-.muz .mz-contacts-solo .mz-addr { border: 0; padding: 0; }
 .mz-addr p,.mz-form { color: #b7bbc0; }
 .mz-form,.mz-form label,.mz-two,.mz-form input,.mz-form textarea { min-width: 0; }
 .mz-form input,.mz-form textarea { font-size: 16px; }
