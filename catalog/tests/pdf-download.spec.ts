@@ -23,7 +23,7 @@ for (const id of inStock) {
     await addAndOpen(page, id);
     await page.locator("[data-make]").click();
     await expect(page.locator("[data-pdf]")).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator("[data-pdf-filename]")).toHaveText(/^ALTACO_Commercial_Offer_\d{4}-\d{2}-\d{2}\.pdf$/);
+    await expect(page.locator("[data-pdf-filename]")).toHaveText(/^ALTACO_Commercial_Offer_\d{4}-\d{4}-\d{4}-[2-9A-HJ-NP-Z]{4}\.pdf$/);
     const dl = page.waitForEvent("download", { timeout: 20_000 });
     await page.locator("[data-pdf-download]").click();
     const download = await dl;
