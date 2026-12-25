@@ -47,8 +47,7 @@ npm run presentation         # PDF-презентації UK/EN
 - `src/i18n/` — рядки: `uk.ts`, `en.ts`, `materials.en.ts` (описи матеріалів EN), `muz.ts` (Muz Stone, обидві мови).
 - `src/styles/` — вигляд: `altaco.css` і `muz.css`.
 - `scripts/` — валідація даних, контроль out/, негативний і marketplace тести, `serve-out.mjs`.
-- Фото: `public/photos/{id}/slab.jpg|webp` + `detail-1.*` (див. PHOTO_GUIDE.md); без файлів —
-  генерований плейсхолдер.
+- Фото: `public/photos/{id}/1.webp`, `2.webp`… (див. PHOTO_GUIDE.md); без файлів — генерований плейсхолдер.
 
 ## Деплой
 
