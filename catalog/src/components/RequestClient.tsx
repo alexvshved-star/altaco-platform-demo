@@ -13,7 +13,7 @@ import { kpStamp } from "@/lib/kpNumber";
 import { useLocale } from "@/i18n/useLocale";
 
 export interface RequestItem {
-  id: string; name: string; path: string; img: string; pdfImg: string; cover: string; type: string; finish: string;
+  id: string; name: string; path: string; img: string; pdfImg: string; type: string; finish: string;
   coll: string; format: string; area: number; price: number; slab: number; stock: boolean; city: string; step: number;
 }
 
@@ -102,29 +102,22 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
       const pad = (n: number) => String(n).padStart(2, "0");
       const { no, date, validUntil } = kpStamp(d);
       const name = `ALTACO_Commercial_Offer_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.pdf`;
-      const first = ls[0].m;
       const kTotal = total;
       const { buildKpPdf, pdfFile, canSharePdf } = await import("@/scripts/kp-pdf");
       const blob = await buildKpPdf({
         no,
         date,
         validUntil,
-        title: ls.length === 1 ? first.name : P.selection,
-        sub: ls.length === 1 ? `${first.type} / ${first.finish}`.toUpperCase() : P.positions.replace("{n}", String(ls.length)),
-        coll: ls.length === 1 ? first.coll : P.warehouse,
         labels: P,
-        qty: P.slabs + plain(num(slabs)),
         qtyShort: plain(`${num(slabs)} ${P.unitSl}`),
         total: plain(eur(kTotal)),
         client: (client.current?.value ?? "").trim(),
-        cover: first.cover,
         rows: ls.map(({ m, q }) => ({
-          name: m.name, q: plain(num(q)), qUnit: plain(`${num(q)} ${P.unitSl}`), slabPrice: plain(eur(m.slab)), total: plain(eur(lineTotal(m, q))), price: plain(eur(m.price)),
+          name: m.name, q: plain(num(q)), slabPrice: plain(eur(m.slab)), total: plain(eur(lineTotal(m, q))), price: plain(eur(m.price)),
           type: m.type, finish: m.finish, format: plain(m.format), area: plain(new Intl.NumberFormat(t.numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 3 }).format(m.area)) + " " + u.m2, coll: m.coll, img: m.pdfImg,
           half: q % 1 !== 0 ? P.half : "",
-          qWord: slabWord(q, locale),
         })),
-      });
+      }, locale);
       if (my !== ticket.current) return;
       const file = pdfFile(blob, name);
       setPdf({ state: "ready", url: URL.createObjectURL(file), name, file, share: canSharePdf(file) });

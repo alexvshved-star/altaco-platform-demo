@@ -23,7 +23,6 @@ export default function Request({ locale }: { locale: Locale }) {
         path: localePath(locale, `/katalog/${m.id}/`),
         img: sc.square ?? m.photos[0] ?? "",
         pdfImg: sc.slab ?? m.photos[0] ?? "",
-        cover: sc.hero ?? m.photos[0] ?? "",
         type: typeLabel(m.type, locale),
         finish: m.finishes.map((f) => finishLabel(f, locale)).join(", "),
         coll: m.lineName,
