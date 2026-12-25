@@ -3,6 +3,7 @@
 // Запуск: npm run test:units (Node 22.6+ читає .ts через --experimental-strip-types).
 import { readFileSync } from "node:fs";
 import { RENAMED_IDS } from "../src/lib/renamed.ts";
+import { MATERIAL_EN } from "../src/i18n/materials.en.ts";
 import { catalogOrder } from "../src/lib/order.ts";
 import { slabWord } from "../src/lib/plural.ts";
 import { kpStamp } from "../src/lib/kpNumber.ts";
@@ -107,6 +108,11 @@ eq(shown.filter((m) => /\b20\d\d\b|\/\d/.test(m.name)).map((m) => m.name).join()
 const looks = shown.map((m) => [m.name, m.finish, m.slab_size_mm?.h, m.slab_size_mm?.w, m.thicknesses_mm].join("|"));
 eq(looks.filter((k, i) => looks.indexOf(k) !== i).join(), "", "каталог: немає двох позицій з однаковими назвою, обробкою й розміром");
 eq(Object.entries(RENAMED_IDS).filter(([o, n]) => all.some((m) => m.id === o) || !all.some((m) => m.id === n)).join(), "", "перейменування: старих id немає, нові є в контракті");
+
+// Р-54: у кожного матеріалу є опис українською й переклад.
+eq(shown.filter((m) => !m.description?.trim()).map((m) => m.id).join(), "", "описи: є в кожної позиції");
+eq(shown.filter((m) => !MATERIAL_EN[m.id] || /[а-яіїєґ]/i.test(MATERIAL_EN[m.id])).map((m) => m.id).join(), "", "описи: є англійський переклад без кирилиці");
+eq(Object.keys(MATERIAL_EN).filter((id) => !all.some((m) => m.id === id)).join(), "", "описи: переклади лише для наявних id");
 
 if (failures) { console.error(`\n${failures} перевірок не пройдено.`); process.exit(1); }
 console.log("\nУсі перевірки пройдено.");

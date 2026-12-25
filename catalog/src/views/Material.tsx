@@ -115,7 +115,7 @@ export default function MaterialView({ id, locale }: { id: string; locale: Local
           <div style={{ minWidth: 0 }}>
             <h1 className="h9" style={{ margin: 0, fontSize: 24, lineHeight: 1.15, color: "#7d8086" }}>{m.name}</h1>
             <span className={`status${onOrder ? " order" : ""}`} style={{ display: "block", marginTop: 6, fontSize: 11 }}>{status}</span>
-            {description && <p style={{ margin: "14px 0 0", fontSize: 14, lineHeight: 1.5 }}>{description}</p>}
+            {description && <p data-role="description" style={{ margin: "14px 0 0", fontSize: 14, lineHeight: 1.5 }}>{description}</p>}
             <dl className="specs">
               {specs.map(([k, v]) => (
                 <div key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></div>

@@ -164,7 +164,8 @@
       "price_eur_m2": 245.97,
       "slab_groups": [{"price_eur_m2":245.97,"price_eur_slab":1220,"slab_area_m2":4.96}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Глибокий чорний кварц Santa Margherita без рисунка. Шовковиста матова поверхня виглядає стримано й пасує до мінімалістичних кухонь."
     },
     {
       "id": "sm-caledonia-silk-3200",
@@ -178,7 +179,8 @@
       "price_eur_m2": 245.97,
       "slab_groups": [{"price_eur_m2":245.97,"price_eur_slab":1220,"slab_area_m2":4.96}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Темно-сірий кварц Santa Margherita з ледь помітним дрібним зерном. Рівний тон легко поєднати і з деревом, і з металом."
     },
     {
       "id": "sm-oregon-silk-3200",
@@ -192,7 +194,8 @@
       "price_eur_m2": 245.97,
       "slab_groups": [{"price_eur_m2":245.97,"price_eur_slab":1220,"slab_area_m2":4.96}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Кварц Santa Margherita землистого сіро-оливкового тону. Дрібні темні й світлі вкраплення роблять поверхню живою, але спокійною."
     },
     {
       "id": "sm-city-dark-silk-3200",
@@ -206,7 +209,8 @@
       "price_eur_m2": 276.21,
       "slab_groups": [{"price_eur_m2":276.21,"price_eur_slab":1370,"slab_area_m2":4.96}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Графітовий кварц Santa Margherita з м'якими світлими розводами. Поверхня нагадує бетон і добре вписується в міський інтер'єр."
     },
     {
       "id": "sm-city-beige-polished-3200",
@@ -220,7 +224,8 @@
       "price_eur_m2": 247.98,
       "slab_groups": [{"price_eur_m2":247.98,"price_eur_slab":1230,"slab_area_m2":4.96}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Бежевий кварц Santa Margherita з ледь помітними розводами, як у бетону. Поліровка додає теплому тону легкого блиску."
     },
     {
       "id": "sm-city-beige-silk-3200",
@@ -234,7 +239,8 @@
       "price_eur_m2": 276.21,
       "slab_groups": [{"price_eur_m2":276.21,"price_eur_slab":1370,"slab_area_m2":4.96}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Бежевий кварц Santa Margherita з ефектом бетону. Шовковиста матова поверхня робить теплий тон м'яким і спокійним."
     },
     {
       "id": "sm-city-white-polished-3300",
@@ -248,7 +254,8 @@
       "price_eur_m2": 247.93,
       "slab_groups": [{"price_eur_m2":247.93,"price_eur_slab":1350,"slab_area_m2":5.445}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Світлий кварц Santa Margherita з делікатними розводами. Полірована поверхня відбиває світло й візуально збільшує кухню."
     },
     {
       "id": "sm-city-white-silk-3300",
@@ -262,7 +269,8 @@
       "price_eur_m2": 275.48,
       "slab_groups": [{"price_eur_m2":275.48,"price_eur_slab":1500,"slab_area_m2":5.445}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Світлий кварц Santa Margherita з ефектом бетону. Матова шовковиста поверхня не дає різких відблисків і приємна на дотик."
     },
     {
       "id": "sm-zenith-polished-3300",
@@ -276,7 +284,8 @@
       "price_eur_m2": 293.85,
       "slab_groups": [{"price_eur_m2":293.85,"price_eur_slab":1600,"slab_area_m2":5.445}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Чистий білий кварц Santa Margherita майже без рисунка. Полірована поверхня робить простір світлішим і пасує до будь-якого кольору меблів."
     },
     {
       "id": "sm-ardenne-silk-3200",
@@ -290,7 +299,8 @@
       "price_eur_m2": 276.21,
       "slab_groups": [{"price_eur_m2":276.21,"price_eur_slab":1370,"slab_area_m2":4.96}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Майже чорний кварц Santa Margherita з глибоким зеленкуватим відтінком. Тонкі світлі прожилки проступають зблизька, а здалеку поверхня здається однотонною."
     },
     {
       "id": "sm-sabbia-beige-polished-3200",
@@ -304,7 +314,8 @@
       "price_eur_m2": 288.31,
       "slab_groups": [{"price_eur_m2":288.31,"price_eur_slab":1430,"slab_area_m2":4.96}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Кварц Santa Margherita кольору теплого піску. Дрібне зерно й поліровка створюють м'яку, світлу поверхню для кухні чи ванної."
     },
     {
       "id": "sm-grigio-nube-polished-3200",
@@ -318,7 +329,8 @@
       "price_eur_m2": 288.31,
       "slab_groups": [{"price_eur_m2":288.31,"price_eur_slab":1430,"slab_area_m2":4.96}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Кварц Santa Margherita теплого сіро-коричневого тону з темними розгалуженими прожилками. Рисунок нагадує натуральний мармур і стає акцентом на стільниці."
     },
     {
       "id": "sm-metropolis-oyster-metropolis-3200",
@@ -332,7 +344,8 @@
       "price_eur_m2": 403.23,
       "slab_groups": [{"price_eur_m2":403.23,"price_eur_slab":2000,"slab_area_m2":4.96}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Світло-сірий кварц Santa Margherita з м'якими плямами. Фактура Metropolis нагадує тонований бетон і відчувається на дотик."
     },
     {
       "id": "sm-vittoria-white-silk-3200",
@@ -346,7 +359,8 @@
       "price_eur_m2": 362.9,
       "slab_groups": [{"price_eur_m2":362.9,"price_eur_slab":1800,"slab_area_m2":4.96}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Білий кварц Santa Margherita з тонкими сірими й бежевими прожилками. Рисунок нагадує світлий мармур, а шовковиста поверхня робить його м'якшим."
     },
     {
       "id": "sm-vittoria-white-silk-3300",
@@ -360,7 +374,8 @@
       "price_eur_m2": 348.94,
       "slab_groups": [{"price_eur_m2":348.94,"price_eur_slab":1900,"slab_area_m2":5.445}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Білий кварц Santa Margherita з мармуровим рисунком у збільшеному форматі. Довший і ширший сляб зручний для великих островів."
     },
     {
       "id": "sm-fusion-taupe-silk-3200",
@@ -374,7 +389,8 @@
       "price_eur_m2": 362.9,
       "slab_groups": [{"price_eur_m2":362.9,"price_eur_slab":1800,"slab_area_m2":4.96}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Кварц Santa Margherita природного сіро-бежевого тону. Дрібні темні прожилки густо вкривають поверхню й роблять її схожою на натуральний камінь."
     },
     {
       "id": "sm-fusion-grey-silk-3200",
@@ -388,7 +404,8 @@
       "price_eur_m2": 362.9,
       "slab_groups": [{"price_eur_m2":362.9,"price_eur_slab":1800,"slab_area_m2":4.96}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Сірий кварц Santa Margherita з прохолодним відтінком і дрібною сіткою прожилок. Шовковиста поверхня пасує до сучасних кухонь і ванних."
     },
     {
       "id": "sm-fusion-black-silk-3200",
@@ -402,7 +419,8 @@
       "price_eur_m2": 362.9,
       "slab_groups": [{"price_eur_m2":362.9,"price_eur_slab":1800,"slab_area_m2":4.96}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Чорний кварц Santa Margherita з тонкими димчастими розводами. Матова шовковиста поверхня підкреслює глибину кольору."
     },
     {
       "id": "sm-vermont-silk-3300",
@@ -416,7 +434,8 @@
       "price_eur_m2": 358.13,
       "slab_groups": [{"price_eur_m2":358.13,"price_eur_slab":1950,"slab_area_m2":5.445}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Білий кварц Santa Margherita з рідкими світло-сірими прожилками. Стриманий мармуровий рисунок додає поверхні легкості."
     },
     {
       "id": "sm-levante-polished-3300",
@@ -430,7 +449,8 @@
       "price_eur_m2": 358.13,
       "slab_groups": [{"price_eur_m2":358.13,"price_eur_slab":1950,"slab_area_m2":5.445}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Кварц Santa Margherita теплого рожево-бежевого тону. Поодинокі білі прожилки перетинають поверхню, наче блискавка, і роблять стільницю помітною."
     },
     {
       "id": "sm-libeccio-polished-3300",
@@ -444,7 +464,8 @@
       "price_eur_m2": 358.13,
       "slab_groups": [{"price_eur_m2":358.13,"price_eur_slab":1950,"slab_area_m2":5.445}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Темно-коричневий кварц Santa Margherita з виразною світлою прожилкою. Глибокий тон і поліровка пасують до дерева, латуні й теплого світла."
     },
     {
       "id": "sm-etesia-polished-3300",
@@ -458,7 +479,8 @@
       "price_eur_m2": 358.13,
       "slab_groups": [{"price_eur_m2":358.13,"price_eur_slab":1950,"slab_area_m2":5.445}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Чорний кварц Santa Margherita з яскравою сіткою білих прожилок. Високий контраст робить камінь головним акцентом кухні чи ванної."
     },
     {
       "id": "sm-trevi-polished-3300",
@@ -472,7 +494,8 @@
       "price_eur_m2": 358.13,
       "slab_groups": [{"price_eur_m2":358.13,"price_eur_slab":1950,"slab_area_m2":5.445}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Білий кварц Santa Margherita з тонкими діагональними прожилками теплого відтінку. Поліровка додає мармуровому рисунку світла."
     },
     {
       "id": "sm-trevi-silk-3300",
@@ -486,7 +509,8 @@
       "price_eur_m2": 385.67,
       "slab_groups": [{"price_eur_m2":385.67,"price_eur_slab":2100,"slab_area_m2":5.445}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Білий кварц Santa Margherita з делікатним мармуровим рисунком. Шовковиста матова поверхня робить його спокійним і м'яким на дотик."
     },
     {
       "id": "sm-gray-feather-polished-3300",
@@ -500,7 +524,8 @@
       "price_eur_m2": 332.42,
       "slab_groups": [{"price_eur_m2":332.42,"price_eur_slab":1810,"slab_area_m2":5.445}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Сіро-коричневий кварц Santa Margherita з короткими світлими штрихами. Лінійний рисунок нагадує пір'я й додає поверхні руху."
     },
     {
       "id": "sm-light-wafer-silk-3300",
@@ -514,7 +539,8 @@
       "price_eur_m2": 359.96,
       "slab_groups": [{"price_eur_m2":359.96,"price_eur_slab":1960,"slab_area_m2":5.445}],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Кварц Santa Margherita теплого кремового тону з тонкими горизонтальними лініями. Рисунок нагадує травертин, а шовковиста поверхня підкреслює природність."
     },
     {
       "id": "ouro-brazil",
@@ -527,7 +553,8 @@
       "price_eur_m2": 180,
       "tags": ["beige"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Золотистий граніт із Бразилії. Кремові, медові й чорні зерна складаються в щільний живий рисунок, на якому непомітні дрібні сліди щоденного користування."
     },
     {
       "id": "wild-silk",
@@ -540,7 +567,8 @@
       "price_eur_m2": 240,
       "tags": ["beige"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Світлий полірований граніт з Італії з бежевими, сірими й ліловими переходами. Камінь виглядає м'яко, ніби акварель, і додає світлому інтер'єру тепла."
     },
     {
       "id": "cosmic-black",
@@ -553,7 +581,8 @@
       "price_eur_m2": 300,
       "tags": ["dark"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Чорний камінь із Бразилії з брашированою поверхнею. Рельєфна фактура ловить світло, і темний тон щоразу виглядає інакше."
     },
     {
       "id": "duetto",
@@ -567,7 +596,8 @@
       "tags": ["brown"],
       "stock_location": "kyiv",
       "published": true,
-      "format": "piece"
+      "format": "piece",
+      "description": "Бразильський кварцит глибокого винно-коричневого кольору з шаруватим рисунком. Темні й світлі смуги лежать горизонтально, як лінія горизонту, а браширування робить їх відчутними на дотик."
     },
     {
       "id": "cristallo",
@@ -580,7 +610,8 @@
       "price_eur_m2": 800,
       "tags": ["beige"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Напівпрозорий кварцит із Бразилії, схожий на гірський кришталь. Світлу основу пронизують бурштинові прожилки, а з підсвіткою камінь ніби світиться зсередини."
     },
     {
       "id": "bianco-carrara",
@@ -593,7 +624,8 @@
       "price_eur_m2": 130,
       "tags": ["white"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Класичний білий мармур із Каррари. М'які сірі прожилки на світлому тлі створюють спокійний рисунок, що пасує і класичним, і сучасним інтер'єрам."
     },
     {
       "id": "versilys",
@@ -606,7 +638,8 @@
       "price_eur_m2": 280,
       "tags": ["grey"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Італійський мармур з Апуанських Альп. Сріблясто-сіра основа з білими хвилями й зеленуватими прожилками нагадує поверхню моря."
     },
     {
       "id": "palissandro-bronze",
@@ -619,7 +652,8 @@
       "price_eur_m2": 340,
       "tags": ["brown"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Італійський мармур з долини Оссола в П'ємонті. Бронзові, рожево-коричневі й темні смуги складаються в рисунок, схожий на зріз цінного дерева."
     },
     {
       "id": "striato-elegante",
@@ -632,7 +666,8 @@
       "price_eur_m2": 175,
       "tags": ["beige"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Італійський мармур теплого горіхового відтінку з тонкими паралельними лініями. Рівний рисунок візуально подовжує поверхню, тож камінь гарний на стінах і підлогах."
     },
     {
       "id": "tundra-grey",
@@ -645,7 +680,8 @@
       "price_eur_m2": 170,
       "tags": ["grey"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Сірий мармур із Туреччини з тонкою сіткою світлих прожилок. Матова поверхня й стриманий тон роблять його спокійним тлом для меблів і світла."
     },
     {
       "id": "arabescato-orobico",
@@ -658,7 +694,8 @@
       "price_eur_m2": 290,
       "tags": ["brown"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Італійський мармур із Бергамських Альп. Коричневі, сірі й графітові шари вигинаються вільними лініями, а світлі прожилки додають рисунку руху."
     },
     {
       "id": "silver-cloud",
@@ -671,7 +708,8 @@
       "price_eur_m2": 250,
       "tags": ["grey"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Американський граніт Bagnara зі сріблясто-сірими хвилями. Світлі й темні смуги перетікають одна в одну, як хмари, і надають каменю руху."
     },
     {
       "id": "bianco-montorfano",
@@ -684,7 +722,8 @@
       "price_eur_m2": 180,
       "tags": ["white"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Світлий італійський граніт з П'ємонту, з гори Монторфано біля озера Маджоре. Біле, сіре й чорне зерно створює чистий рівномірний рисунок."
     },
     {
       "id": "bethel-white",
@@ -697,7 +736,8 @@
       "price_eur_m2": 350,
       "tags": ["white"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Білий граніт із штату Вермонт у США. Дуже дрібне й рівне зерно робить поверхню світлою та спокійною, тож камінь легко поєднати з будь-якими матеріалами."
     },
     {
       "id": "carbon-grey",
@@ -710,7 +750,8 @@
       "price_eur_m2": 320,
       "tags": ["dark"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Темний дрібнозернистий кварцит Bagnara з Бразилії, рівного й спокійного тону. Матова поверхня з ледь помітним хвилястим рисунком добре працює на великих площах і кухонних стільницях."
     },
     {
       "id": "carbon-grey-3350",
@@ -724,7 +765,8 @@
       "tags": ["dark"],
       "stock_location": "kyiv",
       "published": true,
-      "format": "piece"
+      "format": "piece",
+      "description": "Темний кварцит Bagnara з Бразилії, рівного тону, з матовою поверхнею. Вузький формат зручний для стільниці, острова чи підвіконня."
     },
     {
       "id": "black-pepper",
@@ -737,7 +779,8 @@
       "price_eur_m2": 180,
       "tags": ["dark"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Чорний граніт Bagnara з Туреччини з дрібним сірим зерном. Рівномірний рисунок однаково добре виглядає на стільниці й на великій площі."
     },
     {
       "id": "kuroka-gold",
@@ -750,7 +793,8 @@
       "price_eur_m2": 380,
       "tags": ["dark"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Чорний кварцит Bagnara з Анголи. Довгі білі й золотисті прожилки перетинають темну основу навскіс, і поліровка підкреслює цей контраст."
     },
     {
       "id": "nero-zimbabwe-levigato",
@@ -763,7 +807,8 @@
       "price_eur_m2": 240,
       "tags": ["dark"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Глибокий чорний граніт із Зімбабве. Матова дрібнозерниста поверхня виглядає рівно й стримано, тож пасує до сучасних кухонь."
     },
     {
       "id": "black-tempest-polished",
@@ -776,7 +821,8 @@
       "price_eur_m2": 660,
       "tags": ["dark"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Полірований чорний кварцит Bagnara з Бразилії. Білі кварцові вени й хвилясті сріблясті смуги на глянцевій поверхні виглядають особливо глибоко й контрастно."
     },
     {
       "id": "kuroka-white",
@@ -789,7 +835,8 @@
       "price_eur_m2": 260,
       "tags": ["dark"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Чорний кварцит Bagnara з Анголи з яскравими білими венами. Широкі й тонкі смуги тягнуться в одному напрямку й надають поверхні динаміки."
     },
     {
       "id": "azul-aran-satinato",
@@ -802,7 +849,8 @@
       "price_eur_m2": 400,
       "tags": ["grey"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Сіро-блакитний граніт Bagnara з Іспанії із сатиновою поверхнею. Великі світлі кристали польового шпату виблискують між темнішими зернами, а сатин пом'якшує контраст."
     },
     {
       "id": "mystic-grey-3460",
@@ -815,7 +863,8 @@
       "price_eur_m2": 260,
       "tags": ["grey"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Антрацитовий граніт Bagnara з Бразилії. Світліші плями на темній основі нагадують туман, а сатинова поверхня робить рисунок м'яким."
     },
     {
       "id": "mystic-grey-3540",
@@ -828,7 +877,8 @@
       "price_eur_m2": 260,
       "tags": ["grey"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Антрацитовий граніт Bagnara з Бразилії з м'якими переходами від сірого до майже чорного. Сатинова поверхня підходить для кухонних стільниць і підлог."
     },
     {
       "id": "botticino-fiorito",
@@ -841,7 +891,8 @@
       "price_eur_m2": 190,
       "tags": ["beige"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Італійський мармур із провінції Брешія. Світла бежева основа з дрібним м'яким візерунком дає рівну, теплу поверхню для підлог і стін."
     },
     {
       "id": "bottichelli",
@@ -854,7 +905,8 @@
       "price_eur_m2": 360,
       "tags": ["beige"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Італійський мармур із великих кремових, рожевих і білих уламків у ніжно-зеленому обрамленні. М'яка палітра й великий рисунок роблять його виразним акцентом для стіни."
     },
     {
       "id": "breccia-sarda",
@@ -867,7 +919,8 @@
       "price_eur_m2": 170,
       "tags": ["beige"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Бежевий мармур із Сардинії. Теплі піщані тони й плавні діагональні хвилі нагадують дюни й додають інтер'єру спокою."
     },
     {
       "id": "breche-de-aubisque-extra",
@@ -880,7 +933,8 @@
       "price_eur_m2": 360,
       "tags": ["grey"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Мармур із французьких Піренеїв. Графітово-сіру основу розсікають білі прожилки й теплі бежеві ділянки, тому кожен сляб виглядає як окрема картина."
     },
     {
       "id": "alpinus-vintage-bookmatch",
@@ -893,7 +947,8 @@
       "price_eur_m2": 450,
       "tags": ["white"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Світлий граніт Bagnara з Бразилії з темними кристалами, схожими на гірські хребти. Парні сляби розкривають дзеркально, тому рисунок стає симетричним панно."
     },
     {
       "id": "madreperla-bookmatch",
@@ -906,7 +961,8 @@
       "price_eur_m2": 520,
       "tags": ["white"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Світлий бразильський кварцит Bagnara з м'яким перламутровим рисунком. Парні сляби розкривають дзеркально, тож хвилясті зеленувато-сірі лінії складаються в симетричне панно."
     },
     {
       "id": "sahara-roots",
@@ -919,7 +975,8 @@
       "price_eur_m2": 320,
       "tags": ["grey"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Сірий мармур із Туреччини з червоно-коричневими прожилками, що розходяться, мов коріння. Насичений контраст добре працює на великих стінах, де видно весь рисунок."
     },
     {
       "id": "eramosa-cc",
@@ -932,7 +989,8 @@
       "price_eur_m2": 500,
       "tags": ["brown"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Темно-коричневий мармур із Канади в поперечному розпилі. Золотаві контури розходяться химерними лініями, і рисунок кожного сляба неповторний."
     },
     {
       "id": "travertino-tipo-classico",
@@ -945,7 +1003,8 @@
       "price_eur_m2": 230,
       "tags": ["beige"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Теплий бежевий травертин з Італії з рівними горизонтальними смугами. Матова поверхня зберігає природний характер каменю й добре виглядає на стінах і підлогах."
     },
     {
       "id": "azul-aran-3570",
@@ -958,7 +1017,8 @@
       "price_eur_m2": 370,
       "tags": ["grey"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Сіро-блакитний граніт Bagnara з Іспанії. Довгий сляб із живим кристалічним рисунком зручний для великих островів і стільниць."
     },
     {
       "id": "nero-zimbabwe-flamed-brushed",
@@ -971,7 +1031,8 @@
       "price_eur_m2": 260,
       "tags": ["dark"],
       "stock_location": "kyiv",
-      "published": true
+      "published": true,
+      "description": "Чорний граніт із Зімбабве з термообробленою та брашированою поверхнею. Виразний рельєф приємний на дотик і добре виглядає на підлозі, сходах і фасаді."
     },
     {
       "id": "travertino-striato-silver",
@@ -985,7 +1046,8 @@
       "tags": ["grey"],
       "stock_location": "kyiv",
       "published": true,
-      "format": "sample"
+      "format": "sample",
+      "description": "Сріблястий італійський травертин із чіткими сірими й бежевими смугами. Поліровка робить лінійний рисунок виразнішим, а загальний тон прохолоднішим."
     },
     {
       "id": "travertino-romano-classico-cc",
@@ -999,7 +1061,8 @@
       "tags": ["beige"],
       "stock_location": "kyiv",
       "published": true,
-      "format": "sample"
+      "format": "sample",
+      "description": "Римський травертин у поперечному розпилі. Світла бежева основа з м'якими плямами й розводами виглядає спокійно та природно."
     },
     {
       "id": "travertino-romano-classico-vc",
@@ -1013,7 +1076,8 @@
       "tags": ["beige"],
       "stock_location": "kyiv",
       "published": true,
-      "format": "sample"
+      "format": "sample",
+      "description": "Римський травертин у поздовжньому розпилі. Медово-бежеві смуги лежать рівними шарами, як в античній архітектурі."
     },
     {
       "id": "travertino-grigio",
@@ -1027,7 +1091,8 @@
       "tags": ["beige"],
       "stock_location": "kyiv",
       "published": true,
-      "format": "sample"
+      "format": "sample",
+      "description": "Полірований італійський травертин із сірими, бежевими й ліловими хвилями. Рисунок насичений і рухливий, тож камінь добре працює як акцент."
     },
     {
       "id": "travertino-grigio-vc",
@@ -1042,7 +1107,7 @@
       "stock_location": "kyiv",
       "published": true,
       "format": "sample",
-      "description": "Полірований травертин, пори заповнені полімером."
+      "description": "Сірий італійський травертин у поздовжньому розпилі зі спокійним смугастим рисунком. Пори заповнено полімером, тому полірована поверхня рівна й гладка."
     }
   ],
   "availability_overlay": {
