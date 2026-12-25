@@ -193,6 +193,9 @@ export const t = {
   pdf: {
     docTitle: "Комерційна пропозиція ALTACO",
     head: "КОМЕРЦІЙНА ПРОПОЗИЦІЯ",
+    number: "КОМЕРЦІЙНА ПРОПОЗИЦІЯ № {no}",
+    valid: "ДІЙСНА ДО {until} ({days} ДНІВ)",
+    validTerm: "Пропозиція № {no} дійсна {days} днів від дати формування, до {until}.",
     footer: "ALTACO / КИЇВ / +380 97 242 21 21",
     selection: "Підбір матеріалів",
     positions: "ПОЗИЦІЙ: {n}",

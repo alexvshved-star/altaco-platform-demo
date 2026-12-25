@@ -193,6 +193,9 @@ export const en: Dict = {
   pdf: {
     docTitle: "ALTACO commercial offer",
     head: "COMMERCIAL OFFER",
+    number: "COMMERCIAL OFFER No. {no}",
+    valid: "VALID UNTIL {until} ({days} DAYS)",
+    validTerm: "Offer No. {no} is valid for {days} days from the date of issue, until {until}.",
     footer: "ALTACO / KYIV / +380 97 242 21 21",
     selection: "Selection of materials",
     positions: "ITEMS: {n}",

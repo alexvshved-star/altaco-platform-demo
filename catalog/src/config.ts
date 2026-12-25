@@ -16,7 +16,6 @@ export const BUSINESS = {
   street: "вул. Будіндустрії, 7",
   city: "Київ",
   country: "UA",
-  postalCode: "02000",
   phone: "+380 97 242 21 21",
   email: "altacostone@gmail.com",
   hours: "Mo-Fr 09:00-18:00",

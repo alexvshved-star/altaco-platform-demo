@@ -2,6 +2,7 @@
 // Шрифти Arimo (кирилиця) і логотип лежать у public/pdf. Без сервера.
 import { jsPDF } from "jspdf";
 import type { Dict } from "@/i18n/uk";
+import { KP_VALID_DAYS } from "@/lib/kpNumber";
 
 export interface KpRow {
   name: string; q: string; /** Кількість з одиницею для зведення: «1 шм.», «0,5 сл.» (Р-45). */ qUnit: string; slabPrice: string; total: string; price: string;
@@ -12,6 +13,7 @@ export interface KpRow {
   qWord: string;
 }
 export interface KpModel {
+  /** Номер і строк дії (Р-47). */ no: string; validUntil: string;
   date: string; title: string; sub: string; coll: string; total: string;
   /** Обсяг на обкладинці: «СЛЯБІВ: 2,5 · ШМАТКІВ: 1» (Р-45). */ qty: string;
   /** Обсяг у підсумку зведення: «2,5 сл. · 1 шм.». */ qtyShort: string;
@@ -77,6 +79,7 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
   pdf.addFileToVFS("Arimo-Regular.ttf", A.regular); pdf.addFont("Arimo-Regular.ttf", "Arimo", "normal");
   pdf.addFileToVFS("Arimo-Bold.ttf", A.bold); pdf.addFont("Arimo-Bold.ttf", "Arimo", "bold");
   const L = model.labels;
+  const stamp = (s: string) => s.replace("{no}", model.no).replace("{until}", model.validUntil).replace("{days}", String(KP_VALID_DAYS));
   pdf.setProperties({ title: L.docTitle, author: "ALTACO" });
   const dark = "#0F181F", gold = "#B38A3C", ink = "#4D555B", muted = "#78828A";
   const T = (s: string, x: number, y: number, size = 10, color = ink, bold = false, width = 178, align?: "right") => {
@@ -89,14 +92,14 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
   const logo = (x: number, y: number, w: number) => pdf.addImage(A.logo, "PNG", x, y, w, (w * 100) / 808);
   const head = (n: string) => {
     R(0, 0, 210, 18, dark); logo(16, 5.5, 52);
-    T(L.head, 194, 11, 6.5, "#A2AAB0", false, 60, "right");
+    T(stamp(L.number), 194, 11, 6.5, "#A2AAB0", false, 90, "right");
     T(L.footer, 16, 290, 6.5, muted);
     T(n, 194, 290, 7, muted, false, 20, "right");
   };
 
   // Обкладинка
   R(0, 0, 210, 297, dark); logo(17.5, 24, 70); R(17.5, 38, 22, 0.7, gold);
-  T(L.head, 17.5, 66, 9, "#A2AAB0");
+  T(stamp(L.number), 17.5, 66, 9, "#A2AAB0");
   T(model.title.toUpperCase(), 17.5, 89, 23, "#FFFFFF", true, 150);
   T(model.sub, 17.5, 111, 10, gold);
   T(model.coll, 17.5, 123, 8, "#A2AAB0", false, 170);
@@ -104,7 +107,8 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
   T(L.totalVat + model.total, 17.5, 153, 14, gold, true);
   if (model.client) T(L.forClient + model.client, 17.5, 162, 8, "#A2AAB0", false, 170);
   pdf.addImage(pics[0], "JPEG", 0, 172, 210, 70);
-  T(L.prepared + model.date, 17.5, 281, 7, "#A2AAB0");
+  T(L.prepared + model.date, 17.5, 275, 7, "#A2AAB0");
+  T(stamp(L.valid), 17.5, 281, 8, gold, true);
 
   // Зведення. Номер сторінки — справжній (Р-45): зведення може зайняти більше однієї сторінки.
   let pg = 2;
@@ -145,7 +149,7 @@ export async function buildKpPdf(model: KpModel): Promise<Blob> {
     R(112, 204, 82, 10, gold); T(L.badge.replace("{q}", r.q).replace("{u}", r.qWord.toUpperCase()).replace("{t}", r.total), 116, 210.5, 8, dark, true, 76);
     T(L.terms, 16, 230, 8, ink, true);
     let yy = 236;
-    L.termsList.forEach((n) => { yy += T(n, 16, yy, 6.8, muted, false, 178) + 1.2; });
+    [stamp(L.validTerm), ...L.termsList].forEach((n) => { yy += T(n, 16, yy, 6.8, muted, false, 178) + 1.2; });
     T("+380 97 242 21 21", 194, 279, 7, gold, true, 60, "right");
   });
   return pdf.output("blob");
