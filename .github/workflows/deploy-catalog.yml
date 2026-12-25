@@ -11,18 +11,53 @@ on:
       - "catalog/**"
       - "data/**"
       - ".github/workflows/deploy-catalog.yml"
+  # У pull request — лише перевірка (збірка й тести), без публікації.
+  pull_request:
+    paths:
+      - "catalog/**"
+      - "data/**"
+      - ".github/workflows/deploy-catalog.yml"
   workflow_dispatch:
 
 # Кожне завдання має лише потрібні права (Р-42): збірка з npm ci не може писати в Pages.
 permissions: {}
 
 # Один деплой за раз; нові пуші не скасовують уже запущений реліз.
+# Перевірки pull request ідуть окремо; новий коміт у ньому скасовує попередню.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Повний набір тестів (Р-55). Без нього публікації немає: deploy чекає на test.
+  # Збірка тут без BASE_PATH, бо тести відкривають сайт від кореня.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: catalog
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: catalog/package-lock.json
+
+      - run: npm ci
+      - run: npm run build
+      - run: npx tsc --noEmit
+      - run: npm run test:negative-data
+      - run: npm run test:marketplace
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
   build:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -52,7 +87,8 @@ jobs:
           path: catalog/out
 
   deploy:
-    needs: build
+    if: github.event_name != 'pull_request'
+    needs: [test, build]
     runs-on: ubuntu-latest
     permissions:
       pages: write

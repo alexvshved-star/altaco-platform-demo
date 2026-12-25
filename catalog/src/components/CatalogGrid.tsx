@@ -2,7 +2,7 @@
 // Фільтри й сітка (FINAL page3). Фасети й значення — з контракту; комбінація = перетин.
 // Вибір фільтрів і сортування живе в адресі (?type=…&sort=…), тож «Назад» з картки
 // повертає той самий список (Р-39).
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { CardView } from "@/lib/cards";
 import type { Facet } from "@/lib/catalog";
@@ -49,12 +49,19 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
   const [sel, setSel] = useState<Record<string, string>>(init.sel);
   const [sort, setSort] = useState(init.sort);
   const [ready, setReady] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
 
   // Після монтування адреса вже остаточна (перше завантаження за посиланням із фільтрами,
   // перехід «← Каталог» чи зміна мови), тож читаємо її ще раз і лише тоді починаємо писати.
   useEffect(() => {
-    hydrated = true;
     const u = readUrl(facets);
+    // Списки працюють у браузері ще до завантаження скриптів: вибране за цей час
+    // важливіше за адресу, інакше воно б скинулося (Р-55).
+    if (!hydrated) {
+      bar.current?.querySelectorAll<HTMLSelectElement>("select[data-facet]").forEach((s) => { if (s.value) u.sel[s.dataset.facet!] = s.value; });
+      u.sort = bar.current?.querySelector<HTMLSelectElement>('select[data-role="sort"]')?.value || u.sort;
+    }
+    hydrated = true;
     setSel(u.sel);
     setSort(u.sort);
     setReady(true);
@@ -75,7 +82,7 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
 
   return (
     <>
-      <div className="filters" role="search" aria-label={t.ui.filtersAria} data-role="filterbar">
+      <div ref={bar} className="filters" role="search" aria-label={t.ui.filtersAria} data-role="filterbar">
         <label>
           <span className="cap">{t.catalog.sort}</span>
           <span className="sel">
