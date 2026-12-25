@@ -7,29 +7,55 @@ import { areaLabel, priceForSchema } from "./format";
 import { typeLabel, finishLabel, materialColors, colorLabel, materialAreaM2 } from "./catalog";
 import { withBase } from "./base";
 import type { Material } from "./types";
+import { localePath, type Locale } from "../i18n";
+import { MATERIAL_EN } from "../i18n/materials.en";
+
+// Рядки розмітки двома мовами (Р-58). Контактні дані ті самі, що в BUSINESS і на сторінках.
+const L = {
+  uk: {
+    country: "Україна", city: BUSINESS.city as string, street: BUSINESS.street as string, mm: "мм", home: "Головна", catalog: "Каталог",
+    finish: "Фініш", thickness: "Товщина", format: "Формат слябу", area: "Площа слябу", use: "Застосування",
+  },
+  en: {
+    country: "Ukraine", city: "Kyiv", street: "7 Budindustrii St", mm: "mm", home: "Home", catalog: "Catalogue",
+    finish: "Finish", thickness: "Thickness", format: "Slab format", area: "Slab area", use: "Application",
+  },
+} as const;
+
+const abs = (path: string, siteUrl: string, l: Locale) => new URL(withBase(localePath(l, path)), siteUrl).href;
+const postalAddress = (l: Locale) => ({
+  "@type": "PostalAddress",
+  streetAddress: L[l].street,
+  addressLocality: L[l].city,
+  postalCode: BUSINESS.postalCode,
+  addressCountry: BUSINESS.country,
+});
 
 const AVAIL_URL: Record<Material["availability"], string> = {
   InStock: "https://schema.org/InStock",
   PreOrder: "https://schema.org/PreOrder",
 };
 
-export function productJsonLd(m: Material, siteUrl: string): Record<string, unknown> {
-  const url = new URL(m.url, siteUrl).href;
+export function productJsonLd(m: Material, siteUrl: string, l: Locale = "uk"): Record<string, unknown> {
+  const s = L[l];
+  const url = abs(`/katalog/${m.id}/`, siteUrl, l);
+  // Застосування в контракті лише українською, тож в англійській розмітці його немає.
+  const description = l === "en" ? MATERIAL_EN[m.id] : m.description;
   const price = priceForSchema(m.priceFromEurM2);
   const colors = materialColors(m);
-  const color = colors.length ? colorLabel(colors[0]) : undefined;
-  const finishes = m.finishes.map((f) => finishLabel(f)).join(", ") || undefined;
-  const size = m.slabSize ? `${m.slabSize.h} × ${m.slabSize.w} мм` : undefined;
+  const color = colors.length ? colorLabel(colors[0], l) : undefined;
+  const finishes = m.finishes.map((f) => finishLabel(f, l)).join(", ") || undefined;
+  const size = m.slabSize ? `${m.slabSize.h} × ${m.slabSize.w} ${s.mm}` : undefined;
   const areaM2 = materialAreaM2(m);
-  const area = areaM2 != null ? areaLabel(areaM2) : undefined;
-  const thickness = m.thicknesses_mm.length ? `${m.thicknesses_mm.join(", ")} мм` : undefined;
+  const area = areaM2 != null ? areaLabel(areaM2, l) : undefined;
+  const thickness = m.thicknesses_mm.length ? `${m.thicknesses_mm.join(", ")} ${s.mm}` : undefined;
 
   const offer: Record<string, unknown> = {
     "@type": "Offer",
     priceCurrency: "EUR",
     availability: AVAIL_URL[m.availability],
     itemCondition: "https://schema.org/NewCondition",
-    areaServed: "Україна",
+    areaServed: s.country,
     url,
     seller: { "@type": "Organization", name: BUSINESS.name },
   };
@@ -46,22 +72,22 @@ export function productJsonLd(m: Material, siteUrl: string): Record<string, unkn
 
   // Публічні характеристики як PropertyValue (лише дозволені поля).
   const props: { name: string; value: string }[] = [];
-  if (finishes) props.push({ name: "Фініш", value: finishes });
-  if (thickness) props.push({ name: "Товщина", value: thickness });
-  if (size) props.push({ name: "Формат слябу", value: size });
-  if (area) props.push({ name: "Площа слябу", value: area });
-  for (const a of m.applications) props.push({ name: "Застосування", value: a });
+  if (finishes) props.push({ name: s.finish, value: finishes });
+  if (thickness) props.push({ name: s.thickness, value: thickness });
+  if (size) props.push({ name: s.format, value: size });
+  if (area) props.push({ name: s.area, value: area });
+  if (l === "uk") for (const a of m.applications) props.push({ name: s.use, value: a });
 
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name: m.name,
-    ...(m.description ? { description: m.description } : {}),
+    ...(description ? { description } : {}),
     ...(m.photos[0] ? { image: new URL(m.photos[0], siteUrl).href } : {}),
-    category: typeLabel(m.type),
+    category: typeLabel(m.type, l),
     brand: { "@type": "Brand", name: m.lineName },
     url,
-    material: typeLabel(m.type),
+    material: typeLabel(m.type, l),
     ...(color ? { color } : {}),
     ...(props.length
       ? { additionalProperty: props.map((p) => ({ "@type": "PropertyValue", name: p.name, value: p.value })) }
@@ -70,54 +96,48 @@ export function productJsonLd(m: Material, siteUrl: string): Record<string, unkn
   };
 }
 
-export function breadcrumbJsonLd(m: Material, siteUrl: string): Record<string, unknown> {
+export function breadcrumbJsonLd(m: Material, siteUrl: string, l: Locale = "uk"): Record<string, unknown> {
   const item = (name: string, path: string) => ({
     "@type": "ListItem",
     name,
-    item: new URL(path, siteUrl).href,
+    item: abs(path, siteUrl, l),
   });
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { position: 1, ...item("Головна", withBase("/")) },
-      { position: 2, ...item("Каталог", withBase("/katalog/")) },
-      { position: 3, ...item(m.name, m.url) },
+      { position: 1, ...item(L[l].home, "/") },
+      { position: 2, ...item(L[l].catalog, "/katalog/") },
+      { position: 3, ...item(m.name, `/katalog/${m.id}/`) },
     ].map((el, i) => ({ ...el, position: i + 1 })),
   };
 }
 
 /** Organization — стабільна сутність бренду (логотип, контакт, посилання). */
-export function organizationJsonLd(siteUrl: string): Record<string, unknown> {
-  const home = new URL(withBase("/"), siteUrl).href;
+export function organizationJsonLd(siteUrl: string, l: Locale = "uk"): Record<string, unknown> {
+  const home = abs("/", siteUrl, l);
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: BUSINESS.legalName ? `${BUSINESS.name} (${BUSINESS.legalName})` : BUSINESS.name,
+    name: BUSINESS.name,
     url: home,
     logo: new URL(withBase("/favicon.svg"), siteUrl).href,
     email: BUSINESS.email,
     telephone: BUSINESS.phone,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: BUSINESS.street,
-      addressLocality: BUSINESS.city,
-      postalCode: BUSINESS.postalCode,
-      addressCountry: BUSINESS.country,
-    },
-    areaServed: "Україна",
+    address: postalAddress(l),
+    areaServed: L[l].country,
   };
 }
 
 /** WebSite — для site-links / розуміння сайту пошуковиками. */
-export function webSiteJsonLd(siteUrl: string): Record<string, unknown> {
-  const home = new URL(withBase("/"), siteUrl).href;
+export function webSiteJsonLd(siteUrl: string, l: Locale = "uk"): Record<string, unknown> {
+  const home = abs("/", siteUrl, l);
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: BUSINESS.name,
     url: home,
-    inLanguage: "uk",
+    inLanguage: l,
     publisher: { "@type": "Organization", name: BUSINESS.name },
   };
 }
@@ -128,15 +148,16 @@ export function collectionPageJsonLd(
   items: { name: string; url: string }[],
   title: string,
   description: string,
+  l: Locale = "uk",
 ): Record<string, unknown> {
-  const home = new URL(withBase("/"), siteUrl).href;
+  const home = abs("/", siteUrl, l);
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: title,
     description,
-    url: new URL(withBase("/katalog/"), siteUrl).href,
-    inLanguage: "uk",
+    url: abs("/katalog/", siteUrl, l),
+    inLanguage: l,
     isPartOf: { "@type": "WebSite", name: BUSINESS.name, url: home },
     mainEntity: {
       "@type": "ItemList",
@@ -151,23 +172,17 @@ export function collectionPageJsonLd(
   };
 }
 
-export function localBusinessJsonLd(siteUrl: string): Record<string, unknown> {
+export function localBusinessJsonLd(siteUrl: string, l: Locale = "uk"): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: BUSINESS.name,
     slogan: BUSINESS.tagline,
-    url: new URL(withBase("/"), siteUrl).href,
+    url: abs("/", siteUrl, l),
     telephone: BUSINESS.phone,
     email: BUSINESS.email,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: BUSINESS.street,
-      addressLocality: BUSINESS.city,
-      postalCode: BUSINESS.postalCode,
-      addressCountry: BUSINESS.country,
-    },
+    address: postalAddress(l),
     openingHours: BUSINESS.hours,
-    areaServed: "Україна",
+    areaServed: L[l].country,
   };
 }

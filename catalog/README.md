@@ -1,9 +1,19 @@
-# Фаза 1 · Сайт-каталог
+# Сайт ALTACO: каталог, заявка з КП, Muz Stone
 
 Публічний read-only шар платформи ALTACO Marketplace над `../data/altaco_materials.json`.
 Next.js 15 (App Router) + TypeScript, статичний експорт (`output: "export"` → `out/`). Читає лише `published: true`.
-Вигляд — за макетами FINAL (ALTACO PLATFORM) і брендбуком 2025; сторінки: каталог `/`, матеріал `/katalog/{id}/`,
-«Хто ми» `/pro-nas/`, заявка з КП у PDF `/zayavka/` (DECISIONS Р-31…Р-33).
+Вигляд — за макетами FINAL (ALTACO PLATFORM) і брендбуком 2025 (DECISIONS Р-31…Р-36).
+
+| Сторінка | Адреса |
+|---|---|
+| Головна ALTACO | `/` |
+| Каталог із фільтрами | `/katalog/` |
+| Матеріал | `/katalog/{id}/` |
+| «Хто ми» | `/pro-nas/` |
+| Заявка й КП у PDF | `/zayavka/` |
+| Muz Stone: головна, виробництво, види каменю | `/muzstone/`, `/muzstone/vyrobnytstvo/`, `/muzstone/vydy-kamenyu/` |
+
+Англійська версія кожної сторінки — під `/en/`.
 
 Документи: правила — `CLAUDE.md`, журнал рішень — `DECISIONS.md`, фотоконвенція — `PHOTO_GUIDE.md`.
 
@@ -12,13 +22,16 @@ Next.js 15 (App Router) + TypeScript, статичний експорт (`output
 ```bash
 npm install
 npm run dev                  # дев-сервер; SHOW_DRAFTS=1 npm run dev — показ чернеток
-npm run build                # validate → next build (out/) → контроль публічних артефактів
+npm run build                # validate → units → next build (out/) → html lang для /en/ → контроль артефактів
 npm run preview              # статичний сервер для out/ (як GitHub Pages, з 404)
 npm run validate             # схема + integrity контракту даних
 npm run test:negative-data   # білд падає на зламаній копії даних
-npm run test:marketplace     # нова лінія в копії даних → нові секції без зміни коду
-npm run test:e2e             # Playwright smoke по продакшн-білду (out/)
+npm run test:units           # модульні тести (входять у build)
+npm run test:marketplace     # копія даних із новими позиціями: фіксовані фільтри, лічильники з даних
+npm run test:e2e             # Playwright по зібраному сайту (out/), спершу npm run build
 npm run check                # tsc --noEmit (типи)
+npm run photos               # webp із нових фото
+npm run presentation         # PDF-презентації UK/EN
 ```
 
 ## Архітектура
@@ -27,16 +40,21 @@ npm run check                # tsc --noEmit (типи)
   звідси; підміна на API не зачіпає UI. Фасети фільтрів генеруються з даних.
 - `src/lib/format.ts` — єдина функція форматування цін. `src/lib/jsonld.ts` — JSON-LD з контракту.
 - `src/lib/publicFeed.ts` → `/catalog.json` (публічна проєкція, схема `catalog.public.schema.json`).
-- `src/app/` — маршрути Next.js (сторінки, `/catalog.json`, `/llms.txt`, `/robots.txt`, `/sitemap.xml`).
+- `src/app/` — маршрути Next.js: групи `(altaco)` і `(muz)`, `/catalog.json`, `/llms.txt`, `/robots.txt`, `/sitemap.xml`.
+  Самі сторінки — у `src/views/`, спільні для обох мов.
 - `src/components/` — шапка, футер, сітка з фільтрами, заявка (клієнтські — з `"use client"`).
-- `src/scripts/cart.ts` — заявка в localStorage; `src/scripts/kp-pdf.ts` — КП у PDF (jsPDF).
-- `src/i18n/uk.ts` — усі UI-рядки (i18n-ready). `src/styles/altaco.css` — увесь вигляд.
+- `src/scripts/cart.ts` — заявка в localStorage; `src/scripts/kp-pdf.ts` — КП у PDF на бланку (jsPDF).
+- `src/i18n/` — рядки: `uk.ts`, `en.ts`, `materials.en.ts` (описи матеріалів EN), `muz.ts` (Muz Stone, обидві мови).
+- `src/styles/` — вигляд: `altaco.css` і `muz.css`.
 - `scripts/` — валідація даних, контроль out/, негативний і marketplace тести, `serve-out.mjs`.
 - Фото: `public/photos/{id}/slab.jpg|webp` + `detail-1.*` (див. PHOTO_GUIDE.md); без файлів —
   генерований плейсхолдер.
 
 ## Деплой
 
-GitHub Pages (`.github/workflows/deploy-catalog.yml`) або будь-який static-хостинг: публікується `out/`.
+Кожен pull request і кожна публікація проходять завдання `test` (`.github/workflows/deploy-catalog.yml`): збірка, типи,
+негативні дані, marketplace, повний Playwright. Якщо тести впали, публікації немає і лишається попередня версія (Р-55).
+
+GitHub Pages або будь-який static-хостинг: публікується `out/`.
 Змінні білду: `SITE_URL` — канонічний домен (плейсхолдер `https://altaco.example`), `BASE_PATH` — префікс
 project-site (`/altaco-platform-demo`). Для Supabase й адмінки статичний експорт прибирається (Р-33).

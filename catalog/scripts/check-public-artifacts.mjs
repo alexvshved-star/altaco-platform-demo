@@ -250,6 +250,32 @@ if (!existsSync(sitemapIndex)) {
   else pass(`catalog.json: stock_as_of = ${feed.stock_as_of} з контракту, окремо від часу збірки`);
 }
 
+// ── 8. Мова й розмітка обох версій (Р-58) ──
+{
+  const before = failures;
+  const ld = (html) => [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
+  const pages = allFiles.filter((f) => path.basename(f) === "index.html");
+  for (const f of pages) {
+    const rel = path.relative(dist, f);
+    const want = rel.startsWith(`en${path.sep}`) ? "en" : "uk";
+    const got = readFileSync(f, "utf-8").match(/<html[^>]* lang="([^"]+)"/)?.[1];
+    if (got !== want) fail(`${rel}: <html lang="${got}"> замість "${want}"`);
+  }
+  for (const id of publishedIds) {
+    const [uk, en] = [["katalog", id], ["en", "katalog", id]].map((p) => {
+      const f = path.join(dist, ...p, "index.html");
+      const html = existsSync(f) ? readFileSync(f, "utf-8") : "";
+      return { canonical: html.match(/<link rel="canonical" href="([^"]+)"/)?.[1], blocks: ld(html) };
+    });
+    const [pu, pe] = [uk, en].map((x) => x.blocks.find((b) => b["@type"] === "Product"));
+    if (!pu || !pe || !en.blocks.some((b) => b["@type"] === "BreadcrumbList")) { fail(`en/katalog/${id}: немає Product або BreadcrumbList`); continue; }
+    if (pu.url !== uk.canonical || pe.url !== en.canonical || pe.offers.url !== en.canonical) fail(`${id}: адреса в JSON-LD ≠ canonical`);
+    if (pe.offers.price !== pu.offers.price || pe.offers.availability !== pu.offers.availability) fail(`${id}: ціна чи наявність в EN JSON-LD ≠ UK`);
+    if (/[Ѐ-ӿ]/.test(JSON.stringify(en.blocks))) fail(`en/katalog/${id}: кирилиця в JSON-LD`);
+  }
+  if (failures === before) pass(`Мова <html> правильна на ${pages.length} сторінках; JSON-LD UK і EN узгоджені`);
+}
+
 if (failures > 0) {
   console.error(`\nКонтроль публічних артефактів провалено: ${failures} помилок.`);
   process.exit(1);

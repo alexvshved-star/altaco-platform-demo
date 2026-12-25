@@ -31,9 +31,10 @@ function readUrl(facets: Facet[]): { sel: Record<string, string>; sort: string }
   return { sel, sort: SORTS.includes(sort) ? sort : "" };
 }
 
-function writeUrl(sel: Record<string, string>, sort: string) {
+// Змінюємо лише власні параметри (фасети й sort): utm-мітки, gclid тощо лишаються в адресі (Р-58).
+function writeUrl(facets: Facet[], sel: Record<string, string>, sort: string) {
   const q = new URLSearchParams(window.location.search);
-  for (const k of [...q.keys()]) q.delete(k);
+  for (const k of [...facets.map((f) => f.key), "sort"]) q.delete(k);
   for (const [k, v] of Object.entries(sel)) if (v) q.set(k, v);
   if (sort) q.set("sort", sort);
   const qs = q.toString();
@@ -41,6 +42,13 @@ function writeUrl(sel: Record<string, string>, sort: string) {
   if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
     window.history.replaceState(window.history.state, "", next);
   }
+}
+
+// Для «← Каталог» на картці: лише фільтри й сортування, без рекламних міток.
+function filterSearch(facets: Facet[]): string {
+  const { sel, sort } = readUrl(facets);
+  const qs = new URLSearchParams({ ...sel, ...(sort ? { sort } : {}) }).toString();
+  return qs ? `?${qs}` : "";
 }
 
 export default function CatalogGrid({ cards, facets }: { cards: CardView[]; facets: Facet[] }) {
@@ -68,8 +76,8 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
   }, [facets]);
 
   useEffect(() => {
-    if (ready) writeUrl(sel, sort);
-  }, [sel, sort, ready]);
+    if (ready) writeUrl(facets, sel, sort);
+  }, [facets, sel, sort, ready]);
   const shown = useMemo(() => {
     const list = cards.filter((c) => Object.entries(sel).every(([k, v]) => !v || (c.facets[k] ?? []).includes(v)));
     if (!sort) return list;
@@ -118,7 +126,7 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
       <div className="grid" data-role="grid">
         {shown.map((c) => (
           <article key={c.id} className="material-card" data-id={c.id} data-name={c.name} data-price={c.price ?? ""}>
-            <Link href={c.url.replace(process.env.NEXT_PUBLIC_BASE_PATH ?? "", "") || "/"} aria-label={`${c.name}, ${c.meta}, ${c.priceText}`} onClick={() => rememberCatalogReturn(c.id, window.location.search)}>
+            <Link href={c.url.replace(process.env.NEXT_PUBLIC_BASE_PATH ?? "", "") || "/"} aria-label={`${c.name}, ${c.meta}, ${c.priceText}`} onClick={() => rememberCatalogReturn(c.id, filterSearch(facets))}>
               <span className="frame">
                 {c.photo ? <img src={c.photo} alt={c.alt} loading="lazy" decoding="async" /> : <span className="ph" dangerouslySetInnerHTML={{ __html: c.placeholder ?? "" }} />}
               </span>
