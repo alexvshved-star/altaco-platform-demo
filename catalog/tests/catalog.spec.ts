@@ -3,6 +3,7 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { MATERIAL_EN } from "../src/i18n/materials.en";
 
 interface RawMaterial {
   id: string;
@@ -14,6 +15,7 @@ interface RawMaterial {
   tags?: string[];
   thicknesses_mm?: number[];
   published: boolean;
+  description?: string;
   slab_size_mm?: { w: number; h: number };
 }
 
@@ -169,6 +171,18 @@ test.describe("Картка матеріалу", () => {
       );
     }
   });
+
+  for (const l of ["uk", "en"] as const) {
+    test(`опис видно на сторінці кожного каменя · ${l} (Р-54)`, async ({ page }) => {
+      test.setTimeout(90_000);
+      for (const m of published) {
+        await page.goto(`${l === "en" ? "/en" : ""}/katalog/${m.id}/`, { waitUntil: "domcontentloaded" });
+        const text = page.locator('[data-role="description"]');
+        await expect(text).toBeVisible();
+        await expect(text).toHaveText(l === "en" ? MATERIAL_EN[m.id] : m.description!);
+      }
+    });
+  }
 
   test("фільтри живуть в адресі: «Назад» з картки повертає той самий список (Р-39)", async ({ page }) => {
     await page.goto("/katalog/");
