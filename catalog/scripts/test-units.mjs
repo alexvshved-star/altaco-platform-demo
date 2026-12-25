@@ -1,7 +1,9 @@
 // Р-46: форми кількості й лист заявки з позиціями під замовлення.
 // Лише тестові дані: реальний контракт не змінюємо й статус «під замовлення» не підробляємо.
 // Запуск: npm run test:units (Node 22.6+ читає .ts через --experimental-strip-types).
-import { countWord } from "../src/lib/plural.ts";
+import { readFileSync } from "node:fs";
+import { catalogOrder, stoneName } from "../src/lib/order.ts";
+import { slabWord } from "../src/lib/plural.ts";
 import { kpStamp } from "../src/lib/kpNumber.ts";
 import { requestMailText, splitOffer } from "../src/lib/requestMail.ts";
 import { t as ukDict } from "../src/i18n/uk.ts";
@@ -15,15 +17,14 @@ const eq = (got, want, msg) => {
 };
 
 // ── 1. Форми кількості ──
-const UK = [[1, "slab", "сляб"], [2, "slab", "сляби"], [4, "slab", "сляби"], [5, "slab", "слябів"], [11, "slab", "слябів"], [21, "slab", "сляб"],
-  [22, "slab", "сляби"], [0.5, "slab", "сляба"], [2.5, "slab", "сляба"], [17.5, "slab", "сляба"],
-  [1, "piece", "шматок"], [2, "piece", "шматки"], [3, "piece", "шматки"], [5, "piece", "шматків"], [12, "piece", "шматків"]];
-for (const [n, k, w] of UK) eq(countWord(n, k, "uk"), w, `UK ${n} ${w}`);
-const EN = [[1, "slab", "slab"], [2, "slab", "slabs"], [2.5, "slab", "slabs"], [0.5, "slab", "slabs"], [1, "piece", "piece"], [3, "piece", "pieces"]];
-for (const [n, k, w] of EN) eq(countWord(n, k, "en"), w, `EN ${n} ${w}`);
+const UK = [[1, "сляб"], [2, "сляби"], [4, "сляби"], [5, "слябів"], [11, "слябів"], [21, "сляб"],
+  [22, "сляби"], [0.5, "сляба"], [2.5, "сляба"], [17.5, "сляба"]];
+for (const [n, w] of UK) eq(slabWord(n, "uk"), w, `UK ${n} ${w}`);
+const EN = [[1, "slab"], [2, "slabs"], [2.5, "slabs"], [0.5, "slabs"]];
+for (const [n, w] of EN) eq(slabWord(n, "en"), w, `EN ${n} ${w}`);
 
 // ── 2. Заявка, КП і лист: позиції під замовлення ──
-const duetto = { name: "Duetto · шматок сляба", slab: 810, stock: true, piece: true };
+const duetto = { name: "Duetto", slab: 810, stock: true };
 const arab = { name: "Arabescato Classico", slab: 1610, stock: false };
 const cal = { name: "Caledonia", slab: 1220, stock: true };
 const fmt = (loc) => ({
@@ -38,11 +39,11 @@ const mail = (lines, labels = L.uk) => sp(requestMailText(lines, labels, eur, nu
 const mixed = [{ ...duetto, q: 1 }, { ...arab, q: 1 }];
 const split = splitOffer(mixed.map((l) => ({ m: l, q: l.q })));
 eq(split.total, 810, "змішана заявка: сума КП і сторінки — лише позиції в наявності (€810)");
-eq(split.inOffer.map((l) => l.m.name).join(), "Duetto · шматок сляба", "змішана заявка: у КП лише Duetto");
+eq(split.inOffer.map((l) => l.m.name).join(), "Duetto", "змішана заявка: у КП лише Duetto");
 
 eq(mail(mixed), [
   "У наявності:",
-  "1. Duetto · шматок сляба: 1 шм. × €810 = €810",
+  "1. Duetto: 1 сл. × €810 = €810",
   "Разом з ПДВ за позиціями в наявності (як у КП): €810",
   "",
   "Під замовлення (ціну й строк уточнить менеджер):",
@@ -56,15 +57,15 @@ eq(mail([{ ...arab, q: 2 }]), [
 eq(splitOffer([{ m: arab, q: 2 }]).total, 0, "усе під замовлення: КП не формується, сума 0");
 
 eq(mail([{ ...duetto, q: 1 }, { ...cal, q: 0.5 }]), [
-  "1. Duetto · шматок сляба: 1 шм. × €810 = €810",
+  "1. Duetto: 1 сл. × €810 = €810",
   "2. Caledonia: 0,5 сл. × €1 220 = €610",
   "Разом з ПДВ: €1 420",
 ].join("\n"), "усе в наявності: лист як раніше, сума = КП (€1 420)");
 
 const e = fmt("en-GB");
-eq(requestMailText(mixed.map((l) => ({ ...l, name: l.name.replace("шматок сляба", "slab piece") })), L.en, e.eur, e.num), [
+eq(requestMailText(mixed, L.en, e.eur, e.num), [
   "In stock:",
-  "1. Duetto · slab piece: 1 pc × €810 = €810",
+  "1. Duetto: 1 sl. × €810 = €810",
   "Total incl. VAT for items in stock (as in the offer): €810",
   "",
   "To order (a manager will confirm price and lead time):",
@@ -85,6 +86,19 @@ const stamp = (...a) => { const s = kpStamp(new Date(...a)); return `${s.no} | $
 eq(stamp(2026, 11, 25, 9, 4), "2026-1225-0904 | 25.12.2026 | 08.01.2027", "КП: номер, дата й строк через Новий рік");
 eq(stamp(2028, 1, 20, 23, 59), "2028-0220-2359 | 20.02.2028 | 05.03.2028", "КП: строк через високосний лютий");
 eq(stamp(2027, 2, 20, 0, 0), "2027-0320-0000 | 20.03.2027 | 03.04.2027", "КП: строк через переведення годинника");
+
+// Р-49: порядок каталогу за замовчуванням — на реальному контракті.
+const all = JSON.parse(readFileSync(new URL("../../data/altaco_materials.json", import.meta.url), "utf-8")).materials;
+const ordered = catalogOrder(all);
+const names = ordered.filter((m) => m.line !== "santa-margherita").map((m) => m.name);
+eq(ordered.length === all.length && new Set(ordered).size === all.length, true, "порядок: жодної позиції не втрачено");
+eq(ordered.slice(-26).every((m) => m.line === "santa-margherita"), true, "порядок: Santa Margherita в кінці");
+eq(names.slice(0, 13).join(" · "), "Azul Macauba · Arabescato Classico · Black Tempest · Black Tempest 2022 · Brown Silk · Moon Rock · Atlantic Stone · Statuarietto · Calacatta Gold · Azul Aran · Azul Aran 2024 · Azul Aran 2026 · Palissandro Bluette", "порядок: перші 10 і їхні партії");
+for (const s of ["Azul Aran", "Black Tempest", "Carbon Grey", "Mystic Grey", "Nero Zimbabwe"]) {
+  const at = names.flatMap((n, i) => (stoneName(n) === s ? [i] : []));
+  eq(at.length > 1 && at.at(-1) - at[0] === at.length - 1, true, `порядок: ${s} — партії поруч (${at.length})`);
+}
+eq(ordered.slice(13, -26).map((m) => m.type).filter((t, i, a) => t !== a[i - 1]).join(), "quartzite,marble,granite,travertine", "порядок: решта натурального за типом");
 
 if (failures) { console.error(`\n${failures} перевірок не пройдено.`); process.exit(1); }
 console.log("\nУсі перевірки пройдено.");

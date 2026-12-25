@@ -1,6 +1,6 @@
 // Заявка й КП у PDF (Р-31, Р-36): на сторінку йдуть лише публічні поля каталогу (без кількостей на складі).
 import RequestClient, { type RequestItem } from "@/components/RequestClient";
-import { getMaterials, displayName, typeLabel, finishLabel, orderStep, publishedSlabPrice, materialAreaM2 } from "@/lib/catalog";
+import { getMaterials, typeLabel, finishLabel, orderStep, publishedSlabPrice, materialAreaM2 } from "@/lib/catalog";
 import { getShowcase } from "@/lib/showcase";
 import { pageMeta } from "@/lib/meta";
 import { getT, localePath, type Locale } from "@/i18n";
@@ -19,7 +19,7 @@ export default function Request({ locale }: { locale: Locale }) {
       const sc = getShowcase(m.id);
       return {
         id: m.id,
-        name: displayName(m, locale),
+        name: m.name,
         path: localePath(locale, `/katalog/${m.id}/`),
         img: sc.square ?? m.photos[0] ?? "",
         pdfImg: sc.slab ?? m.photos[0] ?? "",
@@ -28,14 +28,12 @@ export default function Request({ locale }: { locale: Locale }) {
         finish: m.finishes.map((f) => finishLabel(f, locale)).join(", "),
         coll: m.lineName,
         format: `${m.slabSize!.h} × ${m.slabSize!.w}${m.thicknesses_mm.length ? ` × ${m.thicknesses_mm.join("/")} ${t.ui.mm}` : ` ${t.ui.mm}`}`,
-        thick: m.quotedSlab ? `${m.slabSize!.h} × ${m.slabSize!.w} × ${m.thicknesses_mm.join("/")}` : m.thicknesses_mm.join(", "),
         area,
         price: m.priceFromEurM2!,
         slab: publishedSlabPrice(m)!,
         stock: m.stockLocation !== "on_order",
         city: m.stockLocation === "dnipro" ? t.ui.city.dnipro : t.ui.city.kyiv,
         step: orderStep(m),
-        piece: m.format === "piece",
       };
     });
   return <div lang={t.htmlLang}><RequestClient items={items} /></div>;

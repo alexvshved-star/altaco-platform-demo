@@ -22,7 +22,6 @@ export function productJsonLd(m: Material, siteUrl: string): Record<string, unkn
   const size = m.slabSize ? `${m.slabSize.h} × ${m.slabSize.w} мм` : undefined;
   const areaM2 = materialAreaM2(m);
   const area = areaM2 != null ? areaLabel(areaM2) : undefined;
-  const piece = m.format === "piece";
   const thickness = m.thicknesses_mm.length ? `${m.thicknesses_mm.join(", ")} мм` : undefined;
 
   const offer: Record<string, unknown> = {
@@ -49,8 +48,8 @@ export function productJsonLd(m: Material, siteUrl: string): Record<string, unkn
   const props: { name: string; value: string }[] = [];
   if (finishes) props.push({ name: "Фініш", value: finishes });
   if (thickness) props.push({ name: "Товщина", value: thickness });
-  if (size) props.push({ name: piece ? "Формат шматка сляба" : "Формат слябу", value: size });
-  if (area) props.push({ name: piece ? "Площа шматка сляба" : "Площа слябу", value: area });
+  if (size) props.push({ name: "Формат слябу", value: size });
+  if (area) props.push({ name: "Площа слябу", value: area });
   for (const a of m.applications) props.push({ name: "Застосування", value: a });
 
   return {

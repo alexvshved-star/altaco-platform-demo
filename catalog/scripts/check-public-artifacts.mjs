@@ -58,6 +58,12 @@ for (const file of allFiles) {
 }
 if (grepHits === 0) pass(`Grep out/ (${allFiles.length} файлів): жодного входження ${FORBIDDEN.join(", ")}`);
 
+// ── 1а. Позначок формату немає ніде на сайті (Р-49). Адреси з «kusok» лишаються; презентації PDF не чіпаємо. ──
+const LABELS = /шматок сляба|шматка сляба|зразков\S* сляб|slab piece|sample slab|format_label|"format":"(?:piece|sample)"/i;
+const labelled = allFiles.filter((f) => /\.(html|js|json|txt|xml)$/.test(f) && LABELS.test(readFileSync(f, "utf-8").replace(/\\"/g, '"')));
+if (labelled.length) labelled.forEach((f) => fail(`позначка формату у ${path.relative(dist, f)}`));
+else pass("Позначок «шматок сляба» / «зразковий сляб» немає (UK/EN)");
+
 // ── 2. Не-published id відсутні в публічних артефактах ──
 let leakHits = 0;
 for (const file of allFiles) {
@@ -193,9 +199,8 @@ if (!existsSync(sitemapIndex)) {
     const page = readFileSync(path.join(dist, "katalog", m.id, "index.html"), "utf-8");
     const card = page.match(/Площа<\/dt><dd>([^<]+)</);
     if (!card || sp(card[1]) !== want) { fail(`${m.id}: площа на картці "${card?.[1] ?? "—"}" ≠ фід ${m.area_m2}`); continue; }
-    const ld = page.match(/"name":"Площа (?:слябу|шматка сляба)","value":"([^"]+)"/);
+    const ld = page.match(/"name":"Площа слябу","value":"([^"]+)"/);
     if (!ld || sp(ld[1]) !== want) { fail(`${m.id}: площа в JSON-LD "${ld?.[1] ?? "—"}" ≠ фід ${m.area_m2}`); continue; }
-    if ((raw.format === "piece") !== ld[0].includes("шматка")) { fail(`${m.id}: JSON-LD називає ${raw.format === "piece" ? "шматок слябом" : "сляб шматком"}`); continue; }
     const enPath = path.join(dist, "en", "katalog", m.id, "index.html");
     if (existsSync(enPath)) {
       const enCard = readFileSync(enPath, "utf-8").match(/Area<\/dt><dd>([^<]+)</);

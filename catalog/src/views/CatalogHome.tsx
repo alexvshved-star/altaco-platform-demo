@@ -4,6 +4,7 @@ import CatalogGrid from "@/components/CatalogGrid";
 import { cardView } from "@/lib/cards";
 import JsonLd from "@/components/JsonLd";
 import { getMaterials, getFacets } from "@/lib/catalog";
+import { catalogOrder } from "@/lib/order";
 import { localBusinessJsonLd, organizationJsonLd, webSiteJsonLd, collectionPageJsonLd } from "@/lib/jsonld";
 import { SITE_URL } from "@/lib/base";
 import { pageMeta } from "@/lib/meta";
@@ -16,7 +17,7 @@ export const catalogMeta = (locale: Locale) => {
 
 export default function CatalogHome({ locale }: { locale: Locale }) {
   const t = getT(locale);
-  const materials = getMaterials();
+  const materials = catalogOrder(getMaterials());
   const facets = getFacets(materials, locale);
   const siteUrl = `${SITE_URL}/`;
   const jsonLd = locale === "uk"
