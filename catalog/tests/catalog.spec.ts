@@ -283,6 +283,12 @@ test.describe("Картка матеріалу", () => {
 });
 
 test.describe("Публічні артефакти", () => {
+  test("JSON-LD: адреса з індексом 01013 (Р-53)", async ({ request }) => {
+    const html = await (await request.get("/")).text();
+    const codes = [...html.matchAll(/"postalCode":"(\d+)"/g)].map((m) => m[1]);
+    expect(codes).toEqual(["01013", "01013"]); // Organization і LocalBusiness
+  });
+
   test("/catalog.json: published 1:1, без внутрішніх полів", async ({ request }) => {
     const feed = await (await request.get("/catalog.json")).json();
     expect(feed.materials.map((m: { id: string }) => m.id).sort()).toEqual(

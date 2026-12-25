@@ -41,7 +41,8 @@ for (const lang of ["uk", "en"] as const) {
       const pdf = await kp(page, cart, { prefix, client: CLIENT });
       expect(pdf.pages).toHaveLength(pages);
       expect(pdf.text.startsWith(W.head)).toBe(true);
-      expect(pdf.text).toMatch(/№ \d{4}-\d{4}-\d{4}/);
+      expect(pdf.text).toMatch(en ? /OFFER No\. \d{4}-\d{4}-\d{4}/ : /ПРОПОЗИЦІЯ № \d{4}-\d{4}-\d{4}/);
+      if (en) expect(pdf.text).not.toContain("№");
       expect(pdf.text).toMatch(W.valid);
       expect(pdf.text).toContain(CLIENT); // довге ім'я переноситься, але не обрізається
       expect(pdf.text).toContain(W.half);

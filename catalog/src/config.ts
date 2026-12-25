@@ -15,6 +15,7 @@ export const BUSINESS = {
   legalName: "ALTACO",
   street: "вул. Будіндустрії, 7",
   city: "Київ",
+  postalCode: "01013",
   country: "UA",
   phone: "+380 97 242 21 21",
   email: "altacostone@gmail.com",

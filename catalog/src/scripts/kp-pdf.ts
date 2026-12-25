@@ -121,7 +121,7 @@ export async function buildKpPdf(model: KpModel, locale: "uk" | "en" = "uk"): Pr
 
   sheet();
   T(L.head, 16, 34, 17, ink, true, 178);
-  T(`№ ${model.no}`, 16, 41, 9, ink);
+  T(L.no + model.no, 16, 41, 9, ink);
   T(`${L.prepared}${model.date}`, 194, 41, 7, muted, false, 90, "right");
   let y = 46.5;
   T(stamp(L.valid), 16, y, 7.5, gold, true, 90);

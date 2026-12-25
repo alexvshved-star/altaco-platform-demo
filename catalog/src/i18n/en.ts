@@ -192,6 +192,7 @@ export const en: Dict = {
   pdf: {
     docTitle: "ALTACO commercial offer",
     head: "COMMERCIAL OFFER",
+    no: "No. ",
     number: "COMMERCIAL OFFER No. {no}",
     valid: "VALID UNTIL {until} ({days} DAYS)",
     validTerm: "Offer No. {no} is valid for {days} days from the date of issue, until {until}.",
