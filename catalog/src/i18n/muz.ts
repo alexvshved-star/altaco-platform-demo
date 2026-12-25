@@ -16,7 +16,8 @@ export const muz = {
   ],
   contacts: {
     phones: ["+38 (096) 986 76 29", "+38 (097) 936 28 66"],
-    email: "altacostone@gmail.com",
+    // Пошта Muz Stone. Поки порожньо, рядка e-mail і форми немає: листу нікуди йти (Р-57).
+    email: "",
     address: ["м. Дніпро,", "вулиця Симиренківська, 3"],
     name: "Ваше ім'я",
     contact: "Номер телефону / e-mail",
@@ -109,7 +110,7 @@ export const muzEn: MuzDict = {
   ],
   contacts: {
     phones: ["+38 (096) 986 76 29", "+38 (097) 936 28 66"],
-    email: "altacostone@gmail.com",
+    email: "", // див. muz.contacts.email
     address: ["Dnipro,", "3 Symyrenkivska St"],
     name: "Your name",
     contact: "Phone number / e-mail",

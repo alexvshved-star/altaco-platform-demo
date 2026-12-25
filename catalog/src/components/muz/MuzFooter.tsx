@@ -14,13 +14,13 @@ export default function MuzFooter({ ghost = false }: { ghost?: boolean }) {
     <footer id="contacts" className="mz-footer">
       <div className="mz-in">
         {ghost && <h2 className="mz-ghost mz-ghost-dark mz-center">{c.ghost}</h2>}
-        <div className="mz-contacts">
+        <div className={c.email ? "mz-contacts" : "mz-contacts mz-contacts-solo"}>
           <div className="mz-addr">
             <p>phone:<br />{c.phones.map((p) => <span key={p}><a href={`tel:${p.replace(/[^+\d]/g, "")}`}>{p}</a><br /></span>)}
-              e-mail:<br /><a href={`mailto:${c.email}`}>{c.email}</a><br />
+              {c.email && <>e-mail:<br /><a href={`mailto:${c.email}`}>{c.email}</a><br /></>}
               address:<br />{c.address[0]}<br />{c.address[1]}</p>
           </div>
-          <form
+          {c.email && <form
             className="mz-form"
             onChange={() => setSent(null)}
             onSubmit={(e) => {
@@ -48,7 +48,7 @@ export default function MuzFooter({ ghost = false }: { ghost?: boolean }) {
                 text={{ note: c.sent, copy: c.copy, copied: c.copied, copyFailed: c.copyFailed }}
               />
             )}
-          </form>
+          </form>}
         </div>
         <img className="mz-flogo" src={withBase("/muz/logo-dark.png")} alt="MUZ STONE" width={231} height={50} />
         <p className="mz-copy">{c.copyright}</p>
