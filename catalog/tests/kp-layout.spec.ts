@@ -31,10 +31,10 @@ for (const lang of ["uk", "en"] as const) {
   const en = lang === "en";
   const prefix = en ? "/en" : "";
   const W = en
-    ? { head: "COMMERCIAL OFFER", valid: /VALID UNTIL \d\d\.\d\d\.\d{4} \(14 DAYS\)/, terms: "TERMS OF THE OFFER", total: "TOTAL INCL. VAT", half: "Half a slab: 50% of the price", old: /Summary|WAREHOUSE|\?/ }
-    : { head: "КОМЕРЦІЙНА ПРОПОЗИЦІЯ", valid: /ДІЙСНА ДО \d\d\.\d\d\.\d{4} \(14 ДНІВ\)/, terms: "УМОВИ ПРОПОЗИЦІЇ", total: "РАЗОМ З ПДВ", half: "Пів сляба: 50% ціни", old: /Зведення|СКЛАД КИЇВ|\?/ };
+    ? { head: "COMMERCIAL OFFER", valid: /VALID UNTIL \d\d\.\d\d\.\d{4} \(14 DAYS\)/, terms: "TERMS OF THE OFFER", total: "TOTAL INCL. VAT", half: "Half a slab: 50% of the price", full: ["Full slab format: 3200 × 1550 × 20 mm", "Full slab area: 4.96 m²"], old: /Summary|WAREHOUSE|\?/ }
+    : { head: "КОМЕРЦІЙНА ПРОПОЗИЦІЯ", valid: /ДІЙСНА ДО \d\d\.\d\d\.\d{4} \(14 ДНІВ\)/, terms: "УМОВИ ПРОПОЗИЦІЇ", total: "РАЗОМ З ПДВ", half: "Пів сляба: 50% ціни", full: ["Формат цілого сляба: 3200 × 1550 × 20 мм", "Площа цілого сляба: 4,96 м²"], old: /Зведення|СКЛАД КИЇВ|\?/ };
 
-  for (const [n, pages] of [[1, 1], [3, 1], [4, 2], [20, 6]]) {
+  for (const [n, pages] of [[1, 1], [3, 1], [4, 2], [7, 3], [20, 6]]) {
     test(`КП на бланку · ${lang} · позицій: ${n}`, async ({ page }) => {
       const pool = [HALF, LONG, ...ids.filter((id) => id !== HALF && id !== LONG && !id.startsWith("sm-"))];
       const cart = pool.slice(0, n).map((id) => ({ id, q: id === HALF ? 0.5 : 1 }));
@@ -45,6 +45,9 @@ for (const lang of ["uk", "en"] as const) {
       expect(pdf.text).toMatch(W.valid);
       expect(pdf.text).toContain(CLIENT); // довге ім'я переноситься, але не обрізається
       expect(pdf.text).toContain(W.half);
+      // Підпис «цілого сляба» — лише в позиції на пів сляба (Р-52).
+      for (const f of W.full) expect(count(pdf.text, f.split(":")[0])).toBe(1);
+      for (const f of W.full) expect(pdf.text).toContain(f);
       expect(pdf.text).not.toMatch(W.old);
       // Підсумок і умови — один раз, на останній сторінці; суми ті самі, що в заявці.
       expect(count(pdf.text, W.terms)).toBe(1);
@@ -58,6 +61,18 @@ for (const lang of ["uk", "en"] as const) {
     });
   }
 }
+
+test("підсумок не лишається сам на сторінці: 2–20 позицій (Р-52)", async ({ page }) => {
+  test.setTimeout(90_000);
+  const pool = ids.filter((id) => !id.startsWith("sm-"));
+  for (const n of [2, 3, 6, 7, 10, 11, 14, 15, 18, 19]) {
+    const pdf = await kp(page, pool.slice(0, n).map((id) => ({ id, q: 1 })));
+    const last = pdf.pages.at(-1)!;
+    expect(count(last, "ЦІНА ЗА СЛЯБ"), `позицій: ${n}`).toBeGreaterThan(0);
+    expect(count(last, "РАЗОМ З ПДВ")).toBe(1);
+    expect(count(pdf.text, "ЦІНА ЗА СЛЯБ")).toBe(n);
+  }
+});
 
 test("КП без фото: сірий блок замість фото, бланк на місці", async ({ page }) => {
   const pdf = await kp(page, [{ id: "cristallo", q: 1 }, { id: "wild-silk", q: 1 }], { block: "**/photos/**" });

@@ -199,6 +199,8 @@ export const en: Dict = {
     forClient: "FOR: ",
     prepared: "PREPARED BY ALTACO / ",
     totalRow: "TOTAL INCL. VAT",
+    formatFull: "Full slab format: ",
+    areaFull: "Full slab area: ",
     half: "Half a slab: 50% of the price. The size of the part is agreed separately.",
     noPhoto: "An ALTACO manager will provide the photo",
     priceM2: "PRICE PER M², VAT INCL.",

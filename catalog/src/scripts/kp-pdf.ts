@@ -89,6 +89,8 @@ export async function buildKpPdf(model: KpModel, locale: "uk" | "en" = "uk"): Pr
   };
   const R = (x: number, y: number, w: number, h: number, c: string) => { pdf.setFillColor(c); pdf.rect(x, y, w, h, "F"); };
   const BOTTOM = 283, ROW = 60;
+  /** Чи вміщуються підсумок і умови під рядком y. */
+  const totalsFit = (y: number) => y + 38 <= BOTTOM + 4;
 
   // Бланк із брендбука 2025 (A4-01_ukr / A4-02_eng). Псевдоніми orn/hdr: картинка у файлі один раз.
   const sheet = () => {
@@ -105,8 +107,9 @@ export async function buildKpPdf(model: KpModel, locale: "uk" | "en" = "uk"): Pr
     let ty = y;
     ty += T(r.name, x, ty, 13, dark, true, w) + 1;
     ty += T(`${r.type}, ${r.finish}`, x, ty, 8, ink, false, w) + 1;
-    ty += T(r.format, x, ty, 8, ink, false, w) + 1;
-    ty += T(`${r.area} · ${r.coll}`, x, ty, 8, muted, false, w) + 1;
+    // Пів сляба: розмір і площа — цілого, тому з підписом (Р-52).
+    ty += T((r.half ? L.formatFull : "") + r.format, x, ty, 8, ink, false, w) + 1;
+    ty += T(`${r.half ? L.areaFull : ""}${r.area} · ${r.coll}`, x, ty, 8, muted, false, w) + 1;
     if (r.half) T(r.half, x, ty, 6, muted, false, w);
     const mid = x + w / 2;
     T(L.priceM2, x, pricesY, 5.8, muted, false, w / 2 - 2); T(r.price, x, pricesY + 4.8, 9.5, ink);
@@ -131,7 +134,9 @@ export async function buildKpPdf(model: KpModel, locale: "uk" | "en" = "uk"): Pr
     y += 166; line(y);
   } else {
     model.rows.forEach((r, i) => {
-      if (y + ROW > BOTTOM) { nextPage(); y = 34; line(y); }
+      // Останній камінь переходить разом з підсумком, щоб той не лишився сам на сторінці (Р-52).
+      const last = i === model.rows.length - 1;
+      if (y + ROW > BOTTOM || (last && !totalsFit(y + ROW))) { nextPage(); y = 34; line(y); }
       image(pics[i], 16, y + 2.5, 86, 55);
       details(r, 108, y + 7, 86, y + 41);
       y += ROW; line(y);
@@ -139,7 +144,7 @@ export async function buildKpPdf(model: KpModel, locale: "uk" | "en" = "uk"): Pr
   }
 
   // Підсумок і умови разом, один раз.
-  if (y + 38 > BOTTOM + 4) { nextPage(); y = 32; }
+  if (!totalsFit(y)) { nextPage(); y = 32; }
   R(16, y + 3, 178, 10, gold);
   T(L.totalRow, 19, y + 9.4, 9, "#FFFFFF", true); T(model.qtyShort, 130, y + 9.4, 9, "#FFFFFF", true, 60, "right");
   T(model.total, 191, y + 9.4, 11, "#FFFFFF", true, 45, "right");
