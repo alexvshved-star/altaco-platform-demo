@@ -192,6 +192,7 @@ export const t = {
   pdf: {
     docTitle: "Комерційна пропозиція ALTACO",
     head: "КОМЕРЦІЙНА ПРОПОЗИЦІЯ",
+    no: "№ ",
     number: "КОМЕРЦІЙНА ПРОПОЗИЦІЯ № {no}",
     valid: "ДІЙСНА ДО {until} ({days} ДНІВ)",
     validTerm: "Пропозиція № {no} дійсна {days} днів від дати формування, до {until}.",
