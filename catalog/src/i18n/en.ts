@@ -229,7 +229,6 @@ export const en: Dict = {
       "Prices in EUR, VAT included. Payment in UAH at the agreed exchange rate on the payment date.",
       "An ALTACO manager confirms availability, quantity, reservation, shipping date and payment.",
       "Photos show the character of the material; the actual pattern of a specific slab is agreed separately.",
-      "Prices and availability must be confirmed by a manager before ordering.",
     ],
   },
   footer: {

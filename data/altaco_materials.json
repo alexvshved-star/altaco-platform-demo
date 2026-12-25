@@ -65,7 +65,7 @@
       "slab_size_mm": { "w": 1940, "h": 3120 },
       "price_eur_m2": 320,
       "tags": ["kitchen", "grey"],
-      "stock_location": "dnipro",
+      "stock_location": "kyiv",
       "published": true
     },
     {
@@ -79,7 +79,7 @@
       "slab_size_mm": { "w": 1880, "h": 3260 },
       "price_eur_m2": 320,
       "tags": ["kitchen", "grey"],
-      "stock_location": "dnipro",
+      "stock_location": "kyiv",
       "published": true
     },
     {
@@ -93,7 +93,7 @@
       "slab_size_mm": { "w": 1910, "h": 2610 },
       "price_eur_m2": 580,
       "tags": ["kitchen", "grey"],
-      "stock_location": "dnipro",
+      "stock_location": "kyiv",
       "published": true
     },
     {
