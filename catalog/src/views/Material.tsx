@@ -36,10 +36,14 @@ export function materialMeta(id: string, locale: Locale) {
   const finishText = m.finishes.length ? m.finishes.map((f) => finishLabel(f, locale)).join(", ") : "—";
   const thicknessText = m.thicknesses_mm.length ? `${m.thicknesses_mm.join(", ")} ${t.ui.mm}` : "—";
   const priceText = m.priceFromEurM2 ? formatPriceM2(m.priceFromEurM2, locale) : en ? "on request" : "за запитом";
+  // Кілька позицій з однаковою назвою: обробка й розмір у заголовку розрізняють сторінки (Р-50).
+  const shared = getMaterials().filter((x) => x.name === m.name).length > 1;
+  const size = m.slabSize ? `${[m.slabSize.h, m.slabSize.w, ...(m.thicknesses_mm.length ? [m.thicknesses_mm.join("/")] : [])].join(" × ")} ${t.ui.mm}` : "";
+  const titleName = shared ? [m.name, finishText, size].filter(Boolean).join(", ") : m.name;
   if (en) {
     const title = inStock
-      ? `${m.name} — ${typeL}, ${m.lineName} | slab in stock in ${cityLoc} and to order | ${t.site.name}`
-      : `${m.name} — ${typeL}, ${m.lineName} | to order in Ukraine | ${t.site.name}`;
+      ? `${titleName} — ${typeL}, ${m.lineName} | slab in stock in ${cityLoc} and to order | ${t.site.name}`
+      : `${titleName} — ${typeL}, ${m.lineName} | to order in Ukraine | ${t.site.name}`;
     const description =
       `${m.name}: ${typeL}, ${m.lineName} collection, ${finishText} finish, ${thicknessText} thick. ` +
       `${inStock ? `In stock in ${cityLoc}` : "To order"}. Delivery to order across Ukraine. Price ${priceText}. ${t.site.name}, Kyiv.`;
@@ -47,8 +51,8 @@ export function materialMeta(id: string, locale: Locale) {
   }
   const availText = inStock ? `В наявності у ${cityLoc}` : "Під замовлення";
   const title = inStock
-    ? `${m.name} — ${typeL}, ${m.lineName} | сляб у ${cityLoc} та під замовлення | ${t.site.name}`
-    : `${m.name} — ${typeL}, ${m.lineName} | під замовлення в Україні | ${t.site.name}`;
+    ? `${titleName} — ${typeL}, ${m.lineName} | сляб у ${cityLoc} та під замовлення | ${t.site.name}`
+    : `${titleName} — ${typeL}, ${m.lineName} | під замовлення в Україні | ${t.site.name}`;
   const description =
     `${m.name} — ${typeL}, колекція ${m.lineName}, обробка ${finishText}, товщина ${thicknessText}. ` +
     `${availText}. Поставка під замовлення по Україні. Ціна ${priceText}. ${t.site.name}, ${BUSINESS.city}.`;

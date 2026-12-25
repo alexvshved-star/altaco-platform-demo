@@ -1,4 +1,6 @@
 // Заявка зберігається в браузері (localStorage), як кошик на NEURICA. Без бекенду.
+import { RENAMED_IDS } from "../lib/renamed";
+
 // Ключ і формат — {id, q}[]; ціни й назви беруться з публічних даних сторінки.
 export interface CartLine { id: string; q: number }
 
@@ -9,8 +11,12 @@ export function readCart(): CartLine[] {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "[]");
     if (!Array.isArray(raw)) return [];
+    const seen = new Set<string>();
     return raw
       .filter((x) => x && typeof x.id === "string" && typeof x.q === "number" && x.q > 0)
+      // Стара адреса матеріалу → нова (Р-50); та сама позиція двічі не потрапляє.
+      .map((x): CartLine => ({ id: Object.hasOwn(RENAMED_IDS, x.id) ? RENAMED_IDS[x.id] : x.id, q: x.q }))
+      .filter((x) => !seen.has(x.id) && seen.add(x.id))
       .slice(0, MAX_LINES);
   } catch {
     return [];

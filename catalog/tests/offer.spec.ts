@@ -56,10 +56,10 @@ for (const lang of ["uk", "en"]) {
     await expect(page.locator("main .lead")).toHaveText(en
       ? "Add materials from the catalogue, set the quantity you need, and we will prepare a commercial offer."
       : "Додайте матеріали з каталогу, вкажіть потрібну кількість, і ми підготуємо комерційну пропозицію.");
-    await page.goto(`${prefix}/katalog/duetto-kusok/`);
+    await page.goto(`${prefix}/katalog/duetto/`);
     await page.locator("[data-add]").last().click();
     await expect(page.locator("[data-slabs] + .u")).toHaveText(en ? "SLAB" : "СЛЯБ");
-    await page.goto(`${prefix}/katalog/carbon-grey-kusok/`);
+    await page.goto(`${prefix}/katalog/carbon-grey-3350/`);
     await page.locator("[data-add]").last().click();
     await expect(page.locator("[data-slabs] + .u")).toHaveText(en ? "SLABS" : "СЛЯБИ");
     await page.goto(`${prefix}/katalog/sm-caledonia-silk-3200/`);

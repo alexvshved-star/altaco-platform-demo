@@ -2,7 +2,8 @@
 // Лише тестові дані: реальний контракт не змінюємо й статус «під замовлення» не підробляємо.
 // Запуск: npm run test:units (Node 22.6+ читає .ts через --experimental-strip-types).
 import { readFileSync } from "node:fs";
-import { catalogOrder, stoneName } from "../src/lib/order.ts";
+import { RENAMED_IDS } from "../src/lib/renamed.ts";
+import { catalogOrder } from "../src/lib/order.ts";
 import { slabWord } from "../src/lib/plural.ts";
 import { kpStamp } from "../src/lib/kpNumber.ts";
 import { requestMailText, splitOffer } from "../src/lib/requestMail.ts";
@@ -93,12 +94,19 @@ const ordered = catalogOrder(all);
 const names = ordered.filter((m) => m.line !== "santa-margherita").map((m) => m.name);
 eq(ordered.length === all.length && new Set(ordered).size === all.length, true, "порядок: жодної позиції не втрачено");
 eq(ordered.slice(-26).every((m) => m.line === "santa-margherita"), true, "порядок: Santa Margherita в кінці");
-eq(names.slice(0, 13).join(" · "), "Azul Macauba · Arabescato Classico · Black Tempest · Black Tempest 2022 · Brown Silk · Moon Rock · Atlantic Stone · Statuarietto · Calacatta Gold · Azul Aran · Azul Aran 2024 · Azul Aran 2026 · Palissandro Bluette", "порядок: перші 10 і їхні партії");
+eq(names.slice(0, 13).join(" · "), "Azul Macauba · Arabescato Classico · Black Tempest · Black Tempest · Brown Silk · Moon Rock · Atlantic Stone · Statuarietto · Calacatta Gold · Azul Aran · Azul Aran · Azul Aran · Palissandro Bluette", "порядок: перші 10 і їхні партії");
 for (const s of ["Azul Aran", "Black Tempest", "Carbon Grey", "Mystic Grey", "Nero Zimbabwe"]) {
-  const at = names.flatMap((n, i) => (stoneName(n) === s ? [i] : []));
+  const at = names.flatMap((n, i) => (n === s ? [i] : []));
   eq(at.length > 1 && at.at(-1) - at[0] === at.length - 1, true, `порядок: ${s} — партії поруч (${at.length})`);
 }
 eq(ordered.slice(13, -26).map((m) => m.type).filter((t, i, a) => t !== a[i - 1]).join(), "quartzite,marble,granite,travertine", "порядок: решта натурального за типом");
+
+// Р-50: назви без років і номерів партій; кожна позиція впізнавана за назвою, обробкою й розміром.
+const shown = all.filter((m) => m.published);
+eq(shown.filter((m) => /\b20\d\d\b|\/\d/.test(m.name)).map((m) => m.name).join(), "", "назви: без років і номерів партій");
+const looks = shown.map((m) => [m.name, m.finish, m.slab_size_mm?.h, m.slab_size_mm?.w, m.thicknesses_mm].join("|"));
+eq(looks.filter((k, i) => looks.indexOf(k) !== i).join(), "", "каталог: немає двох позицій з однаковими назвою, обробкою й розміром");
+eq(Object.entries(RENAMED_IDS).filter(([o, n]) => all.some((m) => m.id === o) || !all.some((m) => m.id === n)).join(), "", "перейменування: старих id немає, нові є в контракті");
 
 if (failures) { console.error(`\n${failures} перевірок не пройдено.`); process.exit(1); }
 console.log("\nУсі перевірки пройдено.");

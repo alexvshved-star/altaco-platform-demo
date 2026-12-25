@@ -111,7 +111,7 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
       <div className="grid" data-role="grid">
         {shown.map((c) => (
           <article key={c.id} className="material-card" data-id={c.id} data-name={c.name} data-price={c.price ?? ""}>
-            <Link href={c.url.replace(process.env.NEXT_PUBLIC_BASE_PATH ?? "", "") || "/"} aria-label={`${c.name}, ${c.priceText}`} onClick={() => rememberCatalogReturn(c.id, window.location.search)}>
+            <Link href={c.url.replace(process.env.NEXT_PUBLIC_BASE_PATH ?? "", "") || "/"} aria-label={`${c.name}, ${c.meta}, ${c.priceText}`} onClick={() => rememberCatalogReturn(c.id, window.location.search)}>
               <span className="frame">
                 {c.photo ? <img src={c.photo} alt={c.alt} loading="lazy" decoding="async" /> : <span className="ph" dangerouslySetInnerHTML={{ __html: c.placeholder ?? "" }} />}
               </span>

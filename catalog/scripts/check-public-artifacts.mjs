@@ -58,11 +58,17 @@ for (const file of allFiles) {
 }
 if (grepHits === 0) pass(`Grep out/ (${allFiles.length} файлів): жодного входження ${FORBIDDEN.join(", ")}`);
 
-// ── 1а. Позначок формату немає ніде на сайті (Р-49). Адреси з «kusok» лишаються; презентації PDF не чіпаємо. ──
+// ── 1а. Позначок формату немає ніде на сайті (Р-49). Презентації PDF не чіпаємо. ──
 const LABELS = /шматок сляба|шматка сляба|зразков\S* сляб|slab piece|sample slab|format_label|"format":"(?:piece|sample)"/i;
 const labelled = allFiles.filter((f) => /\.(html|js|json|txt|xml)$/.test(f) && LABELS.test(readFileSync(f, "utf-8").replace(/\\"/g, '"')));
 if (labelled.length) labelled.forEach((f) => fail(`позначка формату у ${path.relative(dist, f)}`));
 else pass("Позначок «шматок сляба» / «зразковий сляб» немає (UK/EN)");
+
+// ── 1б. Назви й адреси без років партій і слова kusok (Р-50). У JS старі id лишаються: за ними оновлюється збережена заявка. ──
+const OLD = /kusok|(?:black-tempest|azul-aran|nero-zimbabwe|nero-zimbabwe-na|mystic-grey)-20\d\d|(?:Black Tempest|Azul Aran|Nero Zimbabwe|Mystic Grey)(?: NA)? 20\d\d/i;
+const dated = allFiles.filter((f) => OLD.test(path.relative(dist, f)) || (/\.(html|json|txt|xml)$/.test(f) && OLD.test(readFileSync(f, "utf-8"))));
+if (dated.length) dated.forEach((f) => fail(`стара назва або адреса у ${path.relative(dist, f)}`));
+else pass("Назви й адреси без років партій і «kusok»");
 
 // ── 2. Не-published id відсутні в публічних артефактах ──
 let leakHits = 0;

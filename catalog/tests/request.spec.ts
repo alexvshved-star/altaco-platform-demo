@@ -43,13 +43,32 @@ test("лист розрізняє матеріали з однаковою на�
 });
 
 test("дві Carbon Grey розрізняються розміром у заявці й листі (Р-49)", async ({ page }) => {
-  await openWith(page, ["carbon-grey", "carbon-grey-kusok"].map((id) => ({ id, q: 1 })));
+  await openWith(page, ["carbon-grey", "carbon-grey-3350"].map((id) => ({ id, q: 1 })));
   await expect(page.locator('[data-id="carbon-grey"] .info')).toContainText("3370 × 1910 × 20 мм");
-  await expect(page.locator('[data-id="carbon-grey-kusok"] .info')).toContainText("3350 × 1150 × 20 мм");
+  await expect(page.locator('[data-id="carbon-grey-3350"] .info')).toContainText("3350 × 1150 × 20 мм");
   await page.locator("main + section button[type=submit]").click();
   const mail = decodeURIComponent((await page.locator('[data-role="mail-prepared"]').getAttribute("data-mailto"))!);
   expect(mail).toMatch(/1\. Carbon Grey, .*3370 × 1910 × 20 мм: 1 сл\./);
   expect(mail).toMatch(/2\. Carbon Grey, .*3350 × 1150 × 20 мм: 1 сл\./);
+});
+
+test("заявка зі старими id: матеріали на місці, невідомий id не ламає сторінку (Р-50)", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/zayavka/");
+  await page.evaluate((c) => localStorage.setItem("altaco.request.v1", JSON.stringify(c)), [
+    { id: "duetto-kusok", q: 1 }, { id: "azul-aran-2026", q: 2 }, { id: "azul-aran-3570", q: 5 },
+    { id: "nero-zimbabwe-na-2022", q: 1 }, { id: "no-such-material", q: 1 }, { id: "constructor", q: 1 },
+  ]);
+  await page.reload();
+  await expect(page.locator(".cart-row")).toHaveCount(3);
+  expect(await page.locator(".cart-row").evaluateAll((r) => r.map((e) => e.getAttribute("data-id")))).toEqual(["duetto", "azul-aran-3570", "nero-zimbabwe-levigato"]);
+  await expect(page.locator('[data-id="azul-aran-3570"] [data-q]')).toHaveValue("2");
+  // Зміна кількості зберігає вже нові id.
+  await page.locator('[data-id="duetto"] [data-q]').fill("2");
+  await page.locator('[data-id="duetto"] [data-q]').press("Tab");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("altaco.request.v1"))).toContain('"id":"duetto","q":2');
+  expect(errors).toEqual([]);
 });
 
 test("фото не завантажилось: КП усе одно формується", async ({ page }) => {

@@ -50,7 +50,7 @@ test.describe("Каталог", () => {
     const read = () => page.locator(".material-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-id")!));
     await page.goto("/katalog/");
     const uk = await read();
-    expect(uk.slice(0, 5)).toEqual(["azul-macauba", "arabescato-classico", "black-tempest", "black-tempest-2022", "brown-silk"]);
+    expect(uk.slice(0, 5)).toEqual(["azul-macauba", "arabescato-classico", "black-tempest", "black-tempest-polished", "brown-silk"]);
     const firstSm = uk.findIndex((id) => lineOf.get(id) === "santa-margherita");
     expect(uk.slice(firstSm).every((id) => lineOf.get(id) === "santa-margherita")).toBe(true);
     // Після сортування «За замовчуванням» повертає той самий порядок.
@@ -60,6 +60,36 @@ test.describe("Каталог", () => {
     expect(await read()).toEqual(uk);
     await page.goto("/en/katalog/");
     expect(await read()).toEqual(uk);
+  });
+
+  test("картки: розмір у кожного каменю, немає двох однакових за назвою, обробкою й розміром (Р-50)", async ({ page }) => {
+    for (const pre of ["", "/en"]) {
+      const mm = pre ? "mm" : "мм";
+      await page.goto(`${pre}/katalog/`);
+      const cards = await page.locator(".material-card").evaluateAll((els) =>
+        els.map((e) => ({ id: e.getAttribute("data-id")!, name: e.querySelector(".name")!.textContent!, meta: e.querySelector(".meta")!.textContent!.replaceAll("\u00a0", " ") })));
+      expect(cards).toHaveLength(published.length);
+      for (const c of cards) {
+        const m = published.find((x) => x.id === c.id)!;
+        expect(c.name).toBe(m.name);
+        expect(c.meta.endsWith(` · ${m.slab_size_mm!.h} × ${m.slab_size_mm!.w} × ${m.thicknesses_mm!.join("/")} ${mm}`), `${c.id}: ${c.meta}`).toBe(true);
+      }
+      const keys = cards.map((c) => `${c.name} | ${c.meta}`);
+      expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([]);
+    }
+  });
+
+  test("заголовки сторінок різні; для однакових назв — з обробкою й розміром (Р-50)", async ({ request }) => {
+    for (const pre of ["", "/en"]) {
+      const titles = new Map<string, string>();
+      for (const m of published) {
+        const html = await (await request.get(`${pre}/katalog/${m.id}/`)).text();
+        titles.set(m.id, html.match(/<title>([^<]+)</)![1]);
+      }
+      expect(new Set(titles.values()).size).toBe(published.length);
+      expect(titles.get("carbon-grey-3350")).toContain(pre ? "Carbon Grey, honed (levigato), 3350 × 1150 × 20 mm" : "Carbon Grey, матовий (levigato / honed), 3350 × 1150 × 20 мм");
+      expect(titles.get("cristallo")).toMatch(/^Cristallo — /);
+    }
   });
 
   test("кожен фільтр звужує видачу; комбінація = перетин; скинути повертає все", async ({ page }) => {
@@ -117,7 +147,7 @@ test.describe("Каталог", () => {
 
 test.describe("Картка матеріалу", () => {
   test("одиниця для всіх — сляб, без позначок формату; розмір на сторінці (Р-49)", async ({ page }) => {
-    for (const id of ["duetto-kusok", "carbon-grey", "carbon-grey-kusok", "travertino-grigio"]) {
+    for (const id of ["duetto", "carbon-grey", "carbon-grey-3350", "travertino-grigio"]) {
       const m = published.find((x) => x.id === id)!;
       for (const l of ["uk", "en"] as const) {
         await page.goto(`${l === "en" ? "/en" : ""}/katalog/${id}`);
