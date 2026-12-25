@@ -149,7 +149,7 @@
 .mz-flogo { display: block; width: 200px; height: auto; margin: 46px auto 16px; }
 .mz-copy { margin: 0; text-align: right; font-size: 10px; color: #cfd1d4; }
 @media (min-width: 760px) {
-  .mz-contacts { grid-template-columns: 1fr 1.6fr; gap: 0; }
+  .mz-contacts { grid-template-columns: minmax(max-content, 1fr) 1.6fr; gap: 0; }
   .mz-addr { padding-right: 34px; border-right: 1px solid #55585d; }
   .mz-form { padding-left: 34px; }
   .mz-two { grid-template-columns: 1fr 1fr; }

@@ -280,6 +280,21 @@ test.describe("Картка матеріалу", () => {
     }
   });
 
+  test("Muz Stone: у контактах і листі форми їхня пошта, пошти ALTACO немає (Р-57)", async ({ page, request }) => {
+    const email = "ivanmuzyka.dp@gmail.com";
+    for (const pre of ["", "/en"]) for (const p of ["", "vyrobnytstvo/", "vydy-kamenyu/"]) {
+      const url = `${pre}/muzstone/${p}`;
+      expect(await (await request.get(url)).text(), url).not.toContain("altacostone@");
+      await page.goto(url);
+      await expect(page.locator(`#contacts a[href="mailto:${email}"]`)).toHaveText(email);
+      await page.locator("#contacts [name=text]").fill("Тест");
+      await page.locator("#contacts button[type=submit]").click();
+      const prepared = page.locator('#contacts [data-role="mail-prepared"]');
+      expect(decodeURIComponent((await prepared.getAttribute("data-mailto")) ?? "")).toMatch(new RegExp(`^mailto:${email}\\?`));
+      await expect(page.locator("#contacts")).not.toContainText("altacostone");
+    }
+  });
+
   test("404 для не-published і неіснуючих id", async ({ page }) => {
     for (const id of [...unpublished.map((m) => m.id), "no-such-material"]) {
       const resp = await page.goto(`/katalog/${id}`);
