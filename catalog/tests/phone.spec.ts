@@ -56,6 +56,40 @@ for (const [l, pre] of LANGS) {
     await expect(page).toHaveURL(/\/katalog\/$/);
   });
 
+  test(`фільтри: підпис над кнопкою, однакові проміжки між полями й кнопкою · ${l} (Р-76)`, async ({ page }) => {
+    const cap = page.locator(".more-box .cap");
+    for (const width of [375, 430, 760]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`${pre}/katalog/`);
+      await expect(more(page)).toHaveAttribute("data-ready", "true");
+      const at = async (s: string) => (await page.locator(s).boundingBox())!;
+      const gap = async (a: string, b: string) => { const x = await at(a), y = await at(b); return y.y - x.y - x.height; };
+      const [quartz, stone, button, sort] = ['[data-facet="quartz"]', '[data-facet="stone"]', '[data-role="more-filters"]', '[data-role="sort"]'];
+      expect(await overflow(page), String(width)).toBeLessThanOrEqual(0);
+      const above = await gap(stone, button);
+      // Підпис «Фільтри» — як у «Кварц»: стиль, лівий край, 6 px до рамки.
+      await expect(cap).toBeVisible();
+      await expect(cap).toHaveText(l === "en" ? "Filters" : "Фільтри");
+      await expect(page.getByRole("button", { name: label[l], exact: true })).toBeVisible();
+      const look = (s: string) => page.locator(s).evaluate((e) => { const c = getComputedStyle(e); return [c.fontSize, c.color, c.textTransform, c.letterSpacing, c.fontFamily, e.getBoundingClientRect().x, e.getBoundingClientRect().height]; });
+      expect(await look(".more-box .cap")).toEqual(await look("#filter-quartz .cap"));
+      expect(Math.abs((await gap(".more-box .cap", button)) - 6), String(width)).toBeLessThanOrEqual(0.5);
+      expect((await at(button)).x).toBe((await at(quartz)).x);
+      await more(page).click();
+      expect(await gap(stone, button), String(width)).toBe(above); // відкриття нічого не зсуває
+      expect(Math.abs((await gap(button, sort)) - above), String(width)).toBeLessThanOrEqual(1);
+      // Від 472 px «Кварц» і «Камінь» стоять поруч в одному ряду, проміжку по вертикалі між ними немає.
+      if (width < 472) expect(Math.abs((await gap(quartz, stone)) - above), String(width)).toBeLessThanOrEqual(1);
+      else expect((await at(quartz)).y, String(width)).toBe((await at(stone)).y);
+      expect(await overflow(page), String(width)).toBeLessThanOrEqual(0);
+    }
+    for (const width of [761, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(cap).toBeHidden();
+      await expect(more(page)).toBeHidden();
+    }
+  });
+
   test(`«Ще фільтри»: блок відкритий, якщо фільтр чи сортування вже в адресі · ${l} (Р-73)`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     for (const [query, open, count] of [["finish=polished", true, 1], ["color=white", true, 1], ["thickness=20", true, 1], ["sort=name", true, 1],
