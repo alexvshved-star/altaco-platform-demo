@@ -28,7 +28,7 @@ export const en: Dict = {
   },
   catalog: {
     title: "Materials catalogue",
-    intro: "Premium natural stone for interiors and kitchens. We select every slab in person, working directly with quarries and factories in Italy and Brazil.",
+    intro: "Santa Margherita quartz agglomerate and premium natural stone for kitchens and interiors. We select every natural stone slab in person, working directly with quarries and factories in Italy and Brazil.",
     countOne: "material",
     countFew: "materials",
     countMany: "materials",

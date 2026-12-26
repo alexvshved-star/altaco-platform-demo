@@ -1,5 +1,5 @@
 // Вигляд картки каталогу (серверна частина): усе, що потрібно клієнтській сітці з фільтрами.
-import { typeLabel, finishLabel, materialColors, imageAlt } from "./catalog";
+import { typeLabel, finishLabel, materialColors, materialGroups, imageAlt } from "./catalog";
 import { formatPriceM2 } from "./format";
 import { placeholderSvg } from "./placeholder";
 import { withBase } from "./base";
@@ -50,8 +50,7 @@ export function cardView(m: Material, locale: Locale = "uk"): CardView {
     onOrder,
     published: m.published,
     facets: {
-      type: [m.type],
-      line: [m.line],
+      group: materialGroups(m),
       finish: m.finishes,
       color: materialColors(m),
       thickness: m.thicknesses_mm.map(String),

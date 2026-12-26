@@ -181,6 +181,8 @@ export interface Facet {
   /** Текст першого пункту селекта (стан «усі значення»). */
   placeholder: string;
   values: { value: string; label: string; count: number }[];
+  /** Списки «Кварц» і «Камінь» (Р-62): значення — «параметр=значення» адреси, вибір один на обидва списки. */
+  group?: boolean;
 }
 
 // ── Канонічні таксономії: ФІКСОВАНИЙ склад і порядок, показуються завжди (з 0 теж).
@@ -197,11 +199,6 @@ const TYPE_TAXONOMY: TaxoEntry[] = [
   { value: "labradorite", label: "лабрадорит", en: "labradorite" },
   { value: "travertine", label: "травертин", en: "travertine" },
   { value: "onyx", label: "онікс", en: "onyx" },
-];
-const COLLECTION_TAXONOMY: TaxoEntry[] = [
-  { value: "bagnara-selection", label: "Bagnara Selection", en: "Bagnara Selection" },
-  { value: "santa-margherita", label: "Santa Margherita", en: "Santa Margherita" },
-  { value: "italian-stone", label: "Italian Stone", en: "Italian Stone" },
 ];
 const COLOR_TAXONOMY: TaxoEntry[] = [
   { value: "white", label: "Білий", en: "White" },
@@ -277,16 +274,49 @@ function canonicalFacet(
   };
 }
 
+/** Натуральний камінь: усе, крім агломератів Santa Margherita. */
+export function isNaturalStone(m: { line: string; type: string }): boolean {
+  return m.line !== "santa-margherita" && !m.type.startsWith("sm-");
+}
+
+/** Списки «Кварц» і «Камінь» замість фільтрів за типом і колекцією (Р-62). Порожні пункти не показуємо. */
+const GROUP_TAXONOMY: { key: string; label: [string, string]; placeholder: [string, string]; values: TaxoEntry[] }[] = [
+  {
+    key: "quartz", label: ["Кварц", "Quartz"], placeholder: ["Santa Margherita", "Santa Margherita"],
+    values: [{ value: "line=santa-margherita", label: "SM Quartz", en: "SM Quartz" }],
+  },
+  {
+    key: "stone", label: ["Камінь", "Stone"], placeholder: ["Натуральний камінь", "Natural stone"],
+    values: [
+      { value: "stone=natural", label: "Увесь натуральний камінь", en: "All natural stone" },
+      { value: "line=bagnara-selection", label: "Bagnara Selection", en: "Bagnara Selection" },
+      { value: "line=italian-stone", label: "Italian Stone", en: "Italian Stone" },
+      { value: "type=marble", label: "Мармур", en: "Marble" },
+      { value: "type=quartzite", label: "Кварцит", en: "Quartzite" },
+      { value: "type=granite", label: "Граніт", en: "Granite" },
+      { value: "type=travertine", label: "Травертин", en: "Travertine" },
+    ],
+  },
+];
+/** Усі значення «параметр=значення», під які підпадає матеріал. */
+export function materialGroups(m: Material): string[] {
+  return [`line=${m.line}`, `type=${m.type}`, ...(isNaturalStone(m) ? ["stone=natural"] : [])];
+}
+
 const FACET_TEXT = {
-  uk: { type: ["Тип каменю", "Усі типи каменю"], line: ["Виробник / колекція", "Усі колекції"], finish: ["Обробка поверхні", "Усі види обробки"], color: ["Колір", "Усі кольори"], thickness: ["Товщина", "Усі товщини"] },
-  en: { type: ["Stone type", "All stone types"], line: ["Producer / collection", "All collections"], finish: ["Surface finish", "All finishes"], color: ["Colour", "All colours"], thickness: ["Thickness", "All thicknesses"] },
+  uk: { finish: ["Обробка поверхні", "Усі види обробки"], color: ["Колір", "Усі кольори"], thickness: ["Товщина", "Усі товщини"] },
+  en: { finish: ["Surface finish", "All finishes"], color: ["Colour", "All colours"], thickness: ["Thickness", "All thicknesses"] },
 } as const;
 
 export function getFacets(materials: Material[] = getMaterials(), locale: Locale = "uk"): Facet[] {
   const f = FACET_TEXT[locale];
+  const l = locale === "en" ? 1 : 0;
+  const groups = GROUP_TAXONOMY.map((g): Facet => {
+    const facet = canonicalFacet(locale, g.key, g.label[l], g.placeholder[l], g.values, materials, materialGroups);
+    return { ...facet, group: true, values: facet.values.filter((v) => v.count > 0) };
+  });
   return [
-    canonicalFacet(locale, "type", f.type[0], f.type[1], TYPE_TAXONOMY, materials, (m) => [m.type]),
-    canonicalFacet(locale, "line", f.line[0], f.line[1], COLLECTION_TAXONOMY, materials, (m) => [m.line]),
+    ...groups,
     canonicalFacet(locale, "finish", f.finish[0], f.finish[1], FINISH_TAXONOMY, materials, (m) => m.finishes),
     canonicalFacet(locale, "color", f.color[0], f.color[1], COLOR_TAXONOMY, materials, materialColors),
     canonicalFacet(locale, "thickness", f.thickness[0], f.thickness[1], THICKNESS_TAXONOMY, materials, (m) => m.thicknesses_mm.map(String)),

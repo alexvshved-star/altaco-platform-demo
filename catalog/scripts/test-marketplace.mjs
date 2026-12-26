@@ -37,7 +37,12 @@ offenders.length
 // ── 2. Білд на копії з новою лінією ──
 const tmp = mkdtempSync(path.join(tmpdir(), "altaco-marketplace-"));
 const extended = JSON.parse(realBefore);
-const lines = ["bagnara-selection", "santa-margherita", "italian-stone"];
+// Р-62: пункти списків «Кварц» і «Камінь» та їх порядок; значення — «параметр=значення».
+const natural = (m) => m.line !== "santa-margherita" && !m.type.startsWith("sm-");
+const lists = {
+  quartz: ["line=santa-margherita"],
+  stone: ["stone=natural", "line=bagnara-selection", "line=italian-stone", "type=marble", "type=quartzite", "type=granite", "type=travertine"],
+};
 const sample = extended.materials.find((m) => m.published);
 extended.lines.push({ id: "marmo-elite-test", name: "Marmo Elite (тест)" });
 for (const [id, line] of [["test-statuario-marketplace", "marmo-elite-test"], ["test-sm", "santa-margherita"]]) {
@@ -63,21 +68,22 @@ try {
     const dir = locale === "uk" ? out : path.join(out, locale);
     const catalog = path.join(dir, "katalog", "index.html");
     const html = readFileSync(existsSync(catalog) ? catalog : path.join(dir, "index.html"), "utf-8");
-    const select = html.match(/<select[^>]*data-facet="line"[^>]*>(.*?)<\/select>/s)?.[1] ?? "";
-    const options = [...select.matchAll(/<option value="([^"]+)"[^>]*>(.*?)<\/option>/gs)];
-    if (options.map(([, id]) => id).join() !== lines.join()) {
-      fail(`${locale}: змінився канонічний перелік або порядок колекцій`);
-    }
-    for (const [, id, label] of options) {
-      const count = extended.materials.filter((m) => m.published && m.line === id).length;
-      if (!label.replaceAll("<!-- -->", "").endsWith(`(${count})`)) fail(`${locale}: лічильник ${id}`);
+    for (const [key, values] of Object.entries(lists)) {
+      const select = html.match(new RegExp(`<select[^>]*data-facet="${key}"[^>]*>(.*?)</select>`, "s"))?.[1] ?? "";
+      const options = [...select.matchAll(/<option value="([^"]+)"[^>]*>(.*?)<\/option>/gs)];
+      if (options.map(([, id]) => id).join() !== values.join()) fail(`${locale}: змінився перелік або порядок списку ${key}`);
+      for (const [, id, label] of options) {
+        const [param, value] = id.split("=");
+        const count = extended.materials.filter((m) => m.published && (param === "stone" ? natural(m) : m[param] === value)).length;
+        if (!label.replaceAll("<!-- -->", "").endsWith(`(${count})`)) fail(`${locale}: лічильник ${id}`);
+      }
     }
     for (const id of ["test-statuario-marketplace", "test-sm"]) {
       if (!html.includes(`data-id="${id}"`) || !existsSync(path.join(dir, "katalog", id, "index.html"))) {
         fail(`${locale}: відсутня картка або сторінка ${id}`);
       }
     }
-    if (!failures) pass(`${locale}: колекції та їх порядок за Р-28, кількості й обидві нові картки з даних`);
+    if (!failures) pass(`${locale}: списки «Кварц» і «Камінь» за Р-62, кількості й обидві нові картки з даних`);
   }
 } catch (e) {
   fail(`Перевірка тимчасової збірки: ${e.message}\n${e.stdout ?? ""}\n${e.stderr ?? ""}`);

@@ -40,6 +40,19 @@ function expectedCardPrice(m: RawMaterial): string {
   return `€${new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 0 }).format(m.price_eur_m2)} / м²`;
 }
 
+// Списки «Кварц» і «Камінь» (Р-62): пункт → підписи UK/EN і умова за контрактом.
+const natural = (m: RawMaterial) => m.line !== "santa-margherita" && !m.type.startsWith("sm-");
+const LISTS: { list: "quartz" | "stone"; value: string; uk: string; en: string; has: (m: RawMaterial) => boolean }[] = [
+  { list: "quartz", value: "line=santa-margherita", uk: "SM Quartz", en: "SM Quartz", has: (m) => m.line === "santa-margherita" },
+  { list: "stone", value: "stone=natural", uk: "Увесь натуральний камінь", en: "All natural stone", has: natural },
+  { list: "stone", value: "line=bagnara-selection", uk: "Bagnara Selection", en: "Bagnara Selection", has: (m) => m.line === "bagnara-selection" },
+  { list: "stone", value: "line=italian-stone", uk: "Italian Stone", en: "Italian Stone", has: (m) => m.line === "italian-stone" },
+  { list: "stone", value: "type=marble", uk: "Мармур", en: "Marble", has: (m) => m.type === "marble" },
+  { list: "stone", value: "type=quartzite", uk: "Кварцит", en: "Quartzite", has: (m) => m.type === "quartzite" },
+  { list: "stone", value: "type=granite", uk: "Граніт", en: "Granite", has: (m) => m.type === "granite" },
+  { list: "stone", value: "type=travertine", uk: "Травертин", en: "Travertine", has: (m) => m.type === "travertine" },
+];
+
 test.describe("Каталог", () => {
   test("рендерить рівно стільки карток, скільки published у JSON", async ({ page }) => {
     await page.goto("/katalog/");
@@ -111,8 +124,7 @@ test.describe("Каталог", () => {
         const COLOR_KEYS = ["white", "beige", "grey", "dark", "brown", "gold", "green", "blue", "red"];
         const expected = published.filter((m) => {
           const raw =
-            key === "type" ? [m.type]
-            : key === "line" ? [m.line]
+            key === "quartz" || key === "stone" ? LISTS.filter((o) => o.list === key && o.has(m)).map((o) => o.value)
             : key === "finish" ? (m.finish ? [m.finish] : [])
             : key === "color" ? (m.tags ?? []).filter((tg) => COLOR_KEYS.includes(tg))
             : key === "thickness" ? (m.thicknesses_mm ?? []).map(String)
@@ -127,15 +139,100 @@ test.describe("Каталог", () => {
 
     // Комбінація двох фасетів = перетин
     const m0 = published[0];
-    await page.locator('[data-facet="type"]').selectOption(m0.type);
-    await page.locator('[data-facet="line"]').selectOption(m0.line);
-    const intersection = published.filter((m) => m.type === m0.type && m.line === m0.line).length;
+    await page.locator('[data-facet="stone"]').selectOption(`type=${m0.type}`);
+    await page.locator('[data-facet="finish"]').selectOption(m0.finish!);
+    const intersection = published.filter((m) => m.type === m0.type && m.finish === m0.finish).length;
     await expect(visibleCards).toHaveCount(intersection);
 
     // Скинути → все повертається
     await page.locator('[data-role="reset"]').click();
     await expect(visibleCards).toHaveCount(published.length);
     await expect(page.locator('[data-role="count"]')).toContainText(String(published.length));
+  });
+
+  for (const [l, pre] of [["uk", ""], ["en", "/en"]] as const) for (const width of [1280, 375]) {
+    test(`«Кварц» і «Камінь»: кожен пункт, лічильник, взаємне скидання · ${l} · ${width}px (Р-62)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`${pre}/katalog/`);
+      const cards = page.locator(".material-card");
+      const sel = (k: string) => page.locator(`[data-facet="${k}"]`);
+      const en = l === "en";
+      // Підписи й місце: одразу після сортування.
+      expect((await page.locator(".filters .cap").allTextContents()).slice(1, 3)).toEqual(en ? ["Quartz", "Stone"] : ["Кварц", "Камінь"]);
+      for (const list of ["quartz", "stone"] as const) {
+        const first = list === "quartz" ? "Santa Margherita" : en ? "Natural stone" : "Натуральний камінь";
+        const want = LISTS.filter((o) => o.list === list).map((o) => [o[l], published.filter(o.has).length] as const).filter(([, n]) => n > 0);
+        expect(await sel(list).locator("option").allTextContents()).toEqual([first, ...want.map(([label, n]) => `${label} (${n})`)]);
+        await expect(sel(list)).toHaveValue("");
+      }
+      await expect(cards).toHaveCount(published.length);
+      const ids = async () => (await cards.evaluateAll((els) => els.map((e) => e.getAttribute("data-id")!))).sort();
+      for (const o of LISTS) {
+        const other = o.list === "quartz" ? "stone" : "quartz";
+        await sel(other).selectOption({ index: 1 });
+        await sel(o.list).selectOption(o.value);
+        await expect(sel(other)).toHaveValue("");
+        await expect(page).toHaveURL(new RegExp(`/katalog/\\?${o.value}$`));
+        const want = published.filter(o.has).map((m) => m.id).sort();
+        await expect(cards).toHaveCount(want.length);
+        expect(await ids()).toEqual(want);
+      }
+      await page.locator('[data-role="reset"]').click();
+      for (const list of ["quartz", "stone"]) await expect(sel(list)).toHaveValue("");
+      await expect(cards).toHaveCount(published.length);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("«Виробники»: прапор і назва країни в одному рядку на телефоні, каталог і головна (Р-62)", async ({ page }) => {
+    for (const width of [375, 360, 320]) for (const path of ["/", "/katalog/", "/en/", "/en/katalog/"]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      await expect(page.locator(".producers > span").first()).toHaveText(path.startsWith("/en") ? "Producers:" : "Виробники:");
+      const rows = await page.locator(".producer").evaluateAll((els) => els.map((e) =>
+        [...e.children].map((c) => { const b = c.getBoundingClientRect(); return b.top + b.height / 2; })));
+      expect(rows).toHaveLength(2);
+      for (const [flag, name] of rows) expect(Math.abs(flag - name), `${path} ${width}`).toBeLessThan(4);
+    }
+  });
+
+  test("старі посилання вибирають пункт у своєму списку; line важливіший за type; мітки лишаються (Р-62)", async ({ page }) => {
+    for (const pre of ["", "/en"]) for (const [query, quartz, stone, after] of [
+      ["type=sm-quartz", "line=santa-margherita", "", "line=santa-margherita"],
+      ["line=santa-margherita", "line=santa-margherita", "", "line=santa-margherita"],
+      ["type=sm-quartz&line=santa-margherita", "line=santa-margherita", "", "line=santa-margherita"],
+      ["line=bagnara-selection", "", "line=bagnara-selection", "line=bagnara-selection"],
+      ["line=italian-stone", "", "line=italian-stone", "line=italian-stone"],
+      ["type=marble", "", "type=marble", "type=marble"],
+      ["type=quartzite", "", "type=quartzite", "type=quartzite"],
+      ["type=granite", "", "type=granite", "type=granite"],
+      ["type=travertine", "", "type=travertine", "type=travertine"],
+      ["stone=natural", "", "stone=natural", "stone=natural"],
+      ["type=marble&line=bagnara-selection", "", "line=bagnara-selection", "line=bagnara-selection"],
+      ["utm_source=google&type=sm-quartz&line=italian-stone", "", "line=italian-stone", "utm_source=google&line=italian-stone"],
+      ["type=no-such", "", "", ""],
+    ]) {
+      await page.goto(`${pre}/katalog/?${query}`);
+      await expect.poll(() => new URL(page.url()).search, { message: query }).toBe(after ? `?${after}` : "");
+      await expect(page.locator('[data-facet="quartz"]')).toHaveValue(quartz);
+      await expect(page.locator('[data-facet="stone"]')).toHaveValue(stone);
+      const chosen = LISTS.find((o) => o.value === (quartz || stone));
+      await expect(page.locator(".material-card")).toHaveCount(published.filter(chosen?.has ?? (() => true)).length);
+    }
+  });
+
+  test("вибір в обох списках до завантаження скриптів: діє останній, другий скидається (Р-62)", async ({ page }) => {
+    let release = () => {};
+    const gate = new Promise<void>((r) => { release = r; });
+    await page.route("**/_next/static/**/*.js", async (r) => { await gate; await r.continue(); });
+    await page.goto("/katalog/", { waitUntil: "commit" });
+    await page.locator('[data-facet="stone"]').selectOption("type=marble");
+    await page.locator('[data-facet="quartz"]').focus();
+    await page.locator('[data-facet="quartz"]').selectOption("line=santa-margherita");
+    release();
+    await expect(page).toHaveURL(/\/katalog\/\?line=santa-margherita$/);
+    await expect(page.locator('[data-facet="quartz"]')).toHaveValue("line=santa-margherita");
+    await expect(page.locator('[data-facet="stone"]')).toHaveValue("");
   });
 
   test("ціни в сітці — через єдиний формат з контракту («від €min» / «Ціна за запитом»)", async ({ page }) => {
@@ -192,13 +289,13 @@ test.describe("Картка матеріалу", () => {
 
   test("фільтри живуть в адресі: «Назад» з картки повертає той самий список (Р-39)", async ({ page }) => {
     await page.goto("/katalog/");
-    await page.locator('[data-facet="line"]').selectOption("santa-margherita");
+    await page.locator('[data-facet="quartz"]').selectOption("line=santa-margherita");
     await expect(page).toHaveURL(/[?&]line=santa-margherita/);
     const count = await page.locator('[data-role="count"]').textContent();
     await page.locator(".material-card a").first().click();
     await expect(page.locator('[data-role="slab-price"]')).toBeVisible();
     await page.goBack();
-    await expect(page.locator('[data-facet="line"]')).toHaveValue("santa-margherita");
+    await expect(page.locator('[data-facet="quartz"]')).toHaveValue("line=santa-margherita");
     await expect(page.locator('[data-role="count"]')).toHaveText(count!);
   });
 
@@ -206,15 +303,15 @@ test.describe("Картка матеріалу", () => {
     let release = () => {};
     const gate = new Promise<void>((r) => { release = r; });
     await page.route("**/_next/static/**/*.js", async (r) => { await gate; await r.continue(); });
-    await page.goto("/katalog/?type=sm-quartz", { waitUntil: "commit" });
-    await page.locator('[data-facet="line"]').selectOption("santa-margherita");
+    await page.goto("/katalog/?type=marble", { waitUntil: "commit" });
+    await page.locator('[data-facet="quartz"]').selectOption("line=santa-margherita");
     await page.locator('[data-role="sort"]').selectOption("price-desc");
     release();
-    await expect(page).toHaveURL(/\?type=sm-quartz&line=santa-margherita&sort=price-desc$/);
-    await expect(page.locator('[data-facet="type"]')).toHaveValue("sm-quartz");
-    await expect(page.locator('[data-facet="line"]')).toHaveValue("santa-margherita");
+    await expect(page).toHaveURL(/\?line=santa-margherita&sort=price-desc$/);
+    await expect(page.locator('[data-facet="stone"]')).toHaveValue("");
+    await expect(page.locator('[data-facet="quartz"]')).toHaveValue("line=santa-margherita");
     await expect(page.locator('[data-role="sort"]')).toHaveValue("price-desc");
-    await expect(page.locator(".material-card")).toHaveCount(published.filter((m) => m.type === "sm-quartz" && m.line === "santa-margherita").length);
+    await expect(page.locator(".material-card")).toHaveCount(published.filter((m) => m.line === "santa-margherita").length);
   });
 
   test("utm-мітки лишаються в адресі каталогу разом із фільтрами, а «← Каталог» веде до фільтрів (Р-58)", async ({ page }) => {
@@ -222,13 +319,13 @@ test.describe("Картка матеріалу", () => {
     const params = () => { const q = new URL(page.url()).searchParams; return [q.get("utm_source"), q.get("utm_campaign"), q.get("gclid")]; };
     for (const pre of ["", "/en"]) {
       await page.goto(`${pre}/katalog/?${utm}`);
-      await page.locator('[data-facet="line"]').selectOption("santa-margherita");
+      await page.locator('[data-facet="quartz"]').selectOption("line=santa-margherita");
       await expect(page).toHaveURL(/[?&]line=santa-margherita/);
       expect(params()).toEqual(["google", "kamin kyiv", "abc-1"]);
-      await page.locator('[data-facet="line"]').selectOption("");
+      await page.locator('[data-facet="quartz"]').selectOption("");
       await expect(page).not.toHaveURL(/line=/);
       expect(params()).toEqual(["google", "kamin kyiv", "abc-1"]);
-      await page.locator('[data-facet="line"]').selectOption("santa-margherita");
+      await page.locator('[data-facet="quartz"]').selectOption("line=santa-margherita");
       await expect(page).toHaveURL(/line=santa-margherita/);
       await page.locator(".material-card a").first().click();
       await expect(page.locator('[data-role="back-to-catalog"]')).toHaveAttribute("href", /\/katalog\/\?line=santa-margherita$/);
@@ -240,10 +337,10 @@ test.describe("Картка матеріалу", () => {
     await page.locator(".material-card a").first().click();
     await page.locator('[data-role="back-to-catalog"]').click();
     await expect(page).toHaveURL(/\/katalog\/\?line=santa-margherita&sort=price-desc$/);
-    await expect(page.locator('[data-facet="line"]')).toHaveValue("santa-margherita");
+    await expect(page.locator('[data-facet="quartz"]')).toHaveValue("line=santa-margherita");
     await page.locator('a[hreflang="en"]').first().click();
     await expect(page).toHaveURL(/\/en\/katalog\/\?line=santa-margherita&sort=price-desc$/);
-    await expect(page.locator('[data-facet="line"]')).toHaveValue("santa-margherita");
+    await expect(page.locator('[data-facet="quartz"]')).toHaveValue("line=santa-margherita");
     await page.goto("/katalog/sm-trevi-silk-3300/");
     await page.evaluate(() => sessionStorage.clear());
     await page.reload();
