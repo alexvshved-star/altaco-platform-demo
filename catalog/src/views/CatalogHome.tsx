@@ -1,5 +1,6 @@
 // Каталог за макетом FINAL page3: шапка з мохом, «Каталог матеріалів», виробники, фільтри, сітка.
 import CatalogHero from "@/components/CatalogHero";
+import EarlyLists from "@/components/EarlyLists";
 import CatalogGrid from "@/components/CatalogGrid";
 import { cardView } from "@/lib/cards";
 import JsonLd from "@/components/JsonLd";
@@ -44,6 +45,7 @@ export default function CatalogHome({ locale }: { locale: Locale }) {
             <span style={{ fontSize: 11, letterSpacing: "0.06em" }}>{t.ui.brazil}</span>
           </span>
         </div>
+        <EarlyLists />
         <CatalogGrid cards={materials.map((m) => cardView(m, locale))} facets={facets} />
       </main>
     </div>

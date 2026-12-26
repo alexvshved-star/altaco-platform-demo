@@ -65,12 +65,10 @@ body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); fo
 
 /* Шапка каталогу; розміри спільні з .banner на «Хто ми» (Р-66) */
 .hero { background: var(--a-ink); }
-.hero-desk { position: relative; max-width: 1280px; margin: 0 auto; aspect-ratio: 2560 / 840; overflow: hidden; }
-.hero-mob { display: none; position: relative; height: 220px; overflow: hidden; }
+.hero-box { position: relative; max-width: 1280px; margin: 0 auto; aspect-ratio: 2560 / 840; overflow: hidden; }
 .hero img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero .shade { position: absolute; inset: 0; background: rgba(17, 24, 32, 0.12); }
+.hero .shade { display: none; position: absolute; inset: 0; background: rgba(17, 24, 32, 0.12); }
 .hero .logo { position: absolute; left: 50%; top: 48.75%; transform: translate(-50%, -50%); width: 70%; height: auto; }
-.hero-mob .logo { top: 48%; width: 72%; }
 
 @media (min-width: 1101px) { .menu-mob { display: none; } }
 @media (max-width: 1100px) {
@@ -78,8 +76,9 @@ body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); fo
   .nav-mob { display: flex; }
 }
 @media (max-width: 760px) {
-  .hero-desk { display: none; }
-  .hero-mob { display: block; }
+  .hero-box { aspect-ratio: auto; height: 220px; }
+  .hero .shade { display: block; }
+  .hero .logo { top: 48%; width: 72%; }
   .site-header .bar { min-height: 40px; }
 }
 

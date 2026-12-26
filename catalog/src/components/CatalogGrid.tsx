@@ -84,10 +84,10 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
     // Списки працюють у браузері ще до завантаження скриптів: вибране за цей час
     // важливіше за адресу, інакше воно б скинулося (Р-55).
     if (!hydrated) {
-      const early = [...(bar.current?.querySelectorAll<HTMLSelectElement>("select[data-facet]") ?? [])].filter((s) => s.value);
-      // Якщо встигли вибрати в обох списках «Кварц» і «Камінь», діє той, що у фокусі, тобто останній.
-      early.sort((a, b) => Number(a === document.activeElement) - Number(b === document.activeElement));
-      for (const s of early) u.sel[s.dataset.group ? "group" : s.dataset.facet!] = s.value;
+      // У списках «Кварц» і «Камінь» на цей момент вибрано щонайбільше один: про це дбає EarlyLists.
+      for (const s of bar.current?.querySelectorAll<HTMLSelectElement>("select[data-facet]") ?? []) {
+        if (s.value) u.sel[s.dataset.group ? "group" : s.dataset.facet!] = s.value;
+      }
       u.sort = bar.current?.querySelector<HTMLSelectElement>('select[data-role="sort"]')?.value || u.sort;
     }
     hydrated = true;
