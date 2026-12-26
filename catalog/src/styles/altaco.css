@@ -100,7 +100,10 @@ body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); fo
 @media (max-width: 760px) {
   /* «Кварц» і «Камінь» — завжди; решта під кнопкою «Ще фільтри» (Р-73) */
   .filters .main { order: -2; }
-  .filters .more-btn { order: -1; grid-column: 1 / -1; display: flex; gap: 12px; }
+  /* Верхній відступ = підпис поля й 6 px під ним: проміжок над кнопкою такий самий, як між полями (Р-76) */
+  .filters .more-btn { order: -1; grid-column: 1 / -1; display: flex; gap: 12px; margin-top: 20px; }
+  .catalog-main .producers { margin-top: 14px; padding-bottom: 14px; }
+  .filters { margin-top: 16px; }
   .more-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
   .filters:not([data-open="true"]) .more { display: none; }
 }
