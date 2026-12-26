@@ -91,6 +91,7 @@ export const t = {
     menuProduction: "Виробництво",
     homeAria: "ALTACO, до каталогу",
     heroAlt: "Сірий камінь з мохом",
+    catalogHeroAlt: "Темний камінь і скляна куля",
     producers: "Виробники:",
     italy: "Італія",
     brazil: "Бразилія",
