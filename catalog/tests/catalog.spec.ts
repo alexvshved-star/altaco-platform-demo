@@ -464,10 +464,14 @@ test.describe("Публічні артефакти", () => {
       const meta = (s: string) => page.locator(`meta[${s}]`).getAttribute("content");
       for (const s of ['property="og:title"', 'name="twitter:title"']) expect(await meta(s)).toBe(title);
       for (const s of ['name="description"', 'property="og:description"', 'name="twitter:description"']) expect(await meta(s)).toBe(description);
-      // Картинка прев'ю однакова на головній і в каталозі та справді відкривається (Р-63).
-      for (const s of ['property="og:image"', 'name="twitter:image"']) expect(await meta(s)).toMatch(/^https?:\/\/.+\/img\/stream\.webp$/);
+      // Картинка прев'ю: головна — камінь із мохом, каталог — камінь зі скляною кулею (Р-68).
+      const [image, mime] = p === "/" ? ["/img/stream.webp", "image/webp"] : ["/photos/hero/catalog-preview.jpg", "image/jpeg"];
+      for (const s of ['property="og:image"', 'name="twitter:image"']) {
+        expect(await meta(s)).toMatch(/^https?:\/\//);
+        expect((await meta(s))!.endsWith(image)).toBe(true);
+      }
       expect(await meta('name="twitter:card"')).toBe("summary_large_image");
-      expect((await page.request.get("/img/stream.webp")).headers()["content-type"]).toBe("image/webp");
+      expect((await page.request.get(image)).headers()["content-type"]).toBe(mime);
       const raw = await page.locator('script[type="application/ld+json"]').allTextContents();
       const ld = raw.map((s) => JSON.parse(s));
       expect(ld.find((b) => b["@type"] === "WebSite").description).toBe(description);
