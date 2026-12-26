@@ -1,12 +1,12 @@
 // Низ сторінок ALTACO і Muz Stone за макетом (Р-74).
 import { test, expect, type Locator } from "@playwright/test";
-import { SOCIALS } from "../src/config";
+import { SOCIALS, SOON } from "../src/config";
 
 const WIDTHS = [320, 360, 375, 430, 760, 761, 768, 1440];
 const box = async (l: Locator) => { const b = (await l.boundingBox())!; return { ...b, r: b.x + b.width, b: b.y + b.height, cx: b.x + b.width / 2, cy: b.y + b.height / 2 }; };
 const SITES = [
-  { who: "ALTACO", paths: ["/", "/katalog/"], footer: ".site-footer", left: ".contacts", form: "form", two: ".two", send: ".send", legal: ".legal", order: [".footer-brand svg:first-child", ".footer-brand svg:last-child", "a[download]"], last: ".legal", links: SOCIALS.altaco, icons: ".icons a", max: 720 },
-  { who: "Muz Stone", paths: ["/muzstone/", "/muzstone/vydy-kamenyu/", "/muzstone/vyrobnytstvo/"], footer: ".mz-footer", left: ".mz-addr", form: "form", two: ".mz-two", send: ".mz-send", legal: ".mz-copy", order: ["h2.mz-ghost"], last: ".mz-flogo", links: SOCIALS.muz, icons: ".mz-icons a", max: 660 },
+  { who: "ALTACO", paths: ["/", "/katalog/"], footer: ".site-footer", left: ".contacts", form: "form", two: ".two", send: ".send", legal: ".legal", order: [".footer-brand svg:first-child", ".footer-brand svg:last-child", "a[download]"], last: ".legal", links: SOCIALS.altaco, icons: ".icons", max: 720 },
+  { who: "Muz Stone", paths: ["/muzstone/", "/muzstone/vydy-kamenyu/", "/muzstone/vyrobnytstvo/"], footer: ".mz-footer", left: ".mz-addr", form: "form", two: ".mz-two", send: ".mz-send", legal: ".mz-copy", order: ["h2.mz-ghost"], last: ".mz-flogo", links: SOCIALS.muz, icons: ".mz-icons", max: 700 },
 ] as const;
 
 for (const s of SITES) for (const [l, pre] of [["uk", ""], ["en", "/en"]] as const) {
@@ -59,13 +59,16 @@ for (const s of SITES) for (const [l, pre] of [["uk", ""], ["en", "/en"]] as con
     }
   });
 
-  test(`футер ${s.who}: іконки лише з посиланнями з конфігу · ${l} (Р-74)`, async ({ page }) => {
-    const want = Object.values(s.links).filter(Boolean);
+  test(`футер ${s.who}: іконки за конфігом, заглушки без посилання · ${l} (Р-74, Р-75)`, async ({ page }) => {
+    const want = Object.values(s.links).filter(Boolean).map((v) => (v === SOON ? null : v));
     for (const path of s.paths) {
       await page.goto(`${pre}${path}`);
-      const icons = page.locator(`${s.footer} ${s.icons}`);
+      const icons = page.locator(`${s.footer} ${s.icons} > *`);
       expect(await icons.evaluateAll((els) => els.map((e) => e.getAttribute("href")))).toEqual(want);
-      for (const i of await icons.all()) await expect(i.locator("svg")).toHaveAttribute("width", "26");
+      const boxes = [];
+      for (const i of await icons.all()) { await expect(i.locator("svg")).toBeVisible(); boxes.push(await box(i.locator("svg"))); }
+      expect(new Set(await icons.evaluateAll((els) => els.map((e) => getComputedStyle(e).color))).size).toBe(1); // один колір
+      for (const b of boxes) { expect([b.width, b.height]).toEqual([26, 26]); expect(b.y).toBe(boxes[0].y); }
     }
   });
 

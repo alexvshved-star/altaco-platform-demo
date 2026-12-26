@@ -1,7 +1,7 @@
 // Ряд іконок соцмереж у футерах ALTACO і Muz Stone (Р-74). Посилання — у config.ts (SOCIALS);
-// мережа без посилання не показується, а якщо посилань немає зовсім, немає й ряду.
+// мережа з порожнім рядком не показується; SOON — іконка-заглушка без посилання (Р-75).
 // Viber та Instagram — контури Simple Icons (CC0), Telegram — іконка сайту.
-import type { SocialLinks } from "@/config";
+import { SOON, type SocialLinks } from "@/config";
 
 const ICONS: { key: keyof SocialLinks; label: string; d: string }[] = [
   { key: "telegram", label: "Telegram", d: "M21.5 4.5L2.8 11.6c-.8.3-.8 1.4 0 1.6l4.6 1.5 1.8 5.6c.2.7 1.1.9 1.6.3l2.6-2.6 4.6 3.4c.6.4 1.4.1 1.6-.6L22.9 5.8c.2-.9-.6-1.6-1.4-1.3z" },
@@ -15,11 +15,12 @@ export default function Socials({ links, className }: { links: SocialLinks; clas
   if (!shown.length) return null;
   return (
     <div className={className}>
-      {shown.map((i) => (
-        <a key={i.key} href={links[i.key]} rel="noopener" aria-label={i.label}>
-          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden><path d={i.d} fill="currentColor" /></svg>
-        </a>
-      ))}
+      {shown.map((i) => {
+        const svg = <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden><path d={i.d} fill="currentColor" /></svg>;
+        return links[i.key] === SOON
+          ? <span key={i.key} aria-hidden data-soon={i.key}>{svg}</span>
+          : <a key={i.key} href={links[i.key]} rel="noopener" aria-label={i.label}>{svg}</a>;
+      })}
     </div>
   );
 }

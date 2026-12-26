@@ -26,8 +26,11 @@ export const BUSINESS = {
 
 export interface SocialLinks { telegram: string; viber: string; instagram: string; facebook: string }
 
-/** Соцмережі у футерах (Р-74). Порожній рядок — іконка не показується; посилання дає Олександр. */
+/** Заглушка: іконку видно, але вона нікуди не веде, доки Олександр не дасть посилання (Р-75). */
+export const SOON = "soon";
+
+/** Соцмережі у футерах (Р-74): посилання, SOON (заглушка) або "" (іконки немає). */
 export const SOCIALS: { altaco: SocialLinks; muz: SocialLinks } = {
-  altaco: { telegram: BUSINESS.telegram, viber: "", instagram: "", facebook: "" },
-  muz: { telegram: "", viber: "", instagram: "", facebook: "" },
+  altaco: { telegram: BUSINESS.telegram, viber: SOON, instagram: SOON, facebook: SOON },
+  muz: { telegram: SOON, viber: SOON, instagram: SOON, facebook: SOON },
 };
