@@ -1,5 +1,5 @@
 // Каталог за макетом FINAL page3: шапка з мохом, «Каталог матеріалів», виробники, фільтри, сітка.
-import MossHero from "@/components/MossHero";
+import CatalogHero from "@/components/CatalogHero";
 import CatalogGrid from "@/components/CatalogGrid";
 import { cardView } from "@/lib/cards";
 import JsonLd from "@/components/JsonLd";
@@ -29,7 +29,7 @@ export default function CatalogHome({ locale }: { locale: Locale }) {
   return (
     <div lang={t.htmlLang}>
       <JsonLd blocks={jsonLd} />
-      <MossHero locale={locale} />
+      <CatalogHero locale={locale} />
       <main id="catalog" className="wrap" style={{ paddingTop: 44, paddingBottom: 80 }}>
         <h1 className="ghost ghost-dark">{t.catalog.title}</h1>
         <p className="lead" style={{ marginTop: 20 }}>{t.catalog.intro}</p>

@@ -91,6 +91,7 @@ export const en: Dict = {
     menuProduction: "Production",
     homeAria: "ALTACO, to the catalogue",
     heroAlt: "Grey stone with moss",
+    catalogHeroAlt: "Dark stone and a glass sphere",
     producers: "Producers:",
     italy: "Italy",
     brazil: "Brazil",

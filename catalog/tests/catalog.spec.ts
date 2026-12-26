@@ -476,6 +476,28 @@ test.describe("Публічні артефакти", () => {
     }
   });
 
+  test("шапка каталогу: темний камінь зі скляною кулею, розміри й місце напису (Р-65)", async ({ page }) => {
+    for (const [path, alt] of [["/katalog/", "Темний камінь і скляна куля"], ["/en/katalog/", "Dark stone and a glass sphere"]]) for (const width of [375, 430, 768, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      const phone = width <= 760;
+      const hero = page.locator(phone ? ".hero-mob" : ".hero-desk");
+      const img = hero.locator("img.bg");
+      await expect(img).toBeVisible();
+      await expect(img).toHaveAttribute("alt", alt);
+      await expect(img).toHaveAttribute("src", phone ? /catalog-mobile\.webp$/ : /catalog-desk\.webp$/);
+      await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBe(phone ? 1204 : 1920);
+      const h = (await hero.boundingBox())!, l = (await hero.locator(".logo").boundingBox())!;
+      const where = `${path} ${width}`;
+      if (phone) expect(h.height, where).toBe(300);
+      else expect(h.width / h.height, where).toBeCloseTo(2560 / 840, 1);
+      expect(l.width / h.width, where).toBeCloseTo(phone ? 0.72 : 0.7, 2);
+      expect((l.x + l.width / 2 - h.x) / h.width, where).toBeCloseTo(0.5, 2);
+      expect((l.y + l.height / 2 - h.y) / h.height, where).toBeCloseTo(phone ? 0.48 : 0.4875, 2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), where).toBeLessThanOrEqual(0);
+    }
+  });
+
   test("перший екран: текст дослівно, поруч зі «Stone Interiors Atelier», не на кнопках, бренд не розривається (Р-64)", async ({ page }) => {
     for (const [pre, text] of [["", "Кварцовий агломерат Santa Margherita і преміальний натуральний камінь: мармур, травертин, граніт і кварцит."], ["/en", "Santa Margherita quartz agglomerate and premium natural stone: marble, travertine, granite and quartzite."]]) {
       for (const path of ["/", "/pro-nas/"]) for (const width of [375, 430, 1280]) {
