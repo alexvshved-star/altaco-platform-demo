@@ -10,6 +10,7 @@ import type { Material } from "./types";
 import { getT, localePath, type Locale } from "../i18n";
 import { MATERIAL_EN } from "../i18n/materials.en";
 import { getMuz } from "../i18n/muz";
+import { categoryOf, categoryPath, type Category } from "./categories";
 
 // Рядки розмітки двома мовами (Р-58). Контактні дані ті самі, що в BUSINESS і на сторінках.
 const L = {
@@ -97,20 +98,18 @@ export function productJsonLd(m: Material, siteUrl: string, l: Locale = "uk"): R
   };
 }
 
-export function breadcrumbJsonLd(m: Material, siteUrl: string, l: Locale = "uk"): Record<string, unknown> {
-  const item = (name: string, path: string) => ({
-    "@type": "ListItem",
-    name,
-    item: abs(path, siteUrl, l),
-  });
+/** Головна → Каталог → категорія → матеріал; на сторінці категорії шлях закінчується нею (Р-80). */
+export function breadcrumbJsonLd(m: Material | null, siteUrl: string, l: Locale = "uk", category: Category | null = m && categoryOf(m)): Record<string, unknown> {
+  const path: [string, string][] = [
+    [L[l].home, "/"],
+    [L[l].catalog, "/katalog/"],
+    ...(category ? [[category[l].name, categoryPath(category)] as [string, string]] : []),
+    ...(m ? [[m.name, `/katalog/${m.id}/`] as [string, string]] : []),
+  ];
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: [
-      { position: 1, ...item(L[l].home, "/") },
-      { position: 2, ...item(L[l].catalog, "/katalog/") },
-      { position: 3, ...item(m.name, `/katalog/${m.id}/`) },
-    ].map((el, i) => ({ ...el, position: i + 1 })),
+    itemListElement: path.map(([name, p], i) => ({ "@type": "ListItem", position: i + 1, name, item: abs(p, siteUrl, l) })),
   };
 }
 
@@ -151,6 +150,7 @@ export function collectionPageJsonLd(
   title: string,
   description: string,
   l: Locale = "uk",
+  path = "/katalog/",
 ): Record<string, unknown> {
   const home = abs("/", siteUrl, l);
   return {
@@ -158,7 +158,7 @@ export function collectionPageJsonLd(
     "@type": "CollectionPage",
     name: title,
     description,
-    url: abs("/katalog/", siteUrl, l),
+    url: abs(path, siteUrl, l),
     inLanguage: l,
     isPartOf: { "@type": "WebSite", name: BUSINESS.name, url: home },
     mainEntity: {

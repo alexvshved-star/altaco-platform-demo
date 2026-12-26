@@ -474,15 +474,16 @@ test.describe("Публічні артефакти", () => {
   });
 
   test("Прев'ю посилання: головна й каталог, UK і EN, без оніксу (Р-61)", async ({ page }) => {
-    for (const [pre, tab, title, description] of [
-      ["", "Каталог матеріалів | ALTACO", "ALTACO: кварцовий агломерат Santa Margherita і натуральний камінь Bagnara", "Кварцовий агломерат (кварц) Santa Margherita (SM Quartz) для стільниць. Мармур, травертин, граніт і кварцит з Італії. Офіційний представник Santa Margherita і Bagnara, склади в Києві та Дніпрі."],
-      ["/en", "Materials catalogue | ALTACO", "ALTACO: Santa Margherita quartz agglomerate and Bagnara natural stone", "Santa Margherita quartz agglomerate (SM Quartz) for worktops. Marble, travertine, granite and quartzite from Italy. Official representative of Santa Margherita and Bagnara, warehouses in Kyiv and Dnipro."],
+    for (const [pre, tab, title, description, catalog] of [
+      ["", "Каталог матеріалів | ALTACO", "ALTACO: кварцовий агломерат Santa Margherita і натуральний камінь Bagnara", "Кварцовий агломерат (кварц) Santa Margherita (SM Quartz) для стільниць. Мармур, травертин, граніт і кварцит з Італії. Офіційний представник Santa Margherita і Bagnara, склади в Києві та Дніпрі.", "Сляби мармуру, кварциту, граніту, травертину й кварцу Santa Margherita в Києві. Розміри слябів, товщина, обробка й ціни в євро з ПДВ."],
+      ["/en", "Materials catalogue | ALTACO", "ALTACO: Santa Margherita quartz agglomerate and Bagnara natural stone", "Santa Margherita quartz agglomerate (SM Quartz) for worktops. Marble, travertine, granite and quartzite from Italy. Official representative of Santa Margherita and Bagnara, warehouses in Kyiv and Dnipro.", "Slabs of marble, quartzite, granite, travertine and Santa Margherita quartz in Kyiv. Slab sizes, thickness, finishes and prices in euros, VAT included."],
     ]) for (const p of ["/", "/katalog/"]) {
       await page.goto(`${pre}${p}`);
       await expect(page).toHaveTitle(p === "/" ? title : tab);
       const meta = (s: string) => page.locator(`meta[${s}]`).getAttribute("content");
       for (const s of ['property="og:title"', 'name="twitter:title"']) expect(await meta(s)).toBe(title);
-      for (const s of ['name="description"', 'property="og:description"', 'name="twitter:description"']) expect(await meta(s)).toBe(description);
+      expect(await meta('name="description"')).toBe(p === "/" ? description : catalog); // у каталогу свій (Р-80)
+      for (const s of ['property="og:description"', 'name="twitter:description"']) expect(await meta(s)).toBe(description);
       // Картинка прев'ю: головна — камінь із мохом, каталог — камінь зі скляною кулею (Р-68).
       const [image, mime] = p === "/" ? ["/img/stream.webp", "image/webp"] : ["/photos/hero/catalog-preview.jpg", "image/jpeg"];
       for (const s of ['property="og:image"', 'name="twitter:image"']) {
@@ -494,7 +495,7 @@ test.describe("Публічні артефакти", () => {
       const raw = await page.locator('script[type="application/ld+json"]').allTextContents();
       const ld = raw.map((s) => JSON.parse(s));
       expect(ld.find((b) => b["@type"] === "WebSite").description).toBe(description);
-      if (p !== "/") expect(ld.find((b) => b["@type"] === "CollectionPage")).toMatchObject({ name: title, description });
+      if (p !== "/") expect(ld.find((b) => b["@type"] === "CollectionPage")).toMatchObject({ name: title, description: catalog });
       expect(raw.join() + (await page.locator("head").innerHTML())).not.toMatch(/онікс|onyx|engineered/i);
     }
   });

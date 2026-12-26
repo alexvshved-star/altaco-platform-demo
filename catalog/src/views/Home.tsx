@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Wordmark } from "@/components/Brand";
 import JsonLd from "@/components/JsonLd";
 import { withBase, SITE_URL } from "@/lib/base";
-import { getMaterialById } from "@/lib/catalog";
+import { finishLabel, getMaterialById, typeLabel } from "@/lib/catalog";
 import { localBusinessJsonLd, organizationJsonLd, webSiteJsonLd } from "@/lib/jsonld";
 import { keepBrand } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
@@ -39,7 +39,7 @@ export default function Home({ locale }: { locale: Locale }) {
     const m = getMaterialById(id);
     if (!m?.photos.length) return [];
     const description = locale === "en" ? MATERIAL_EN[id] : m.description;
-    return [{ id, name: m.name, href: link(`/katalog/${id}/`), image: m.photos[0], text: description?.split(/(?<=\.)\s+/).slice(0, 2).join(" ") ?? "" }];
+    return [{ id, name: m.name, href: link(`/katalog/${id}/`), image: m.photos[0], alt: [m.name, typeLabel(m.type, locale), ...m.finishes.map((f) => finishLabel(f, locale))].join(", "), text: description?.split(/(?<=\.)\s+/).slice(0, 2).join(" ") ?? "" }];
   });
   const interiors = featured.flatMap(m => {
     const photo = m.id === "black-tempest" ? "/img/tempest.webp" : m.id === "azul-macauba" ? "/photos/azul-macauba/showcase/interior.webp" : null;
@@ -52,11 +52,11 @@ export default function Home({ locale }: { locale: Locale }) {
       <div className={s.dark}>
         <section className={`wide ${s.hero}`}>
           <img className={s.stream} src={withBase("/img/stream.webp")} fetchPriority="high" alt={t.ui.heroAlt} width="1680" height="911" />
-          <h1><Wordmark label={t.site.name} width={892} fill="#fff" /></h1>
+          <div className={s.logo}><Wordmark label={t.site.name} width={892} fill="#fff" /></div>
           <div className={`wrap ${s.actions}`}>
             <div className={s.tagline}>
               <strong className="h9">Stone<br />Interiors<br />Atelier</strong>
-              <span data-role="hero-subtitle">{keepBrand(t.hero.subtitle)}</span>
+              <h1 data-role="hero-subtitle">{keepBrand(t.hero.subtitle)}</h1>
             </div>
             <div className={s.buttons}>
               <Link className="btn btn-gold" href={link("/katalog/")}>{t.catalog.title}</Link>
@@ -110,7 +110,7 @@ export default function Home({ locale }: { locale: Locale }) {
         <div className={s.grid}>
           {featured.map(m => (
             <Link key={m.id} href={m.href}>
-              <img src={m.image} alt="" width="380" height="380" loading="lazy" />
+              <img src={m.image} alt={m.alt} width="380" height="380" loading="lazy" />
               <h3 className="h9">{m.name}</h3>
               <p>{m.text}</p>
             </Link>

@@ -29,6 +29,8 @@ export const en: Dict = {
   catalog: {
     title: "Materials catalogue",
     intro: "Santa Margherita quartz agglomerate and premium natural stone for kitchens and interiors. We select every natural stone slab in person, working directly with quarries and factories in Italy and Brazil.",
+    introLinked: "[Santa Margherita quartz agglomerate](santa-margherita) and premium natural stone for kitchens and interiors: [marble](marmur), [travertine](travertyn), [granite](granit) and [quartzite](kvartsyt). We select every natural stone slab in person, working directly with quarries and factories in Italy and Brazil.",
+    description: "Slabs of marble, quartzite, granite, travertine and Santa Margherita quartz in Kyiv. Slab sizes, thickness, finishes and prices in euros, VAT included.",
     countOne: "material",
     countFew: "materials",
     countMany: "materials",

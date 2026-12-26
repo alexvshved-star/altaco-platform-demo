@@ -309,11 +309,12 @@ const FACET_TEXT = {
   en: { finish: ["Surface finish", "All finishes"], color: ["Colour", "All colours"], thickness: ["Thickness", "All thicknesses"] },
 } as const;
 
-export function getFacets(materials: Material[] = getMaterials(), locale: Locale = "uk"): Facet[] {
+/** all — для «Кварц» і «Камінь»: на сторінці категорії ці списки показують увесь каталог (Р-80). */
+export function getFacets(materials: Material[] = getMaterials(), locale: Locale = "uk", all: Material[] = materials): Facet[] {
   const f = FACET_TEXT[locale];
   const l = locale === "en" ? 1 : 0;
   const groups = GROUP_TAXONOMY.map((g): Facet => (
-    { ...canonicalFacet(locale, g.key, g.label[l], g.placeholder[l], g.values, materials, materialGroups), group: true }
+    { ...canonicalFacet(locale, g.key, g.label[l], g.placeholder[l], g.values, all, materialGroups), group: true }
   ));
   return [
     ...groups,
