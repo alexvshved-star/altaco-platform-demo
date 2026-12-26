@@ -56,7 +56,8 @@ for (const [l, pre] of LANGS) {
     await expect(page).toHaveURL(/\/katalog\/$/);
   });
 
-  test(`фільтри: однакові проміжки між полями й кнопкою · ${l} (Р-76)`, async ({ page }) => {
+  test(`фільтри: підпис над кнопкою, однакові проміжки між полями й кнопкою · ${l} (Р-76)`, async ({ page }) => {
+    const cap = page.locator(".more-box .cap");
     for (const width of [375, 430, 760]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(`${pre}/katalog/`);
@@ -66,6 +67,14 @@ for (const [l, pre] of LANGS) {
       const [quartz, stone, button, sort] = ['[data-facet="quartz"]', '[data-facet="stone"]', '[data-role="more-filters"]', '[data-role="sort"]'];
       expect(await overflow(page), String(width)).toBeLessThanOrEqual(0);
       const above = await gap(stone, button);
+      // Підпис «Фільтри» — як у «Кварц»: стиль, лівий край, 6 px до рамки.
+      await expect(cap).toBeVisible();
+      await expect(cap).toHaveText(l === "en" ? "Filters" : "Фільтри");
+      await expect(page.getByRole("button", { name: label[l], exact: true })).toBeVisible();
+      const look = (s: string) => page.locator(s).evaluate((e) => { const c = getComputedStyle(e); return [c.fontSize, c.color, c.textTransform, c.letterSpacing, c.fontFamily, e.getBoundingClientRect().x, e.getBoundingClientRect().height]; });
+      expect(await look(".more-box .cap")).toEqual(await look("#filter-quartz .cap"));
+      expect(Math.abs((await gap(".more-box .cap", button)) - 6), String(width)).toBeLessThanOrEqual(0.5);
+      expect((await at(button)).x).toBe((await at(quartz)).x);
       await more(page).click();
       expect(await gap(stone, button), String(width)).toBe(above); // відкриття нічого не зсуває
       expect(Math.abs((await gap(button, sort)) - above), String(width)).toBeLessThanOrEqual(1);
@@ -73,6 +82,11 @@ for (const [l, pre] of LANGS) {
       if (width < 472) expect(Math.abs((await gap(quartz, stone)) - above), String(width)).toBeLessThanOrEqual(1);
       else expect((await at(quartz)).y, String(width)).toBe((await at(stone)).y);
       expect(await overflow(page), String(width)).toBeLessThanOrEqual(0);
+    }
+    for (const width of [761, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(cap).toBeHidden();
+      await expect(more(page)).toBeHidden();
     }
   });
 

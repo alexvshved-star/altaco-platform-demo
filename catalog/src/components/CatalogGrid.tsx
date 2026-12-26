@@ -151,10 +151,13 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
           );
         })}
         {/* Лише на телефоні (altaco.css): решта списків ховається під цю кнопку. */}
+        <div className="more-box">
+        <span className="cap">{t.catalog.filters}</span>
         <button type="button" className="btn btn-line more-btn" data-role="more-filters" data-ready={ready || undefined} suppressHydrationWarning
           aria-expanded={more} aria-controls={moreIds} onClick={() => setMore(!more)}>
           {t.ui.moreFilters}{chosen > 0 && ` (${chosen})`}<Chevron />
         </button>
+        </div>
       </div>
 
       <div className="count-row">
