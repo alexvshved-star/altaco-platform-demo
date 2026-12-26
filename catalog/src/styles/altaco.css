@@ -84,6 +84,9 @@ body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); fo
 }
 
 /* Каталог */
+/* Відступ до заголовка — як .intro на «Хто ми» (Р-67) */
+.catalog-main { padding-top: 44px; padding-bottom: 80px; }
+@media (max-width: 660px) { .catalog-main { padding-top: 32px; } }
 .producers { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--a-line); }
 .producer { display: inline-flex; align-items: center; gap: 16px; white-space: nowrap; }
 .flag { display: flex; width: 48px; height: 8px; box-shadow: 0 0 0 1px rgba(17, 24, 32, 0.18); }
