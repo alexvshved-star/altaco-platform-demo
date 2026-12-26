@@ -179,7 +179,7 @@ body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); fo
 
 /* Хто ми */
 .adv { max-width: 1280px; margin: 0 auto; background: #1a1f25 repeat; background-size: 430px auto; }
-.adv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px 56px; margin-top: 30px; }
+.adv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 30px 56px; margin-top: 30px; }
 .adv-item { display: flex; align-items: flex-start; gap: 18px; }
 .adv-item .n { flex: 0 0 auto; min-width: 2.3em; font-size: clamp(56px, 9vw, 86px); line-height: 0.9; color: var(--a-gold-btn); text-align: right; }
 .adv-item .t { flex: 1 1 auto; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding-top: 6px; font-size: 12px; line-height: 1.3; text-transform: uppercase; color: #fff; }
@@ -191,12 +191,38 @@ body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); fo
 .footer-pattern { position: absolute; inset: 0; z-index: -1; pointer-events: none; background-position: center; background-size: 1280px auto; background-repeat: repeat-y; opacity: .43; mask-image: linear-gradient(90deg, transparent, black 35% 65%, transparent); }
 .footer-brand { display: grid; justify-items: center; gap: 10px; }
 .site-footer .top .btn { text-align: center; max-width: 100%; padding-block: 8px; }
-.site-footer .in { max-width: 960px; margin: 0 auto; padding: 56px 24px 28px; box-sizing: border-box; }
-.site-footer .top { display: flex; flex-direction: column; align-items: center; gap: 20px; }
-.site-footer .cols { display: flex; flex-wrap: wrap; gap: 40px 64px; margin-top: 56px; }
-.site-footer .contacts { flex: 1 1 240px; display: flex; flex-direction: column; gap: 16px; font-size: 14px; letter-spacing: 0.06em; }
+.site-footer .in { max-width: 960px; margin: 0 auto; padding: 68px 24px 28px; box-sizing: border-box; }
+.site-footer .top { display: flex; flex-direction: column; align-items: center; gap: 38px; }
+.footer-brand { gap: 28px; }
+/* Дві колонки за макетом: верх і низ вирівняні, рядки контактів рівномірно (Р-74) */
+.site-footer .cols { display: grid; grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); margin-top: 100px; }
+.site-footer .contacts { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding-right: 20px; font-size: 14px; letter-spacing: 0.06em; }
 .site-footer .contacts b { font-weight: 400; color: #fff; }
 .site-footer .contacts a { color: inherit; text-decoration: none; }
-.site-footer .icons { display: flex; gap: 30px; margin-top: 10px; }
-.site-footer .form { flex: 999 1 420px; min-width: 0; }
-.site-footer .legal { margin: 44px 0 0; font-size: 11px; color: #7d838b; }
+.site-footer .icons { display: flex; gap: 54px; }
+.site-footer .icons a { display: flex; padding: 9px; margin: -9px; color: #9ea3aa; }
+.site-footer .form { min-width: 0; }
+.site-footer .form .two { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+.site-footer .form :is(label, input, textarea) { min-width: 0; }
+.site-footer .form .send span { flex-basis: 140px; }
+/* Підготовлений лист подовжує форму: контакти при цьому не розтягуються */
+.site-footer .cols:has(.status-box) .contacts { justify-content: flex-start; gap: 24px; }
+/* «Заявка»: форми немає, контакти по центру */
+.site-footer .cols.solo { grid-template-columns: 1fr; }
+.site-footer .solo .contacts { align-items: center; gap: 24px; padding-right: 0; text-align: center; }
+.site-footer .legal { margin: 56px 0 0; font-size: 11px; text-align: right; color: #7d838b; }
+@media (max-width: 760px) {
+  .site-footer .in { padding: 34px 16px 18px; }
+  .site-footer .top { gap: 18px; }
+  .footer-brand { gap: 12px; }
+  .site-footer .cols { grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 26px; }
+  .site-footer .contacts, .site-footer .solo .contacts { gap: 9px; padding-right: 0; }
+  .site-footer .icons { gap: 34px; margin-top: 7px; }
+  .site-footer .form { gap: 10px; }
+  .site-footer .form .two { gap: 10px 12px; }
+  .site-footer .form label { font-size: 13px; gap: 5px; }
+  .site-footer .form textarea { height: 76px; }
+  .site-footer .form .send { gap: 10px 14px; }
+  .site-footer .legal { margin-top: 24px; }
+}
+@media (max-width: 359px) { .site-footer .form .two { grid-template-columns: minmax(0, 1fr); } }

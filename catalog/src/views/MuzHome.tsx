@@ -71,7 +71,7 @@ export default function MuzHome({ locale }: { locale: Locale }) {
 
       </main>
       <div style={{ background: `linear-gradient(#12171b66,#12171b33),url(${withBase("/muz/fabric.webp")}) center/cover` }}>
-        <MuzFooter ghost />
+        <MuzFooter />
       </div>
     </div>
   );

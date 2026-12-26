@@ -2,23 +2,26 @@
 // «Контакти» + підвал Muz Stone за макетами. Форма без бекенду: лист у поштовій програмі (як у ALTACO, Р-10).
 import { useState } from "react";
 import PreparedMail from "../PreparedMail";
+import Socials from "../Socials";
+import { SOCIALS } from "@/config";
 import { withBase } from "@/lib/base";
 import { getMuz } from "@/i18n/muz";
 import { useLocale } from "@/i18n/useLocale";
 import { mailtoUrl } from "@/lib/mailto";
 
-export default function MuzFooter({ ghost = false }: { ghost?: boolean }) {
+export default function MuzFooter() {
   const c = getMuz(useLocale().locale).contacts;
   const [sent, setSent] = useState<string | null>(null);
   return (
     <footer id="contacts" className="mz-footer">
       <div className="mz-in">
-        {ghost && <h2 className="mz-ghost mz-ghost-dark mz-center">{c.ghost}</h2>}
+        <h2 className="mz-ghost mz-ghost-dark mz-center">{c.ghost}</h2>
         <div className="mz-contacts">
           <div className="mz-addr">
             <p>phone:<br />{c.phones.map((p) => <span key={p}><a href={`tel:${p.replace(/[^+\d]/g, "")}`}>{p}</a><br /></span>)}
               e-mail:<br /><a href={`mailto:${c.email}`}>{c.email}</a><br />
               address:<br />{c.address[0]}<br />{c.address[1]}</p>
+            <Socials links={SOCIALS.muz} className="mz-icons" />
           </div>
           <form
             className="mz-form"
