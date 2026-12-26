@@ -63,10 +63,10 @@ body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); fo
 .menu-mob > .sub { padding-left: 16px; }
 .menu-mob > a[aria-current="page"] { color: #fff; }
 
-/* Hero з мохом */
+/* Шапка каталогу; розміри спільні з .banner на «Хто ми» (Р-66) */
 .hero { background: var(--a-ink); }
 .hero-desk { position: relative; max-width: 1280px; margin: 0 auto; aspect-ratio: 2560 / 840; overflow: hidden; }
-.hero-mob { display: none; position: relative; height: 300px; overflow: hidden; }
+.hero-mob { display: none; position: relative; height: 220px; overflow: hidden; }
 .hero img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero .shade { position: absolute; inset: 0; background: rgba(17, 24, 32, 0.12); }
 .hero .logo { position: absolute; left: 50%; top: 48.75%; transform: translate(-50%, -50%); width: 70%; height: auto; }

@@ -1,7 +1,8 @@
 .about { color: #4c5158; font-size: 15px; line-height: 1.48; }
 .banner { background: var(--a-ink); }
-.banner div { width: 100%; display: grid; grid-template-columns: minmax(0,1fr); place-items: center; background-size: cover; aspect-ratio: 2560/844; min-height: 220px; }
-.banner svg { display: block; max-width: 100%; width: 70%; height: auto; }
+/* Висота й логотип — як у шапці каталогу (.hero в altaco.css, Р-66) */
+.banner div { position: relative; width: 100%; background-size: cover; aspect-ratio: 2560/840; }
+.banner svg { position: absolute; left: 50%; top: 48.75%; transform: translate(-50%,-50%); width: 70%; height: auto; }
 .intro { padding-block: 44px 56px; }
 .intro p { margin: 20px 0 0; }
 .intro strong, .profile h2 { color: var(--a-gold-btn); font-size: 26px; line-height: 1.16; }
@@ -23,6 +24,10 @@
 .note h2,.note h3 { color: var(--a-gold); }
 .note h3 { font-size: clamp(19px,2.8vw,25px); margin: 10px 0; }
 .note p { margin: 18px 0 0; }
+@media(max-width:760px){
+  .banner div { aspect-ratio: auto; height: 220px; }
+  .banner svg { top: 48%; width: 72%; }
+}
 @media(max-width:660px){
   .intro,.note { padding-block: 32px; }
   .profile { grid-template-columns: 1fr; gap: 18px; }
