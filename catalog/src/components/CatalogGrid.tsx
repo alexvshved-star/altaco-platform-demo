@@ -1,6 +1,6 @@
 "use client";
 // Фільтри й сітка (FINAL page3). Фасети й значення — з контракту; комбінація = перетин.
-// Вибір фільтрів і сортування живе в адресі (?type=…&sort=…), тож «Назад» з картки
+// Вибір фільтрів і сортування живе в адресі (?line=…&sort=…), тож «Назад» з картки
 // повертає той самий список (Р-39).
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -20,10 +20,19 @@ const SORTS = ["price-asc", "price-desc", "name"];
 // так при поверненні «Назад» перший кадр одразу відфільтрований і прокрутка не стрибає.
 let hydrated = false;
 
+// Списки «Кварц» і «Камінь» мають один спільний вибір sel.group у вигляді «параметр=значення»
+// (line=…, type=… або stone=natural), тож вибір в одному сам повертає інший до першого пункту (Р-62).
+const GROUP_PARAMS = ["line", "type", "stone"]; // за пріоритетом: якщо в адресі є і line, і type, діє line
+const LEGACY: Record<string, string> = { "type=sm-quartz": "line=santa-margherita" }; // старі посилання
+
 function readUrl(facets: Facet[]): { sel: Record<string, string>; sort: string } {
   const q = new URLSearchParams(window.location.search);
   const sel: Record<string, string> = {};
+  const groups = facets.flatMap((f) => (f.group ? f.values.map((v) => v.value) : []));
+  const group = GROUP_PARAMS.map((k) => `${k}=${q.get(k)}`).map((v) => LEGACY[v] ?? v).find((v) => groups.includes(v));
+  if (group) sel.group = group;
   for (const f of facets) {
+    if (f.group) continue;
     const v = q.get(f.key);
     if (v && f.values.some((x) => x.value === v)) sel[f.key] = v;
   }
@@ -31,12 +40,21 @@ function readUrl(facets: Facet[]): { sel: Record<string, string>; sort: string }
   return { sel, sort: SORTS.includes(sort) ? sort : "" };
 }
 
+/** Власні параметри каталогу в адресі: спершу список «Кварц»/«Камінь», далі решта. */
+function ownParams(sel: Record<string, string>, sort: string): [string, string][] {
+  const { group, ...rest } = sel;
+  return [
+    ...(group ? [group.split("=") as [string, string]] : []),
+    ...Object.entries(rest).filter(([, v]) => v),
+    ...(sort ? [["sort", sort] as [string, string]] : []),
+  ];
+}
+
 // Змінюємо лише власні параметри (фасети й sort): utm-мітки, gclid тощо лишаються в адресі (Р-58).
 function writeUrl(facets: Facet[], sel: Record<string, string>, sort: string) {
   const q = new URLSearchParams(window.location.search);
-  for (const k of [...facets.map((f) => f.key), "sort"]) q.delete(k);
-  for (const [k, v] of Object.entries(sel)) if (v) q.set(k, v);
-  if (sort) q.set("sort", sort);
+  for (const k of [...GROUP_PARAMS, ...facets.filter((f) => !f.group).map((f) => f.key), "sort"]) q.delete(k);
+  for (const [k, v] of ownParams(sel, sort)) q.set(k, v);
   const qs = q.toString();
   const next = `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`;
   if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
@@ -47,7 +65,7 @@ function writeUrl(facets: Facet[], sel: Record<string, string>, sort: string) {
 // Для «← Каталог» на картці: лише фільтри й сортування, без рекламних міток.
 function filterSearch(facets: Facet[]): string {
   const { sel, sort } = readUrl(facets);
-  const qs = new URLSearchParams({ ...sel, ...(sort ? { sort } : {}) }).toString();
+  const qs = new URLSearchParams(ownParams(sel, sort)).toString();
   return qs ? `?${qs}` : "";
 }
 
@@ -66,7 +84,10 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
     // Списки працюють у браузері ще до завантаження скриптів: вибране за цей час
     // важливіше за адресу, інакше воно б скинулося (Р-55).
     if (!hydrated) {
-      bar.current?.querySelectorAll<HTMLSelectElement>("select[data-facet]").forEach((s) => { if (s.value) u.sel[s.dataset.facet!] = s.value; });
+      const early = [...(bar.current?.querySelectorAll<HTMLSelectElement>("select[data-facet]") ?? [])].filter((s) => s.value);
+      // Якщо встигли вибрати в обох списках «Кварц» і «Камінь», діє той, що у фокусі, тобто останній.
+      early.sort((a, b) => Number(a === document.activeElement) - Number(b === document.activeElement));
+      for (const s of early) u.sel[s.dataset.group ? "group" : s.dataset.facet!] = s.value;
       u.sort = bar.current?.querySelector<HTMLSelectElement>('select[data-role="sort"]')?.value || u.sort;
     }
     hydrated = true;
@@ -103,18 +124,22 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
             <Chevron />
           </span>
         </label>
-        {facets.map((f) => (
+        {facets.map((f) => {
+          const k = f.group ? "group" : f.key;
+          const value = f.values.some((v) => v.value === sel[k]) ? sel[k] : "";
+          return (
           <label key={f.key}>
             <span className="cap">{f.label}</span>
             <span className="sel">
-              <select data-facet={f.key} aria-label={f.label} value={sel[f.key] ?? ""} onChange={(e) => setSel({ ...sel, [f.key]: e.target.value })}>
+              <select data-facet={f.key} data-group={f.group || undefined} aria-label={f.label} value={value} onChange={(e) => setSel({ ...sel, [k]: e.target.value })}>
                 <option value="">{f.placeholder}</option>
                 {f.values.map((v) => <option key={v.value} value={v.value}>{v.label} ({v.count})</option>)}
               </select>
               <Chevron />
             </span>
           </label>
-        ))}
+          );
+        })}
       </div>
 
       <div className="count-row">

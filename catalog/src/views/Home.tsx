@@ -97,10 +97,14 @@ export default function Home({ locale }: { locale: Locale }) {
         <p>{t.catalog.intro}</p>
         <div className="producers">
           <span>{t.ui.producers}</span>
-          <span className="flag" aria-hidden><span style={{ background: "#3FA142" }} /><span style={{ background: "#fff" }} /><span style={{ background: "#E3262A" }} /></span>
-          <span style={{ fontSize: 11, letterSpacing: "0.06em" }}>{t.ui.italy}</span>
-          <span className="flag" aria-hidden><span style={{ background: "#3FA142" }} /><span style={{ background: "#F2C230" }} /><span style={{ background: "#2E4F9E" }} /></span>
-          <span style={{ fontSize: 11, letterSpacing: "0.06em" }}>{t.ui.brazil}</span>
+          <span className="producer">
+            <span className="flag" aria-hidden><span style={{ background: "#3FA142" }} /><span style={{ background: "#fff" }} /><span style={{ background: "#E3262A" }} /></span>
+            <span style={{ fontSize: 11, letterSpacing: "0.06em" }}>{t.ui.italy}</span>
+          </span>
+          <span className="producer">
+            <span className="flag" aria-hidden><span style={{ background: "#3FA142" }} /><span style={{ background: "#F2C230" }} /><span style={{ background: "#2E4F9E" }} /></span>
+            <span style={{ fontSize: 11, letterSpacing: "0.06em" }}>{t.ui.brazil}</span>
+          </span>
         </div>
         <div className={s.grid}>
           {featured.map(m => (
