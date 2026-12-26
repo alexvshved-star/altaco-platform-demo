@@ -8,7 +8,7 @@ export const en: Dict = {
   site: {
     name: "ALTACO",
     tagline: "Beyond the Surface",
-    description: "A curated catalogue of premium stone: natural marble, granite and quartzite. Kyiv.",
+    description: "Santa Margherita quartz agglomerate and premium natural stone: marble, travertine, granite and quartzite. Kyiv.",
   },
   nav: {
     catalog: "Catalogue",
@@ -22,7 +22,7 @@ export const en: Dict = {
   hero: {
     overline: "STONE · INTERIORS · ATELIER",
     title: "Stone in stock in Ukraine and to order",
-    subtitle: "A curated catalogue of slabs: travertine, marble, granite and quartzite.",
+    subtitle: "Santa Margherita quartz agglomerate and premium natural stone: marble, travertine, granite and quartzite.",
     cta: "To the catalogue ↓",
     alt: "A figure in front of a marble slab in the ALTACO showroom, Kyiv",
   },

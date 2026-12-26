@@ -3,6 +3,7 @@ import { Wordmark, Mark } from "@/components/Brand";
 import JsonLd from "@/components/JsonLd";
 import { organizationJsonLd } from "@/lib/jsonld";
 import { absoluteUrl, withBase } from "@/lib/base";
+import { keepBrand } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 import { getT, type Locale } from "@/i18n";
 import s from "./About.module.css";
@@ -64,7 +65,7 @@ export default function About({ locale }: { locale: Locale }) {
           </div>
           <a href="#atelier" className={s.atelier}>
             <strong className="h9">Stone<br />Interiors<br />Atelier</strong>
-            <span>{t.hero.subtitle}</span>
+            <span data-role="hero-subtitle">{keepBrand(t.hero.subtitle)}</span>
           </a>
         </section>
         <section id="atelier" className={`wrap ${s.note}`}>

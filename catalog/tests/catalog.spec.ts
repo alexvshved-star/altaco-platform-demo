@@ -476,6 +476,41 @@ test.describe("Публічні артефакти", () => {
     }
   });
 
+  test("перший екран: текст дослівно, поруч зі «Stone Interiors Atelier», не на кнопках, бренд не розривається (Р-64)", async ({ page }) => {
+    for (const [pre, text] of [["", "Кварцовий агломерат Santa Margherita і преміальний натуральний камінь: мармур, травертин, граніт і кварцит."], ["/en", "Santa Margherita quartz agglomerate and premium natural stone: marble, travertine, granite and quartzite."]]) {
+      for (const path of ["/", "/pro-nas/"]) for (const width of [375, 430, 1280]) {
+        await page.setViewportSize({ width, height: 812 });
+        await page.goto(`${pre}${path}`);
+        const span = page.locator('[data-role="hero-subtitle"]');
+        await expect(span).toHaveText(text);
+        const r = await span.evaluate((el) => {
+          const box = (e: Element) => e.getBoundingClientRect();
+          const node = el.firstChild as Text;
+          const range = document.createRange();
+          const at = node.data.indexOf("Santa\u00a0Margherita");
+          range.setStart(node, at);
+          range.setEnd(node, at + 16);
+          const a = box(el), s = box(el.parentElement!.querySelector("strong")!);
+          const hits = [...document.querySelectorAll("main a, main button")].filter((x) => !x.contains(el)).map(box)
+            .filter((b) => b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top).length;
+          return { brandLines: new Set([...range.getClientRects()].map((c) => Math.round(c.top))).size, hits, left: a.left, right: a.right, top: a.top, bottom: a.bottom, s: { left: s.left, right: s.right, top: s.top, bottom: s.bottom } };
+        });
+        const where = `${pre}${path} ${width}`;
+        expect(r.brandLines, where).toBe(1);
+        expect(r.hits, where).toBe(0);
+        expect(r.right, where).toBeLessThanOrEqual(width);
+        if (path === "/") { // головна: праворуч від напису, у межах його висоти
+          expect(r.left, where).toBeGreaterThanOrEqual(r.s.right - 1);
+          expect(r.top, where).toBeGreaterThanOrEqual(r.s.top - 1);
+          expect(Math.abs(r.bottom - r.s.bottom), where).toBeLessThanOrEqual(1);
+        } else { // «Хто ми»: під написом, з тим самим лівим краєм
+          expect(r.top, where).toBeGreaterThan(r.s.bottom);
+          expect(Math.abs(r.left - r.s.left), where).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+  });
+
   test("Muz Stone, головна: нові тексти без старих фраз, UK і EN (Р-56)", async ({ page }) => {
     for (const [pre, title, h1, heads, line, old] of [
       ["", "Muz Stone — камінь у серці вашого дому", /^Камінь у серці\s*вашого дому$/, ["Рішення з каменю, що закохують.", "Можливості", "Від окремого виробу до архітектури простору"], "Від окремого виробу", /до кожної оселі|Закохуємо|Що ми можемо|Наша команда пройде|будь-якої складності/],
