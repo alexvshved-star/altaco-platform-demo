@@ -357,6 +357,24 @@ test.describe("Публічні артефакти", () => {
     expect(await (await request.get("/llms.txt")).text()).toMatch(/\[Каталог\]\(https?:\/\/[^)]+\/katalog\/\)/);
   });
 
+  test("Прев'ю посилання: головна й каталог, UK і EN, без оніксу (Р-61)", async ({ page }) => {
+    for (const [pre, tab, title, description] of [
+      ["", "Каталог матеріалів | ALTACO", "ALTACO: кварцовий агломерат Santa Margherita і натуральний камінь Bagnara", "Кварцовий агломерат (кварц) Santa Margherita (SM Quartz) для стільниць. Мармур, травертин, граніт і кварцит з Італії. Офіційний представник Santa Margherita і Bagnara, склади в Києві та Дніпрі."],
+      ["/en", "Materials catalogue | ALTACO", "ALTACO: Santa Margherita quartz agglomerate and Bagnara natural stone", "Santa Margherita quartz agglomerate (SM Quartz) for worktops. Marble, travertine, granite and quartzite from Italy. Official representative of Santa Margherita and Bagnara, warehouses in Kyiv and Dnipro."],
+    ]) for (const p of ["/", "/katalog/"]) {
+      await page.goto(`${pre}${p}`);
+      await expect(page).toHaveTitle(p === "/" ? title : tab);
+      const meta = (s: string) => page.locator(`meta[${s}]`).getAttribute("content");
+      for (const s of ['property="og:title"', 'name="twitter:title"']) expect(await meta(s)).toBe(title);
+      for (const s of ['name="description"', 'property="og:description"', 'name="twitter:description"']) expect(await meta(s)).toBe(description);
+      const raw = await page.locator('script[type="application/ld+json"]').allTextContents();
+      const ld = raw.map((s) => JSON.parse(s));
+      expect(ld.find((b) => b["@type"] === "WebSite").description).toBe(description);
+      if (p !== "/") expect(ld.find((b) => b["@type"] === "CollectionPage")).toMatchObject({ name: title, description });
+      expect(raw.join() + (await page.locator("head").innerHTML())).not.toMatch(/онікс|onyx|engineered/i);
+    }
+  });
+
   test("Muz Stone, головна: нові тексти без старих фраз, UK і EN (Р-56)", async ({ page }) => {
     for (const [pre, title, h1, heads, line, old] of [
       ["", "Muz Stone — камінь у серці вашого дому", /^Камінь у серці\s*вашого дому$/, ["Рішення з каменю, що закохують.", "Можливості", "Від окремого виробу до архітектури простору"], "Від окремого виробу", /до кожної оселі|Закохуємо|Що ми можемо|Наша команда пройде|будь-якої складності/],

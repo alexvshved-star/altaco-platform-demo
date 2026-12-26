@@ -8,21 +8,21 @@ export const en: Dict = {
   site: {
     name: "ALTACO",
     tagline: "Beyond the Surface",
-    description: "A curated catalogue of premium stone: natural marble, granite, quartzite and engineered surfaces. Kyiv.",
+    description: "A curated catalogue of premium stone: natural marble, granite and quartzite. Kyiv.",
   },
   nav: {
     catalog: "Catalogue",
     about: "About ALTACO",
   },
   home: {
-    title: "ALTACO — natural stone in Ukraine: travertine, marble, granite, quartzite, onyx",
+    title: "ALTACO: Santa Margherita quartz agglomerate and Bagnara natural stone",
     description:
-      "A curated catalogue of slabs: travertine, marble, granite, quartzite, onyx and engineered surfaces. Bagnara, Santa Margherita and Italian Stone collections. In stock in Kyiv and Dnipro, made to order across Ukraine. ALTACO.",
+      "Santa Margherita quartz agglomerate (SM Quartz) for worktops. Marble, travertine, granite and quartzite from Italy. Official representative of Santa Margherita and Bagnara, warehouses in Kyiv and Dnipro.",
   },
   hero: {
     overline: "STONE · INTERIORS · ATELIER",
     title: "Stone in stock in Ukraine and to order",
-    subtitle: "A curated catalogue of slabs: travertine, marble, granite, quartzite, onyx and engineered surfaces.",
+    subtitle: "A curated catalogue of slabs: travertine, marble, granite and quartzite.",
     cta: "To the catalogue ↓",
     alt: "A figure in front of a marble slab in the ALTACO showroom, Kyiv",
   },

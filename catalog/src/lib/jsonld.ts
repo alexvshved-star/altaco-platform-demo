@@ -7,7 +7,7 @@ import { areaLabel, priceForSchema } from "./format";
 import { typeLabel, finishLabel, materialColors, colorLabel, materialAreaM2 } from "./catalog";
 import { withBase } from "./base";
 import type { Material } from "./types";
-import { localePath, type Locale } from "../i18n";
+import { getT, localePath, type Locale } from "../i18n";
 import { MATERIAL_EN } from "../i18n/materials.en";
 
 // Рядки розмітки двома мовами (Р-58). Контактні дані ті самі, що в BUSINESS і на сторінках.
@@ -136,6 +136,7 @@ export function webSiteJsonLd(siteUrl: string, l: Locale = "uk"): Record<string,
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: BUSINESS.name,
+    description: getT(l).home.description,
     url: home,
     inLanguage: l,
     publisher: { "@type": "Organization", name: BUSINESS.name },
