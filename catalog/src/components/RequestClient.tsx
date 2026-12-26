@@ -10,6 +10,8 @@ import { localePath } from "@/i18n";
 import { slabWord } from "@/lib/plural";
 import { lineTotal as slabLineTotal, requestMailText, splitOffer } from "@/lib/requestMail";
 import { kpStamp } from "@/lib/kpNumber";
+import { dropItemsParam, mergeRequest, parseRequestLink } from "@/lib/requestLink";
+import { BUSINESS } from "@/config";
 import { useLocale } from "@/i18n/useLocale";
 
 export interface RequestItem {
@@ -86,6 +88,48 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
     drop("stale");
   };
 
+  // Готова заявка за посиланням ?items= (Р-79). Порожню заповнюємо одразу, у непорожній вирішує клієнт.
+  const [offer, setOffer] = useState<CartLine[] | null>(null);
+  const [notes, setNotes] = useState<string[]>([]);
+  const names = (ids: string[]) => ids.map((id) => byId.get(id)!.name).join(", ");
+  const known = () => readCart().filter((l) => byId.has(l.id));
+  const cleanUrl = () => {
+    const { pathname, search, hash } = window.location;
+    window.history.replaceState(null, "", pathname + dropItemsParam(search) + hash);
+  };
+  /** false — браузер не дав зберегти заявку: адресу тоді не чистимо, щоб посилання не пропало. */
+  const applyLink = (next: CartLine[]) => {
+    const saved = writeCart(next);
+    drop("stale");
+    if (saved) cleanUrl();
+    else setNotes((n) => [...n.filter((x) => !x.startsWith(u.cartBlocked)), `${u.cartBlocked} ${BUSINESS.email}`]);
+    return saved;
+  };
+  useEffect(() => {
+    // Після монтування маршрутизатора Next: тоді replaceState оновлює і його адресу, і items не повертається.
+    const timer = setTimeout(() => {
+      const link = parseRequestLink(window.location.search, new Map(items.map((m) => [m.id, m.step])));
+      if (!link) return;
+      const said: string[] = [];
+      if (!link.lines.length) said.push(u.linkNone);
+      else if (link.skipped) said.push(u.linkSkipped.replace("{n}", String(link.skipped)));
+      if (link.rounded.length) said.push(u.linkRounded.replace("{names}", names(link.rounded)));
+      if (link.over.length) said.push(u.linkOver.replace("{names}", names(link.over)));
+      setNotes(said);
+      if (!link.lines.length) cleanUrl();
+      else if (known().length) setOffer(link.lines);
+      else applyLink(link.lines);
+    }, 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const choose = (add: boolean) => {
+    const { lines: next, over } = add ? mergeRequest(known(), offer!) : { lines: offer!, over: [] };
+    if (!applyLink(next)) return;
+    setOffer(null);
+    if (over.length) setNotes((n) => [...n, u.linkOver.replace("{names}", names(over))]);
+  };
+
   // Р-46: сума «разом», КП і лист рахуються лише з позицій у наявності.
   const { inOffer, toOrder, total } = splitOffer(lines);
   const slabs = inOffer.reduce((s, l) => s + l.q, 0);
@@ -155,6 +199,20 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
       <main className="wrap" style={{ paddingTop: 32, paddingBottom: 48 }}>
         <h1 className="ghost">{u.requestTitle}</h1>
         <p className="lead" style={{ marginTop: 16 }}>{u.requestLead}</p>
+
+        <div role="status" data-link-notes>
+          {notes.map((n) => <p key={n} className="msg warn">{n}</p>)}
+        </div>
+        {offer && (
+          <section className="pdf-box" aria-label={u.linkAria} data-link-choice>
+            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.45 }}>{u.linkAsk}</p>
+            <p style={{ margin: "8px 0 0", fontSize: 13, color: "#5e636a" }}>{offer.map((l) => `${byId.get(l.id)!.name}: ${num(l.q)} ${slabWord(l.q, locale)}`).join(", ")}</p>
+            <div className="acts">
+              <button type="button" className="btn btn-line" onClick={() => choose(false)} data-link-replace>{u.linkReplace}</button>
+              <button type="button" className="btn btn-line" onClick={() => choose(true)} data-link-add>{u.linkAdd}</button>
+            </div>
+          </section>
+        )}
 
         {cart !== null && lines.length === 0 && (
           <div className="cart-empty" data-empty>

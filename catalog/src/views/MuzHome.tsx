@@ -1,7 +1,9 @@
 // Головна Muz Stone — за макетом FINAL / sayt_Muz Stone_paga1.jpg; обидві мови (Р-36).
 // Блок відгуків з макета прибрано до появи справжніх відгуків.
 import MuzFooter from "@/components/muz/MuzFooter";
-import { withBase } from "@/lib/base";
+import JsonLd from "@/components/JsonLd";
+import { SITE_URL, withBase } from "@/lib/base";
+import { muzBusinessJsonLd } from "@/lib/jsonld";
 import { pageMeta } from "@/lib/meta";
 import { getMuz } from "@/i18n/muz";
 import type { Locale } from "@/i18n";
@@ -15,6 +17,7 @@ export default function MuzHome({ locale }: { locale: Locale }) {
   const h = getMuz(locale).home;
   return (
     <div lang={locale} className="mz-front">
+      <JsonLd blocks={[muzBusinessJsonLd(SITE_URL, locale)]} />
       <main>
       <section className="mz-hero mz-hero-home" style={{ backgroundImage: `url(${withBase("/muz/home-hero.webp")})` }}>
         <div className="mz-hero-in">
