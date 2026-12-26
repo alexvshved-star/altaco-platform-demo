@@ -498,15 +498,16 @@ test.describe("Публічні артефакти", () => {
     }
   });
 
-  test("шапка каталогу й «Хто ми»: однакова висота, розмір і місце логотипа (Р-66)", async ({ page }) => {
-    for (const pre of ["", "/en"]) for (const width of [375, 430, 760, 768, 1440]) {
+  test("шапка каталогу й «Хто ми»: однакова висота, логотип і відступ до заголовка (Р-66, Р-67)", async ({ page }) => {
+    for (const pre of ["", "/en"]) for (const width of [375, 430, 660, 661, 760, 768, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       const measure = async (path: string, selector: string) => {
         await page.goto(`${pre}${path}`);
         const hero = page.locator(selector).filter({ visible: true });
         const h = (await hero.boundingBox())!, l = (await hero.locator("svg").boundingBox())!;
+        const title = (await page.locator("h1.ghost").boundingBox())!;
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${pre}${path} ${width}`).toBeLessThanOrEqual(0);
-        return { heroTop: h.y, heroWidth: h.width, heroHeight: h.height, logoLeft: l.x - h.x, logoTop: l.y - h.y, logoWidth: l.width, logoHeight: l.height };
+        return { heroTop: h.y, heroWidth: h.width, heroHeight: h.height, logoLeft: l.x - h.x, logoTop: l.y - h.y, logoWidth: l.width, logoHeight: l.height, titleGap: title.y - h.y - h.height, titleLeft: title.x };
       };
       const catalog = await measure("/katalog/", ".hero-mob, .hero-desk");
       const about = await measure("/pro-nas/", '[data-role="banner"]');

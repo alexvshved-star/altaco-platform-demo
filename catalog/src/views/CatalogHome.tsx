@@ -30,7 +30,7 @@ export default function CatalogHome({ locale }: { locale: Locale }) {
     <div lang={t.htmlLang}>
       <JsonLd blocks={jsonLd} />
       <CatalogHero locale={locale} />
-      <main id="catalog" className="wrap" style={{ paddingTop: 44, paddingBottom: 80 }}>
+      <main id="catalog" className="wrap catalog-main">
         <h1 className="ghost ghost-dark">{t.catalog.title}</h1>
         <p className="lead" style={{ marginTop: 20 }}>{t.catalog.intro}</p>
         <div className="producers">
