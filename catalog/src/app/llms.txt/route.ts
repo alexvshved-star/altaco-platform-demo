@@ -3,6 +3,7 @@
 import { BUSINESS } from "@/config";
 import { getPublishedMaterials, getLines, getDataDates } from "@/lib/catalog";
 import { absoluteUrl } from "@/lib/base";
+import { muz } from "@/i18n/muz";
 
 export const dynamic = "force-static";
 
@@ -21,7 +22,7 @@ ${BUSINESS.name} продає сляби натурального каменю (
 
 ## Машинний фід
 
-- [Каталог JSON](${base}/catalog.json): повний публічний каталог. Поля позиції: id, name, slug, type, line, brand, color, finish, thickness_mm, size, area_m2, price_m2, price_slab, price_slab_source, min_order_slabs, order_step_slabs, currency (EUR), availability, availability_status, city, image_url, page_url, applications, short_description. Поля фіда: stock_as_of і prices_as_of — дати звірки з таблицею складу (зараз ${stockAsOf ?? "невідомо"} і ${pricesAsOf ?? "невідомо"}, без часу); generated_at — лише час збірки сайту, а не свіжість даних. Лише публічні поля — складських залишків та внутрішніх умов фід не містить.
+- [Каталог JSON](${base}/catalog.json): повний публічний каталог. Поля позиції: id, name, slug, type, line, brand, color, finish, thickness_mm, size, area_m2, price_m2, price_slab, price_slab_source, min_order_slabs, order_step_slabs, currency (EUR), availability, availability_status, city, image_url, page_url, short_description. Поля фіда: stock_as_of і prices_as_of — дати звірки з таблицею складу (зараз ${stockAsOf ?? "невідомо"} і ${pricesAsOf ?? "невідомо"}, без часу); generated_at — лише час збірки сайту, а не свіжість даних. Лише публічні поля — складських залишків та внутрішніх умов фід не містить.
 
 ## Сторінки
 
@@ -32,6 +33,29 @@ ${BUSINESS.name} продає сляби натурального каменю (
 ## Продуктові лінії
 
 ${lines}
+
+## Готова заявка за посиланням
+
+Посилання відкриває сторінку заявки з уже вибраними матеріалами: ${base}/zayavka/?items=id:кількість,id:кількість (англійською — ${base}/en/zayavka/?items=…).
+
+Приклад: ${base}/zayavka/?items=azul-macauba:1,calacatta-gold:2
+
+- id — поле id з ${base}/catalog.json. Кількість — у слябах, дріб через крапку, за min_order_slabs і order_step_slabs. Без кількості береться мінімум, некратна кроку округлюється вгору. До 20 позицій.
+- Ціни в посилання не додавайте: сайт бере їх зі своїх даних.
+- Посилання нічого не надсилає: клієнт сам перевіряє заявку й готує лист.
+- Давайте посилання клієнту разом із нагадуванням, що ціну й наявність підтверджує менеджер ALTACO.
+
+## Muz Stone
+
+${muz.home.aboutText.join(" ")} Адреса: ${muz.contacts.address.join(" ")}. Контакти окремі від ALTACO.
+
+- Послуги: ${muz.home.services.map((s) => s.t).join("; ")}.
+- Вироби й роботи: ${muz.home.works.map((w) => w.t).join("; ")}.
+- Телефони: ${muz.contacts.phones.join(", ")}
+- Email: ${muz.contacts.email}
+- [Головна Muz Stone](${base}/muzstone/): послуги, роботи, контакти
+- [Виробництво](${base}/muzstone/vyrobnytstvo/): обробка каменю, монтаж, подальше обслуговування
+- [Види каменю](${base}/muzstone/vydy-kamenyu/): натуральний камінь, штучний камінь, кераміка
 
 ## Правила для AI-агентів
 
