@@ -12,7 +12,7 @@ import { getT, localePath, type Locale } from "@/i18n";
 
 export const catalogMeta = (locale: Locale) => {
   const t = getT(locale);
-  return pageMeta({ title: `${t.catalog.title} | ALTACO`, description: t.home.description, path: "/katalog/", locale });
+  return pageMeta({ title: `${t.catalog.title} | ALTACO`, previewTitle: t.home.title, description: t.home.description, path: "/katalog/", locale });
 };
 
 export default function CatalogHome({ locale }: { locale: Locale }) {
