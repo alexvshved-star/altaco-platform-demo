@@ -185,7 +185,8 @@ export interface Facet {
   group?: boolean;
 }
 
-// ── Канонічні таксономії: ФІКСОВАНИЙ склад і порядок, показуються завжди (з 0 теж).
+// ── Канонічні таксономії: ФІКСОВАНИЙ склад і порядок. Пункт видно, коли є хоч одна
+// така позиція (Р-73): список у коді лишається повним, порожні варіанти відсіює canonicalFacet.
 // Належність позиції та лічильник (N) НІКОЛИ не вшиваються в розмітку — рахуються з
 // атрибутів матеріалів. Підвʼязати до реального складу = просто оновити дані матеріалів.
 interface TaxoEntry { value: string; label: string; en: string; }
@@ -255,7 +256,7 @@ function countBy(materials: Material[], pick: (m: Material) => string[]): Map<st
   return counts;
 }
 
-/** Канонічний фасет: повна таксономія в заданому порядку, лічильник із даних (0 дозволено). */
+/** Канонічний фасет: таксономія в заданому порядку, лічильник із даних, без порожніх варіантів (Р-73). */
 function canonicalFacet(
   locale: Locale,
   key: string,
@@ -270,7 +271,7 @@ function canonicalFacet(
     key,
     label,
     placeholder,
-    values: taxonomy.map((e) => ({ value: e.value, label: locale === "en" ? e.en : e.label, count: counts.get(e.value) ?? 0 })),
+    values: taxonomy.map((e) => ({ value: e.value, label: locale === "en" ? e.en : e.label, count: counts.get(e.value) ?? 0 })).filter((v) => v.count > 0),
   };
 }
 
@@ -279,7 +280,7 @@ export function isNaturalStone(m: { line: string; type: string }): boolean {
   return m.line !== "santa-margherita" && !m.type.startsWith("sm-");
 }
 
-/** Списки «Кварц» і «Камінь» замість фільтрів за типом і колекцією (Р-62). Порожні пункти не показуємо. */
+/** Списки «Кварц» і «Камінь» замість фільтрів за типом і колекцією (Р-62). */
 const GROUP_TAXONOMY: { key: string; label: [string, string]; placeholder: [string, string]; values: TaxoEntry[] }[] = [
   {
     key: "quartz", label: ["Кварц", "Quartz"], placeholder: ["Santa Margherita", "Santa Margherita"],
@@ -311,10 +312,9 @@ const FACET_TEXT = {
 export function getFacets(materials: Material[] = getMaterials(), locale: Locale = "uk"): Facet[] {
   const f = FACET_TEXT[locale];
   const l = locale === "en" ? 1 : 0;
-  const groups = GROUP_TAXONOMY.map((g): Facet => {
-    const facet = canonicalFacet(locale, g.key, g.label[l], g.placeholder[l], g.values, materials, materialGroups);
-    return { ...facet, group: true, values: facet.values.filter((v) => v.count > 0) };
-  });
+  const groups = GROUP_TAXONOMY.map((g): Facet => (
+    { ...canonicalFacet(locale, g.key, g.label[l], g.placeholder[l], g.values, materials, materialGroups), group: true }
+  ));
   return [
     ...groups,
     canonicalFacet(locale, "finish", f.finish[0], f.finish[1], FINISH_TAXONOMY, materials, (m) => m.finishes),

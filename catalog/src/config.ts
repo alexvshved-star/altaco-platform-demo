@@ -23,3 +23,14 @@ export const BUSINESS = {
   // Канал «Додати в запит» / «Запросити КП» поки без бекенду — mailto/Telegram (§1).
   telegram: "https://t.me/ALTACO_STONE",
 } as const;
+
+export interface SocialLinks { telegram: string; viber: string; instagram: string; facebook: string }
+
+/** Заглушка: іконку видно, але вона нікуди не веде, доки Олександр не дасть посилання (Р-75). */
+export const SOON = "soon";
+
+/** Соцмережі у футерах (Р-74): посилання, SOON (заглушка) або "" (іконки немає). */
+export const SOCIALS: { altaco: SocialLinks; muz: SocialLinks } = {
+  altaco: { telegram: BUSINESS.telegram, viber: SOON, instagram: SOON, facebook: SOON },
+  muz: { telegram: SOON, viber: SOON, instagram: SOON, facebook: SOON },
+};

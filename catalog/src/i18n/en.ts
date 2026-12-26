@@ -96,6 +96,7 @@ export const en: Dict = {
     italy: "Italy",
     brazil: "Brazil",
     resetFilters: "Reset filters",
+    moreFilters: "More filters",
     emptyFilters: "No such items right now. Change the filters or write to us, and we will find a material to order.",
     inStock: "in stock",
     onOrder: "to order",
