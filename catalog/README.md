@@ -8,6 +8,7 @@ Next.js 15 (App Router) + TypeScript, статичний експорт (`output
 |---|---|
 | Головна ALTACO | `/` |
 | Каталог із фільтрами | `/katalog/` |
+| Категорії (Р-80) | `/katalog/marmur/`, `kvartsyt`, `granit`, `travertyn`, `santa-margherita` |
 | Матеріал | `/katalog/{id}/` |
 | «Хто ми» | `/pro-nas/` |
 | Заявка й КП у PDF | `/zayavka/`, готова за посиланням: `/zayavka/?items=azul-macauba:1,calacatta-gold:2` (Р-79) |

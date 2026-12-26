@@ -3,12 +3,12 @@
 .hero { position: relative; isolation: isolate; min-height: clamp(430px,54.2vw,694px); display: flex; flex-direction: column; justify-content: flex-end; }
 .stream,.hero::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
 .hero::after { content: ""; background: linear-gradient(transparent 20%, #0002 65%, #0009); }
-.hero h1 { margin: 0; width: 70%; position: absolute; top: 42%; left: 50%; transform: translate(-50%,-50%); }
+.logo { width: 70%; position: absolute; top: 42%; left: 50%; transform: translate(-50%,-50%); }
 .hero svg { display: block; width: 100%; height: auto; }
 .actions { width: 100%; padding-bottom: 36px; display: flex; align-items: center; justify-content: space-between; gap: 22px; }
 .tagline { display: flex; align-items: flex-end; text-shadow: 0 1px 4px #000; }
 .tagline strong { font-size: 28px; line-height: .98; padding: 5px 18px 6px 0; border-right: 2px solid var(--a-gold); }
-.tagline span { padding: 0 0 6px 18px; font-size: 12px; max-width: 190px; line-height: 1.18; }
+.tagline h1 { margin: 0; font-weight: inherit; padding: 0 0 6px 18px; font-size: 12px; max-width: 190px; line-height: 1.18; }
 .buttons { display: grid; gap: 8px; }
 .buttons a,.more { font-size: 12px; text-align: center; padding: 8px 14px; }
 .buttons a:last-child { color: #fff !important; background: #11182055; }
@@ -49,7 +49,7 @@
 .dots [aria-pressed=true]::before { background: white; }
 @media(max-width:700px) {
   .hero { min-height: 510px; }
-  .hero h1 { width: 82%; top: 31%; }
+  .logo { width: 82%; top: 31%; }
   .actions { flex-direction: column; align-items: stretch; padding-bottom: 24px; }
   .tagline { justify-content: center; }
   .tagline strong { font-size: 23px; }

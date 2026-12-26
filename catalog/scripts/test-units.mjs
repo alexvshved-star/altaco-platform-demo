@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { RENAMED_IDS } from "../src/lib/renamed.ts";
 import { MATERIAL_EN } from "../src/i18n/materials.en.ts";
 import { catalogOrder } from "../src/lib/order.ts";
+import { CATEGORIES } from "../src/lib/categories.ts";
 import { slabWord } from "../src/lib/plural.ts";
 import { kpStamp } from "../src/lib/kpNumber.ts";
 import { requestMailText, splitOffer } from "../src/lib/requestMail.ts";
@@ -112,6 +113,9 @@ eq(shown.filter((m) => /\b20\d\d\b|\/\d/.test(m.name)).map((m) => m.name).join()
 const looks = shown.map((m) => [m.name, m.finish, m.slab_size_mm?.h, m.slab_size_mm?.w, m.thicknesses_mm].join("|"));
 eq(looks.filter((k, i) => looks.indexOf(k) !== i).join(), "", "каталог: немає двох позицій з однаковими назвою, обробкою й розміром");
 eq(Object.entries(RENAMED_IDS).filter(([o, n]) => all.some((m) => m.id === o) || !all.some((m) => m.id === n)).join(), "", "перейменування: старих id немає, нові є в контракті");
+
+// Р-80: адреса категорії /katalog/{slug}/ не може збігтися з матеріалом (зокрема чернеткою чи старим id).
+eq(CATEGORIES.map((c) => c.slug).filter((s) => all.some((m) => m.id === s) || Object.hasOwn(RENAMED_IDS, s)).join(), "", "категорії: адреси не збігаються з id матеріалів");
 
 // Р-54: у кожного матеріалу є опис українською й переклад.
 eq(shown.filter((m) => !m.description?.trim()).map((m) => m.id).join(), "", "описи: є в кожної позиції");

@@ -4,9 +4,10 @@
 // повертає той самий список (Р-39).
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { CardView } from "@/lib/cards";
 import type { Facet } from "@/lib/catalog";
-import { pluralMaterials } from "@/i18n";
+import { localePath, pluralMaterials } from "@/i18n";
 import { useLocale } from "@/i18n/useLocale";
 import { rememberCatalogReturn } from "./CatalogBackLink";
 
@@ -20,16 +21,20 @@ const SORTS = ["price-asc", "price-desc", "name"];
 // так при поверненні «Назад» перший кадр одразу відфільтрований і прокрутка не стрибає.
 let hydrated = false;
 
+// Список, у якому зробили вибір на сторінці категорії: після переходу до каталогу фокус повертається в нього (Р-80).
+let refocus = "";
+
 // Списки «Кварц» і «Камінь» мають один спільний вибір sel.group у вигляді «параметр=значення»
 // (line=…, type=… або stone=natural), тож вибір в одному сам повертає інший до першого пункту (Р-62).
 const GROUP_PARAMS = ["line", "type", "stone"]; // за пріоритетом: якщо в адресі є і line, і type, діє line
 const LEGACY: Record<string, string> = { "type=sm-quartz": "line=santa-margherita" }; // старі посилання
 
-function readUrl(facets: Facet[]): { sel: Record<string, string>; sort: string } {
+/** category — сторінка категорії: вибір у «Кварц» і «Камінь» задає вона, а не адреса (Р-80). */
+function readUrl(facets: Facet[], category?: string): { sel: Record<string, string>; sort: string } {
   const q = new URLSearchParams(window.location.search);
   const sel: Record<string, string> = {};
   const groups = facets.flatMap((f) => (f.group ? f.values.map((v) => v.value) : []));
-  const group = GROUP_PARAMS.map((k) => `${k}=${q.get(k)}`).map((v) => LEGACY[v] ?? v).find((v) => groups.includes(v));
+  const group = category ?? GROUP_PARAMS.map((k) => `${k}=${q.get(k)}`).map((v) => LEGACY[v] ?? v).find((v) => groups.includes(v));
   if (group) sel.group = group;
   for (const f of facets) {
     if (f.group) continue;
@@ -51,20 +56,24 @@ function ownParams(sel: Record<string, string>, sort: string): [string, string][
 }
 
 // Змінюємо лише власні параметри (фасети й sort): utm-мітки, gclid тощо лишаються в адресі (Р-58).
-function writeUrl(facets: Facet[], sel: Record<string, string>, sort: string) {
+function searchWith(facets: Facet[], sel: Record<string, string>, sort: string): string {
   const q = new URLSearchParams(window.location.search);
   for (const k of [...GROUP_PARAMS, ...facets.filter((f) => !f.group).map((f) => f.key), "sort"]) q.delete(k);
   for (const [k, v] of ownParams(sel, sort)) q.set(k, v);
   const qs = q.toString();
-  const next = `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`;
+  return qs ? `?${qs}` : "";
+}
+
+function writeUrl(facets: Facet[], sel: Record<string, string>, sort: string) {
+  const next = `${window.location.pathname}${searchWith(facets, sel, sort)}${window.location.hash}`;
   if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
     window.history.replaceState(window.history.state, "", next);
   }
 }
 
 // Для «← Каталог» на картці: лише фільтри й сортування, без рекламних міток.
-function filterSearch(facets: Facet[]): string {
-  const { sel, sort } = readUrl(facets);
+function filterSearch(facets: Facet[], category?: string): string {
+  const { sel, sort } = readUrl(facets, category);
   const qs = new URLSearchParams(ownParams(sel, sort)).toString();
   return qs ? `?${qs}` : "";
 }
@@ -73,9 +82,13 @@ function filterSearch(facets: Facet[]): string {
 const hiddenCount = (sel: Record<string, string>, sort: string) =>
   Object.entries(sel).filter(([k, v]) => k !== "group" && v).length + (sort ? 1 : 0);
 
-export default function CatalogGrid({ cards, facets }: { cards: CardView[]; facets: Facet[] }) {
+export default function CatalogGrid({ cards, facets, category }: { cards: CardView[]; facets: Facet[]; category?: string }) {
   const { locale, t } = useLocale();
-  const [init] = useState(() => (hydrated ? readUrl(facets) : { sel: {}, sort: "" }));
+  const router = useRouter();
+  // Зі сторінки категорії — до каталогу з новим вибором; прокрутка лишається, як при звичайній зміні фільтра.
+  const toCatalog = (next: Record<string, string>, nextSort: string) =>
+    router.push(`${localePath(locale, "/katalog/")}${searchWith(facets, next, nextSort)}`, { scroll: false });
+  const [init] = useState(() => (hydrated ? readUrl(facets, category) : { sel: category ? { group: category } : {} as Record<string, string>, sort: "" }));
   const [sel, setSel] = useState<Record<string, string>>(init.sel);
   const [sort, setSort] = useState(init.sort);
   const [more, setMore] = useState(hiddenCount(init.sel, init.sort) > 0);
@@ -85,27 +98,33 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
   // Після монтування адреса вже остаточна (перше завантаження за посиланням із фільтрами,
   // перехід «← Каталог» чи зміна мови), тож читаємо її ще раз і лише тоді починаємо писати.
   useEffect(() => {
-    const u = readUrl(facets);
+    const u = readUrl(facets, category);
+    if (refocus) bar.current?.querySelector<HTMLElement>(`[data-facet="${refocus}"]`)?.focus({ preventScroll: true });
+    refocus = "";
+    let group = category;
     // Списки працюють у браузері ще до завантаження скриптів: вибране за цей час
     // важливіше за адресу, інакше воно б скинулося (Р-55).
     if (!hydrated) {
       // У списках «Кварц» і «Камінь» на цей момент вибрано щонайбільше один: про це дбає EarlyLists.
+      if (category) group = [...(bar.current?.querySelectorAll<HTMLSelectElement>("select[data-group]") ?? [])].map((s) => s.value).find(Boolean) ?? "";
       for (const s of bar.current?.querySelectorAll<HTMLSelectElement>("select[data-facet]") ?? []) {
         if (s.value) u.sel[s.dataset.group ? "group" : s.dataset.facet!] = s.value;
       }
       u.sort = bar.current?.querySelector<HTMLSelectElement>('select[data-role="sort"]')?.value || u.sort;
     }
     hydrated = true;
+    if (group !== category) { toCatalog({ ...u.sel, group: group! }, u.sort); return; }
     setSel(u.sel);
     setSort(u.sort);
     // Відкрито, якщо щось сховане вже вибрано або блок відкрили ще до завантаження скриптів (EarlyLists).
     setMore(hiddenCount(u.sel, u.sort) > 0 || bar.current?.dataset.open === "true");
     setReady(true);
-  }, [facets]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [facets, category]);
 
   useEffect(() => {
-    if (ready) writeUrl(facets, sel, sort);
-  }, [facets, sel, sort, ready]);
+    if (ready) writeUrl(facets, category ? { ...sel, group: "" } : sel, sort);
+  }, [facets, category, sel, sort, ready]);
   const shown = useMemo(() => {
     const list = cards.filter((c) => Object.entries(sel).every(([k, v]) => !v || (c.facets[k] ?? []).includes(v)));
     if (!sort) return list;
@@ -141,7 +160,10 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
           <label key={f.key} id={`filter-${f.key}`} className={f.group ? "main" : "more"}>
             <span className="cap">{f.label}</span>
             <span className="sel">
-              <select data-facet={f.key} data-group={f.group || undefined} aria-label={f.label} value={value} onChange={(e) => setSel({ ...sel, [k]: e.target.value })}>
+              <select data-facet={f.key} data-group={f.group || undefined} aria-label={f.label} value={value} onChange={(e) => {
+                const next = { ...sel, [k]: e.target.value };
+                if (category && f.group) { refocus = f.key; toCatalog(next, sort); } else setSel(next);
+              }}>
                 <option value="">{f.placeholder}</option>
                 {f.values.map((v) => <option key={v.value} value={v.value}>{v.label} ({v.count})</option>)}
               </select>
@@ -161,7 +183,7 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
       </div>
 
       <div className="count-row">
-        <button type="button" className="lnk ulink" data-role="reset" style={{ minHeight: 44, padding: "0 4px" }} onClick={() => { setSel({}); setSort(""); }}>{t.ui.resetFilters}</button>
+        <button type="button" className="lnk ulink" data-role="reset" style={{ minHeight: 44, padding: "0 4px" }} onClick={() => { if (category) toCatalog({}, ""); else { setSel({}); setSort(""); } }}>{t.ui.resetFilters}</button>
         <span role="status" style={{ fontSize: 14, color: "#7d8086" }} data-role="count">{shown.length} {pluralMaterials(shown.length, locale)}</span>
       </div>
 
@@ -169,7 +191,7 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
       <div className="grid" data-role="grid">
         {shown.map((c) => (
           <article key={c.id} className="material-card" data-id={c.id} data-name={c.name} data-price={c.price ?? ""}>
-            <Link href={c.url.replace(process.env.NEXT_PUBLIC_BASE_PATH ?? "", "") || "/"} aria-label={`${c.name}, ${c.meta}, ${c.priceText}`} onClick={() => rememberCatalogReturn(c.id, filterSearch(facets))}>
+            <Link href={c.url.replace(process.env.NEXT_PUBLIC_BASE_PATH ?? "", "") || "/"} aria-label={`${c.name}, ${c.meta}, ${c.priceText}`} onClick={() => rememberCatalogReturn(c.id, filterSearch(facets, category))}>
               <span className="frame">
                 {c.photo ? <img src={c.photo} alt={c.alt} loading="lazy" decoding="async" /> : <span className="ph" dangerouslySetInnerHTML={{ __html: c.placeholder ?? "" }} />}
               </span>

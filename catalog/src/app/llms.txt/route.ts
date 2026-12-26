@@ -4,6 +4,7 @@ import { BUSINESS } from "@/config";
 import { getPublishedMaterials, getLines, getDataDates } from "@/lib/catalog";
 import { absoluteUrl } from "@/lib/base";
 import { muz } from "@/i18n/muz";
+import { CATEGORIES, categoryPath } from "@/lib/categories";
 
 export const dynamic = "force-static";
 
@@ -27,6 +28,7 @@ ${BUSINESS.name} продає сляби натурального каменю (
 ## Сторінки
 
 - [Каталог](${base}/katalog/): сітка матеріалів із фільтрами за типом, лінією, фінішем, кольором.
+${CATEGORIES.map((c) => `- [${c.uk.h1}](${base}${categoryPath(c)})`).join("\n")}
 - Картки матеріалів: ${base}/katalog/{slug}/
 - Англійська версія — під ${base}/en/
 

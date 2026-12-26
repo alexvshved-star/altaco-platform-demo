@@ -7,6 +7,7 @@ import { Wordmark } from "./Brand";
 import { useCart } from "./useCart";
 import { useMenu } from "./useMenu";
 import { localeOf, localePath, switchPath } from "@/i18n";
+import { categoryBySlug } from "@/lib/categories";
 import { useLocale } from "@/i18n/useLocale";
 import { currentCatalogReturn, rememberCatalogReturn } from "./CatalogBackLink";
 
@@ -28,12 +29,13 @@ export default function Header() {
   const keepQuery = (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     // На картці матеріалу: передаємо повернення до відфільтрованого списку сторінці іншою мовою (Р-40).
     const card = p.match(/^\/katalog\/([a-z0-9-]+)\/?$/);
-    if (card) {
+    const category = card && categoryBySlug(card[1]); // сторінка категорії — той самий каталог (Р-80)
+    if (card && !category) {
       const back = currentCatalogReturn();
       if (back) rememberCatalogReturn(card[1], back);
       return;
     }
-    if (current !== "catalog" || !/^\/katalog\/?$/.test(p) || !window.location.search) return;
+    if (current !== "catalog" || !(category || /^\/katalog\/?$/.test(p)) || !window.location.search) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     router.push(`${href}${window.location.search}`);
