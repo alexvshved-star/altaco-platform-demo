@@ -9,6 +9,7 @@ import { withBase } from "./base";
 import type { Material } from "./types";
 import { getT, localePath, type Locale } from "../i18n";
 import { MATERIAL_EN } from "../i18n/materials.en";
+import { getMuz } from "../i18n/muz";
 
 // Рядки розмітки двома мовами (Р-58). Контактні дані ті самі, що в BUSINESS і на сторінках.
 const L = {
@@ -185,5 +186,28 @@ export function localBusinessJsonLd(siteUrl: string, l: Locale = "uk"): Record<s
     address: postalAddress(l),
     openingHours: BUSINESS.hours,
     areaServed: L[l].country,
+  };
+}
+
+/** Muz Stone — окрема компанія: без зв'язку з ALTACO, оцінок, годин роботи й цін (Р-79). Усе з текстів сторінки. */
+export function muzBusinessJsonLd(siteUrl: string, l: Locale = "uk"): Record<string, unknown> {
+  const { name, contacts, home } = getMuz(l);
+  return {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name,
+    url: abs("/muzstone/", siteUrl, l),
+    telephone: contacts.phones,
+    email: contacts.email,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: contacts.address[1],
+      addressLocality: contacts.address[0].replace(/^м\. /, "").replace(/,$/, ""),
+      addressCountry: "UA",
+    },
+    makesOffer: home.services.map((s) => ({
+      "@type": "Offer",
+      itemOffered: { "@type": "Service", name: s.t, description: s.d.join(" ") },
+    })),
   };
 }
