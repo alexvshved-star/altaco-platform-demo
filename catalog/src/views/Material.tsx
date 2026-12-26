@@ -8,12 +8,16 @@ import CatalogBackLink from "@/components/CatalogBackLink";
 import { getMaterials, getMaterialById, typeLabel, finishLabel, imageAlt, orderStep } from "@/lib/catalog";
 import { formatPriceM2, slabPricing } from "@/lib/format";
 import { productJsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
-import { getShowcase } from "@/lib/showcase";
+import { getShowcase, type Showcase } from "@/lib/showcase";
 import { SITE_URL } from "@/lib/base";
 import { pageMeta } from "@/lib/meta";
 import { BUSINESS } from "@/config";
 import { getT, localePath, type Locale } from "@/i18n";
 import { MATERIAL_EN } from "@/i18n/materials.en";
+
+// Тимчасово (Р-70): усі сторінки в одному вигляді — фото 1 у шапці й у характеристиках, без мініатюр,
+// окремого фото сляба, «Використання» та інтер'єру. Повернути повний вигляд: false.
+const SIMPLE_VIEW: boolean = true;
 
 export function materialParams() {
   return getMaterials().map((m) => ({ id: m.id }));
@@ -77,10 +81,10 @@ export default function MaterialView({ id, locale }: { id: string; locale: Local
     ...(m.thicknesses_mm.length ? [[t.card.thicknessOne, `${m.thicknesses_mm.join(", ")} ${t.ui.mm}`] as [string, string]] : []),
     ...(areaDisplay ? [[t.card.specArea, areaDisplay] as [string, string]] : []),
   ];
-  const sc = getShowcase(m.id);
+  const sc: Showcase = SIMPLE_VIEW ? {} : getShowcase(m.id);
   const use = en ? sc.useEn : sc.use;
   const heroSrc = sc.hero ?? m.photos[0];
-  const gallery = sc.square ? [sc.square] : m.photos;
+  const gallery = SIMPLE_VIEW ? m.photos.slice(0, 1) : sc.square ? [sc.square] : m.photos;
   const onOrder = m.stockLocation === "on_order";
   const status = onOrder ? t.ui.onOrder : `${t.ui.inStock} · ${m.stockLocation === "dnipro" ? t.ui.city.dnipro : t.ui.city.kyiv}`;
   const priceShort = price.replace(/ \/ (м²|m²)$/, "");

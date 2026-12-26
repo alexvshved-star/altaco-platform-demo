@@ -480,6 +480,38 @@ test.describe("Публічні артефакти", () => {
     }
   });
 
+  // Спрощений вигляд тимчасовий: коли SIMPLE_VIEW у Material.tsx стане false, ці тести пропускаються самі.
+  const simpleView = /const SIMPLE_VIEW: boolean = true;/.test(readFileSync(fileURLToPath(new URL("../src/views/Material.tsx", import.meta.url)), "utf-8"));
+  for (const l of ["uk", "en"] as const) for (let from = 0; from < published.length; from += 20) {
+    const part = published.slice(from, from + 20);
+    test(`сторінки каменів в одному спрощеному вигляді · ${l} · ${from + 1}–${from + part.length} (Р-70)`, async ({ page }) => {
+      test.skip(!simpleView, "повний вигляд сторінок увімкнено");
+      const use = l === "en" ? "Applications" : "Використання";
+      for (const m of part) {
+        await page.setViewportSize({ width: 375, height: 800 });
+        await page.goto(`${l === "en" ? "/en" : ""}/katalog/${m.id}/`, { waitUntil: "domcontentloaded" });
+        const photo = `/photos/${m.id}/1.webp`;
+        // Рівно два зображення: шапка й одне велике фото, обидва — фото 1.
+        const srcs = await page.locator("div[lang]:has(> main) img").evaluateAll((els) => els.map((e) => new URL((e as HTMLImageElement).src).pathname));
+        expect(srcs, m.id).toEqual([photo, photo]);
+        await expect(page.locator(".spec-grid img.sq"), m.id).toHaveCount(1);
+        await expect(page.locator(".thumbs"), m.id).toHaveCount(0);
+        await expect(page.getByRole("heading", { name: use, exact: true }), m.id).toHaveCount(0);
+        await expect(page.locator('img[src*="/showcase/"]'), m.id).toHaveCount(0);
+        await expect(page.locator("[data-add]"), m.id).toHaveCount(2);
+        await expect(page.locator('[data-role="description"]'), m.id).toHaveCount(1);
+        await expect(page.locator('[data-role="price"]'), m.id).toHaveCount(1);
+        for (const width of [375, 1440]) {
+          await page.setViewportSize({ width, height: 800 });
+          await expect(page.locator(".item-hero .title .n"), `${m.id} ${width}`).toHaveText(m.name);
+          await expect(page.locator(".item-hero .title .n"), `${m.id} ${width}`).toBeVisible();
+          await expect(page.locator(".item-hero .title .k"), `${m.id} ${width}`).toBeVisible();
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${m.id} ${width}`).toBeLessThanOrEqual(0);
+        }
+      }
+    });
+  }
+
   test("шапка каталогу: темний камінь зі скляною кулею, розміри й місце напису (Р-65)", async ({ page }) => {
     for (const [path, alt] of [["/katalog/", "Темний камінь і скляна куля"], ["/en/katalog/", "Dark stone and a glass sphere"]]) for (const width of [375, 430, 768, 1440]) {
       await page.setViewportSize({ width, height: 800 });
