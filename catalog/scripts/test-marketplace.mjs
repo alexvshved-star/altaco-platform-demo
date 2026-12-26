@@ -48,6 +48,13 @@ extended.lines.push({ id: "marmo-elite-test", name: "Marmo Elite (тест)" });
 for (const [id, line] of [["test-statuario-marketplace", "marmo-elite-test"], ["test-sm", "santa-margherita"]]) {
   extended.materials.push({ ...sample, id, name: id, line });
 }
+// Р-73: варіант, якого в реальних даних немає, з'являється сам, щойно є хоч одна така позиція.
+Object.assign(extended.materials.at(-1), { finish: "raw", tags: [...(sample.tags ?? []), "green"] });
+const tagged = (v) => extended.materials.filter((m) => m.published && (m.tags ?? []).includes(v)).length;
+const plain = {
+  finish: { raw: extended.materials.filter((m) => m.published && m.finish === "raw").length },
+  color: { green: tagged("green"), red: tagged("red") },
+};
 
 try {
   const copyPath = path.join(tmp, "altaco_materials.json");
@@ -77,6 +84,14 @@ try {
         const count = extended.materials.filter((m) => m.published && (param === "stone" ? natural(m) : m[param] === value)).length;
         if (!label.replaceAll("<!-- -->", "").endsWith(`(${count})`)) fail(`${locale}: лічильник ${id}`);
       }
+    }
+    for (const [key, values] of Object.entries(plain)) {
+      const select = html.match(new RegExp(`<select[^>]*data-facet="${key}"[^>]*>(.*?)</select>`, "s"))?.[1].replaceAll("<!-- -->", "") ?? "";
+      for (const [value, count] of Object.entries(values)) {
+        const label = select.match(new RegExp(`<option value="${value}"[^>]*>(.*?)</option>`))?.[1];
+        if (count ? !label?.endsWith(`(${count})`) : label != null) fail(`${locale}: варіант ${key}=${value}: ${label ?? "немає"}, позицій ${count}`);
+      }
+      if (/\(0\)/.test(select)) fail(`${locale}: порожній варіант у списку ${key}`);
     }
     for (const id of ["test-statuario-marketplace", "test-sm"]) {
       if (!html.includes(`data-id="${id}"`) || !existsSync(path.join(dir, "katalog", id, "index.html"))) {

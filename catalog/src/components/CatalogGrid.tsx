@@ -69,11 +69,16 @@ function filterSearch(facets: Facet[]): string {
   return qs ? `?${qs}` : "";
 }
 
+/** Скільки вибрано серед того, що на телефоні сховано під «Ще фільтри»: обробка, колір, товщина, сортування (Р-73). */
+const hiddenCount = (sel: Record<string, string>, sort: string) =>
+  Object.entries(sel).filter(([k, v]) => k !== "group" && v).length + (sort ? 1 : 0);
+
 export default function CatalogGrid({ cards, facets }: { cards: CardView[]; facets: Facet[] }) {
   const { locale, t } = useLocale();
   const [init] = useState(() => (hydrated ? readUrl(facets) : { sel: {}, sort: "" }));
   const [sel, setSel] = useState<Record<string, string>>(init.sel);
   const [sort, setSort] = useState(init.sort);
+  const [more, setMore] = useState(hiddenCount(init.sel, init.sort) > 0);
   const [ready, setReady] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
 
@@ -93,6 +98,8 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
     hydrated = true;
     setSel(u.sel);
     setSort(u.sort);
+    // Відкрито, якщо щось сховане вже вибрано або блок відкрили ще до завантаження скриптів (EarlyLists).
+    setMore(hiddenCount(u.sel, u.sort) > 0 || bar.current?.dataset.open === "true");
     setReady(true);
   }, [facets]);
 
@@ -109,10 +116,13 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
     });
   }, [cards, sel, sort]);
 
+  const chosen = hiddenCount(sel, sort);
+  const moreIds = ["sort", ...facets.filter((f) => !f.group).map((f) => f.key)].map((k) => `filter-${k}`).join(" ");
+
   return (
     <>
-      <div ref={bar} className="filters" role="search" aria-label={t.ui.filtersAria} data-role="filterbar">
-        <label>
+      <div ref={bar} className="filters" data-open={more} suppressHydrationWarning role="search" aria-label={t.ui.filtersAria} data-role="filterbar">
+        <label id="filter-sort" className="more">
           <span className="cap">{t.catalog.sort}</span>
           <span className="sel">
             <select data-role="sort" aria-label={t.catalog.sort} value={sort} onChange={(e) => setSort(e.target.value)}>
@@ -128,7 +138,7 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
           const k = f.group ? "group" : f.key;
           const value = f.values.some((v) => v.value === sel[k]) ? sel[k] : "";
           return (
-          <label key={f.key}>
+          <label key={f.key} id={`filter-${f.key}`} className={f.group ? "main" : "more"}>
             <span className="cap">{f.label}</span>
             <span className="sel">
               <select data-facet={f.key} data-group={f.group || undefined} aria-label={f.label} value={value} onChange={(e) => setSel({ ...sel, [k]: e.target.value })}>
@@ -140,6 +150,11 @@ export default function CatalogGrid({ cards, facets }: { cards: CardView[]; face
           </label>
           );
         })}
+        {/* Лише на телефоні (altaco.css): решта списків ховається під цю кнопку. */}
+        <button type="button" className="btn btn-line more-btn" data-role="more-filters" data-ready={ready || undefined} suppressHydrationWarning
+          aria-expanded={more} aria-controls={moreIds} onClick={() => setMore(!more)}>
+          {t.ui.moreFilters}{chosen > 0 && ` (${chosen})`}<Chevron />
+        </button>
       </div>
 
       <div className="count-row">

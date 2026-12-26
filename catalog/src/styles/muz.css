@@ -159,7 +159,8 @@
 /* FINAL paga1 / paga3. Полотно 2560, центральна колонка 1626. */
 .muz [id] { scroll-margin-top: 64px; }
 .muz .mz-works-t { max-width: 814px; margin: 40px auto 0; scroll-margin-top: 90px; }
-.mz-menu { position: absolute; inset: 100% 0 auto; background: var(--m-dark); box-sizing: border-box; max-height: calc(100dvh - 54px); overflow-y: auto; }
+.mz-menu { position: fixed; inset: 0; /* top задає useMenu */ align-content: start; background: var(--m-dark); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 1079.98px) { html:has(.mz-menu:not([hidden])) { overflow: hidden; } }
 .mz-nav .mz-back { color: #b1b5ba; }
 .mz-front { background: var(--m-dark); }
 .mz-front .mz-hero { margin: 0 auto; max-width: 1280px; min-height: clamp(460px,54.2vw,694px); }
