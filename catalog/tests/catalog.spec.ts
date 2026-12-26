@@ -489,12 +489,38 @@ test.describe("Публічні артефакти", () => {
       await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBe(phone ? 1204 : 1920);
       const h = (await hero.boundingBox())!, l = (await hero.locator(".logo").boundingBox())!;
       const where = `${path} ${width}`;
-      if (phone) expect(h.height, where).toBe(300);
+      if (phone) expect(h.height, where).toBe(220);
       else expect(h.width / h.height, where).toBeCloseTo(2560 / 840, 1);
       expect(l.width / h.width, where).toBeCloseTo(phone ? 0.72 : 0.7, 2);
       expect((l.x + l.width / 2 - h.x) / h.width, where).toBeCloseTo(0.5, 2);
       expect((l.y + l.height / 2 - h.y) / h.height, where).toBeCloseTo(phone ? 0.48 : 0.4875, 2);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), where).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test("шапка каталогу й «Хто ми»: однакова висота, розмір і місце логотипа (Р-66)", async ({ page }) => {
+    for (const pre of ["", "/en"]) for (const width of [375, 430, 760, 768, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const measure = async (path: string, selector: string) => {
+        await page.goto(`${pre}${path}`);
+        const hero = page.locator(selector).filter({ visible: true });
+        const h = (await hero.boundingBox())!, l = (await hero.locator("svg").boundingBox())!;
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${pre}${path} ${width}`).toBeLessThanOrEqual(0);
+        return { heroTop: h.y, heroWidth: h.width, heroHeight: h.height, logoLeft: l.x - h.x, logoTop: l.y - h.y, logoWidth: l.width, logoHeight: l.height };
+      };
+      const catalog = await measure("/katalog/", ".hero-mob, .hero-desk");
+      const about = await measure("/pro-nas/", '[data-role="banner"]');
+      for (const k of Object.keys(catalog) as (keyof typeof catalog)[]) {
+        expect(Math.abs(catalog[k] - about[k]), `${pre} ${width} ${k}: ${catalog[k]} / ${about[k]}`).toBeLessThanOrEqual(1);
+      }
+      const phone = width <= 760;
+      const height = phone ? 220 : (Math.min(width, 1280) * 840) / 2560;
+      for (const x of [catalog, about]) {
+        expect(Math.abs(x.heroHeight - height), `${pre} ${width}`).toBeLessThanOrEqual(1);
+        expect(Math.abs(x.logoWidth - x.heroWidth * (phone ? 0.72 : 0.7))).toBeLessThanOrEqual(1);
+        expect(Math.abs(x.logoLeft + x.logoWidth / 2 - x.heroWidth / 2)).toBeLessThanOrEqual(1);
+        expect(Math.abs(x.logoTop + x.logoHeight / 2 - height * (phone ? 0.48 : 0.4875))).toBeLessThanOrEqual(1);
+      }
     }
   });
 
