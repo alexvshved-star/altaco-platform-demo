@@ -490,7 +490,7 @@ test.describe("Публічні артефакти", () => {
       await expect(img).toBeVisible();
       await expect(img).toHaveAttribute("alt", alt);
       await expect(img).toHaveAttribute("src", phone ? /catalog-mobile\.webp$/ : /catalog-desk\.webp$/);
-      await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBe(phone ? 1204 : 1920);
+      await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBe(phone ? 1280 : 1850);
       const h = (await hero.boundingBox())!, l = (await hero.locator(".logo").boundingBox())!;
       const where = `${path} ${width}`;
       if (phone) expect(h.height, where).toBe(220);
