@@ -96,17 +96,17 @@ for (const prefix of ["", "/en"]) {
   });
 }
 
-test("підсумок не лишається сам на сторінці: 2–20 позицій (Р-52)", async ({ page }) => {
-  test.setTimeout(90_000);
-  const pool = ids.filter((id) => !id.startsWith("sm-"));
-  for (const n of [2, 3, 6, 7, 10, 11, 14, 15, 18, 19]) {
+// Кожна кількість — окремий тест, щоб повільний комп'ютер не впирався в ліміт часу (Р-72).
+for (const n of [2, 3, 6, 7, 10, 11, 14, 15, 18, 19]) {
+  test(`підсумок не лишається сам на сторінці · позицій: ${n} (Р-52)`, async ({ page }) => {
+    const pool = ids.filter((id) => !id.startsWith("sm-"));
     const pdf = await kp(page, pool.slice(0, n).map((id) => ({ id, q: 1 })));
     const last = pdf.pages.at(-1)!;
     expect(count(last, "ЦІНА ЗА СЛЯБ"), `позицій: ${n}`).toBeGreaterThan(0);
     expect(count(last, "РАЗОМ З ПДВ")).toBe(1);
     expect(count(pdf.text, "ЦІНА ЗА СЛЯБ")).toBe(n);
-  }
-});
+  });
+}
 
 test("КП без фото: сірий блок замість фото, бланк на місці", async ({ page }) => {
   const pdf = await kp(page, [{ id: "cristallo", q: 1 }, { id: "wild-silk", q: 1 }], { block: "**/photos/**" });

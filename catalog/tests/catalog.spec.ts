@@ -221,18 +221,38 @@ test.describe("Каталог", () => {
     }
   });
 
-  test("вибір в обох списках до завантаження скриптів: діє останній, другий скидається (Р-62)", async ({ page }) => {
-    let release = () => {};
-    const gate = new Promise<void>((r) => { release = r; });
-    await page.route("**/_next/static/**/*.js", async (r) => { await gate; await r.continue(); });
-    await page.goto("/katalog/", { waitUntil: "commit" });
-    await page.locator('[data-facet="stone"]').selectOption("type=marble");
-    await page.locator('[data-facet="quartz"]').focus();
-    await page.locator('[data-facet="quartz"]').selectOption("line=santa-margherita");
-    release();
-    await expect(page).toHaveURL(/\/katalog\/\?line=santa-margherita$/);
-    await expect(page.locator('[data-facet="quartz"]')).toHaveValue("line=santa-margherita");
-    await expect(page.locator('[data-facet="stone"]')).toHaveValue("");
+  // Скрипти затримано: діє останній вибір, навіть якщо фокус уже не на списку (Р-62, Р-72).
+  for (const l of ["uk", "en"] as const) for (const blur of [false, true]) for (const [first, second] of [["stone", "quartz"], ["quartz", "stone"]] as const) {
+    test(`вибір в обох списках до завантаження скриптів: ${first} → ${second}${blur ? ", фокус втрачено" : ""} · ${l} (Р-72)`, async ({ page }) => {
+      const value = { stone: "type=marble", quartz: "line=santa-margherita" };
+      let release = () => {};
+      const gate = new Promise<void>((r) => { release = r; });
+      await page.route("**/_next/static/**/*.js", async (r) => { await gate; await r.continue(); });
+      await page.goto(`${l === "en" ? "/en" : ""}/katalog/`, { waitUntil: "commit" });
+      const sel = (k: string) => page.locator(`[data-facet="${k}"]`);
+      await sel(first).focus();
+      await sel(first).selectOption(value[first]);
+      await sel(second).focus();
+      await sel(second).selectOption(value[second]);
+      await expect(sel(first)).toHaveValue(""); // скидається одразу, ще без React
+      if (blur) await page.locator("h1").click();
+      release();
+      await expect(page).toHaveURL(new RegExp(`/katalog/\\?${value[second]}$`));
+      await expect(sel(second)).toHaveValue(value[second]);
+      await expect(sel(first)).toHaveValue("");
+      await expect(page.locator(".material-card")).toHaveCount(published.filter(LISTS.find((o) => o.value === value[second])!.has).length);
+    });
+  }
+
+  test("шапка каталогу: браузер завантажує лише один кадр (Р-72)", async ({ browser }) => {
+    for (const [width, want] of [[390, "catalog-mobile.webp"], [760, "catalog-mobile.webp"], [761, "catalog-desk.webp"], [1440, "catalog-desk.webp"]] as const) {
+      const page = await browser.newPage({ viewport: { width, height: 800 } });
+      const got: string[] = [];
+      page.on("request", (r) => { if (/\/photos\/hero\/catalog-/.test(r.url())) got.push(r.url().split("/").pop()!); });
+      await page.goto("/katalog/", { waitUntil: "networkidle" });
+      expect(got, String(width)).toEqual([want]);
+      await page.close();
+    }
   });
 
   test("ціни в сітці — через єдиний формат з контракту («від €min» / «Ціна за запитом»)", async ({ page }) => {
@@ -258,23 +278,22 @@ test.describe("Картка матеріалу", () => {
     }
   });
 
-  test("кожна published-картка відкривається за /katalog/{id} з назвою, ціною, характеристиками", async ({ page }) => {
-    for (const m of published) {
-      await page.goto(`/katalog/${m.id}`);
-      await expect(page.locator("h1")).toHaveText(m.name);
-      await expect(page.locator('[data-role="price"]')).toHaveText(expectedCardPrice(m));
-      await expect(page.locator("dl").first()).toContainText(
-        contract.lines.find((l) => l.id === m.line)!.name,
-      );
-    }
-  });
-
   // Групами по 20, щоб тест не впирався в ліміт часу. Кількість груп — від довжини списку,
   // тож нові камені потрапляють у перевірку самі (Р-60).
   const GROUP = 20;
   const groups = Array.from({ length: Math.ceil(published.length / GROUP) }, (_, i) => published.slice(i * GROUP, (i + 1) * GROUP));
   test("групи описів охоплюють кожен камінь рівно один раз (Р-60)", () => {
     expect(groups.flat().map((m) => m.id)).toEqual(published.map((m) => m.id));
+  });
+  groups.forEach((group, i) => {
+    test(`кожна published-картка відкривається за /katalog/{id} з назвою, ціною, характеристиками · група ${i + 1} з ${groups.length} (Р-72)`, async ({ page }) => {
+      for (const m of group) {
+        await page.goto(`/katalog/${m.id}`, { waitUntil: "domcontentloaded" });
+        await expect(page.locator("h1")).toHaveText(m.name);
+        await expect(page.locator('[data-role="price"]')).toHaveText(expectedCardPrice(m));
+        await expect(page.locator("dl").first()).toContainText(contract.lines.find((l) => l.id === m.line)!.name);
+      }
+    });
   });
   for (const l of ["uk", "en"] as const) groups.forEach((group, i) => {
     test(`опис видно на сторінці кожного каменя · ${l} · група ${i + 1} з ${groups.length} (Р-54)`, async ({ page }) => {
@@ -517,11 +536,11 @@ test.describe("Публічні артефакти", () => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(path);
       const phone = width <= 760;
-      const hero = page.locator(phone ? ".hero-mob" : ".hero-desk");
+      const hero = page.locator(".hero-box");
       const img = hero.locator("img.bg");
       await expect(img).toBeVisible();
       await expect(img).toHaveAttribute("alt", alt);
-      await expect(img).toHaveAttribute("src", phone ? /catalog-mobile\.webp$/ : /catalog-desk\.webp$/);
+      await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.currentSrc)).toMatch(phone ? /catalog-mobile\.webp$/ : /catalog-desk\.webp$/);
       await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBe(phone ? 1280 : 1850);
       const h = (await hero.boundingBox())!, l = (await hero.locator(".logo").boundingBox())!;
       const where = `${path} ${width}`;
@@ -545,7 +564,7 @@ test.describe("Публічні артефакти", () => {
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${pre}${path} ${width}`).toBeLessThanOrEqual(0);
         return { heroTop: h.y, heroWidth: h.width, heroHeight: h.height, logoLeft: l.x - h.x, logoTop: l.y - h.y, logoWidth: l.width, logoHeight: l.height, titleGap: title.y - h.y - h.height, titleLeft: title.x };
       };
-      const catalog = await measure("/katalog/", ".hero-mob, .hero-desk");
+      const catalog = await measure("/katalog/", ".hero-box");
       const about = await measure("/pro-nas/", '[data-role="banner"]');
       for (const k of Object.keys(catalog) as (keyof typeof catalog)[]) {
         expect(Math.abs(catalog[k] - about[k]), `${pre} ${width} ${k}: ${catalog[k]} / ${about[k]}`).toBeLessThanOrEqual(1);
