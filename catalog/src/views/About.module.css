@@ -16,7 +16,7 @@
 .poster h2,.note h2 { margin: 0; font-size: clamp(29px,5.3vw,50px); line-height: 1.04; }
 .poster h2 span,.atelier span { display: block; }
 .poster p { max-width: 390px; line-height: 1.4; }
-.poster .atelier { width: 155px; padding-left: 14px; border-left: 2px solid var(--a-gold); text-decoration: none; color: #fff; text-shadow: 0 1px 4px #111; }
+.poster .atelier { width: 200px; padding-left: 14px; border-left: 2px solid var(--a-gold); text-decoration: none; color: #fff; text-shadow: 0 1px 4px #111; }
 .atelier strong { display: block; font-size: 26px; line-height: .99; }
 .atelier span { margin-top: 14px; font-size: 12px; line-height: 1.25; }
 .note { padding-block: 60px 72px; }

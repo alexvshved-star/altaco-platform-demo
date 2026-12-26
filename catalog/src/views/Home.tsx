@@ -5,6 +5,7 @@ import JsonLd from "@/components/JsonLd";
 import { withBase, SITE_URL } from "@/lib/base";
 import { getMaterialById } from "@/lib/catalog";
 import { localBusinessJsonLd, organizationJsonLd, webSiteJsonLd } from "@/lib/jsonld";
+import { keepBrand } from "@/lib/format";
 import { pageMeta } from "@/lib/meta";
 import { getT, localePath, type Locale } from "@/i18n";
 import { MATERIAL_EN } from "@/i18n/materials.en";
@@ -55,7 +56,7 @@ export default function Home({ locale }: { locale: Locale }) {
           <div className={`wrap ${s.actions}`}>
             <div className={s.tagline}>
               <strong className="h9">Stone<br />Interiors<br />Atelier</strong>
-              <span>{t.hero.subtitle}</span>
+              <span data-role="hero-subtitle">{keepBrand(t.hero.subtitle)}</span>
             </div>
             <div className={s.buttons}>
               <Link className="btn btn-gold" href={link("/katalog/")}>{t.catalog.title}</Link>

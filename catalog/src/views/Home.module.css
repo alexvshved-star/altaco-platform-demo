@@ -8,7 +8,7 @@
 .actions { width: 100%; padding-bottom: 36px; display: flex; align-items: center; justify-content: space-between; gap: 22px; }
 .tagline { display: flex; align-items: flex-end; text-shadow: 0 1px 4px #000; }
 .tagline strong { font-size: 28px; line-height: .98; padding: 5px 18px 6px 0; border-right: 2px solid var(--a-gold); }
-.tagline span { padding: 0 0 6px 18px; font-size: 12px; max-width: 158px; line-height: 1.18; }
+.tagline span { padding: 0 0 6px 18px; font-size: 12px; max-width: 190px; line-height: 1.18; }
 .buttons { display: grid; gap: 8px; }
 .buttons a,.more { font-size: 12px; text-align: center; padding: 8px 14px; }
 .buttons a:last-child { color: #fff !important; background: #11182055; }

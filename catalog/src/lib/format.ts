@@ -39,6 +39,9 @@ export function slabAreaM2(slabSize: { w: number; h: number } | undefined): numb
 }
 
 /** Підпис площі — один для картки, JSON-LD і PDF (Р-46): «6,44 м²», SM «5,445 м²». */
+/** Назва бренду не розривається між рядками (Р-64). */
+export const keepBrand = (s: string) => s.replaceAll("Santa Margherita", "Santa\u00a0Margherita");
+
 export function areaLabel(area: number, l: Locale = "uk"): string {
   return l === "en" ? `${num2En.format(area)} m²` : `${num2.format(area)} м²`;
 }
