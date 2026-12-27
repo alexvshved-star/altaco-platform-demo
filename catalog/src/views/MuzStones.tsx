@@ -8,7 +8,11 @@ import type { Locale } from "@/i18n";
 
 export const muzStonesMeta = (locale: Locale) => {
   const s = getMuz(locale).stones;
-  return pageMeta({ title: s.title, description: s.description, path: "/muzstone/vydy-kamenyu/", image: withBase("/muz/stones-hero.webp"), locale });
+  // Сторінка є, але прихована з меню й пошуку (Р-82). У robots.txt не блокувати: Google має побачити noindex.
+  return {
+    ...pageMeta({ title: s.title, description: s.description, path: "/muzstone/vydy-kamenyu/", image: withBase("/muz/stones-hero.webp"), locale }),
+    robots: { index: false, follow: true },
+  };
 };
 
 export default function MuzStones({ locale }: { locale: Locale }) {

@@ -12,7 +12,8 @@ Next.js 15 (App Router) + TypeScript, статичний експорт (`output
 | Матеріал | `/katalog/{id}/` |
 | «Хто ми» | `/pro-nas/` |
 | Заявка й КП у PDF | `/zayavka/`, готова за посиланням: `/zayavka/?items=azul-macauba:1,calacatta-gold:2` (Р-79) |
-| Muz Stone: головна, виробництво, види каменю | `/muzstone/`, `/muzstone/vyrobnytstvo/`, `/muzstone/vydy-kamenyu/` |
+| Muz Stone: головна, виробництво | `/muzstone/`, `/muzstone/vyrobnytstvo/` |
+| Muz Stone: види каменю (прихована: без меню, sitemap і `/llms.txt`, noindex, Р-82) | `/muzstone/vydy-kamenyu/` |
 
 Англійська версія кожної сторінки — під `/en/`.
 

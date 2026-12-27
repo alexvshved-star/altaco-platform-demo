@@ -220,7 +220,7 @@ for (const [l, pre] of LANGS) {
     await page.goto(`${pre}/pro-nas/`);
     expect(await items("#menu-mob a")).toEqual([
       [en ? "Catalogue" : "Каталог", `${pre}/katalog/`], [en ? "About us" : "Хто ми", `${pre}/pro-nas/`], [en ? "Design" : "Дизайн", `${pre}/#design`],
-      ["Muz Stone", `${pre}/muzstone/`], [en ? "Services" : "Послуги", `${pre}/muzstone/#services`], [en ? "Stone types" : "Види каменю", `${pre}/muzstone/vydy-kamenyu/`],
+      ["Muz Stone", `${pre}/muzstone/`], [en ? "Services" : "Послуги", `${pre}/muzstone/#services`],
       [en ? "Production" : "Виробництво", `${pre}/muzstone/vyrobnytstvo/`], [en ? "Collaboration" : "Колаборація", `${pre}/#collaboration`],
       [en ? "Contacts" : "Контакти", "#contacts"], ["UK", "/pro-nas/"], ["EN", "/en/pro-nas/"],
     ]);

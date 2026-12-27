@@ -78,7 +78,6 @@ export default function Header() {
         <Link href={L("/#design")}>{u.navDesign}</Link>
         <Link href={L("/muzstone/")}>{u.menuMuzstone}</Link>
         <Link className="sub" href={L("/muzstone/#services")}>{u.menuServices}</Link>
-        <Link className="sub" href={L("/muzstone/vydy-kamenyu/")}>{u.menuStones}</Link>
         <Link className="sub" href={L("/muzstone/vyrobnytstvo/")}>{u.menuProduction}</Link>
         <Link href={L("/#collaboration")}>{u.navCollab}</Link>
         <a href="#contacts" onClick={() => setOpen(false)}>{u.navContacts}</a>

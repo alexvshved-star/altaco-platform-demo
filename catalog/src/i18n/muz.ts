@@ -9,7 +9,6 @@ export const muz = {
   nav: [
     { key: "home", label: "Головна", href: "/muzstone/" },
     { key: "production", label: "Виробництво", href: "/muzstone/vyrobnytstvo/" },
-    { key: "stones", label: "Види каменю", href: "/muzstone/vydy-kamenyu/" },
     { key: "contacts", label: "Контакти", href: "#contacts" },
   ],
   contacts: {
@@ -100,7 +99,6 @@ export const muzEn: MuzDict = {
   nav: [
     { key: "home", label: "Home", href: "/muzstone/" },
     { key: "production", label: "Production", href: "/muzstone/vyrobnytstvo/" },
-    { key: "stones", label: "Stone types", href: "/muzstone/vydy-kamenyu/" },
     { key: "contacts", label: "Contacts", href: "#contacts" },
   ],
   contacts: {

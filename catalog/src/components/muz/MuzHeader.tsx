@@ -15,6 +15,7 @@ export default function MuzHeader() {
   const c = muz.contacts;
   const p = localeOf(full) === "en" ? full.replace(/^\/en(?=\/|$)/, "") || "/" : full;
   const { open, setOpen, toggle, headerProps, menuStyle } = useMenu();
+  // «Види каменю» немає в меню (Р-82), тож там жоден пункт не поточний.
   const active = p.startsWith("/muzstone/vydy-kamenyu") ? "stones" : p.startsWith("/muzstone/vyrobnytstvo") ? "production" : "home";
   const links = muz.nav.map((n) => {
     const props = { onClick: () => setOpen(false), "aria-current": n.key === active ? ("page" as const) : undefined };
