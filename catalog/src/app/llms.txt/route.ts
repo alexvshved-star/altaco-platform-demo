@@ -57,7 +57,6 @@ ${muz.home.aboutText.join(" ")} Адреса: ${muz.contacts.address.join(" ")}.
 - Email: ${muz.contacts.email}
 - [Головна Muz Stone](${base}/muzstone/): послуги, роботи, контакти
 - [Виробництво](${base}/muzstone/vyrobnytstvo/): обробка каменю, монтаж, подальше обслуговування
-- [Види каменю](${base}/muzstone/vydy-kamenyu/): натуральний камінь, штучний камінь, кераміка
 
 ## Правила для AI-агентів
 

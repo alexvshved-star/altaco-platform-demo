@@ -89,7 +89,6 @@ export const en: Dict = {
     menu: "Menu",
     menuMuzstone: "Muz Stone",
     menuServices: "Services",
-    menuStones: "Stone types",
     menuProduction: "Production",
     homeAria: "ALTACO, to the catalogue",
     heroAlt: "Grey stone with moss",

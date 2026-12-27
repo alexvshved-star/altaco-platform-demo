@@ -90,7 +90,6 @@ export const t = {
     menu: "Меню",
     menuMuzstone: "Muz Stone",
     menuServices: "Послуги",
-    menuStones: "Види каменю",
     menuProduction: "Виробництво",
     homeAria: "ALTACO, до каталогу",
     heroAlt: "Сірий камінь з мохом",

@@ -7,7 +7,7 @@ import { localePath } from "@/i18n";
 export const dynamic = "force-static";
 
 export function GET() {
-  const paths = ["/", "/pro-nas/", "/zayavka/", "/muzstone/", "/muzstone/vydy-kamenyu/", ...getMaterials().filter((m) => m.published).map((m) => `/katalog/${m.id}/`)];
+  const paths = ["/", "/pro-nas/", "/zayavka/", "/muzstone/", ...getMaterials().filter((m) => m.published).map((m) => `/katalog/${m.id}/`)];
   paths.push("/muzstone/vyrobnytstvo/");
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
