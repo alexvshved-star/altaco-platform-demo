@@ -1,3 +1,4 @@
+import OpenAtTop from "@/components/OpenAtTop";
 import type { Metadata, Viewport } from "next";
 import { t } from "@/i18n/uk";
 import { withBase, absoluteUrl } from "@/lib/base";
@@ -21,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="alternate" type="application/json" title="ALTACO catalog feed" href={withBase("/catalog.json")} />
         <link rel="alternate" type="text/plain" title="llms.txt" href={withBase("/llms.txt")} />
       </head>
-      <body style={{ margin: 0 }}>{children}</body>
+      <body style={{ margin: 0 }}><OpenAtTop />{children}</body>
     </html>
   );
 }
