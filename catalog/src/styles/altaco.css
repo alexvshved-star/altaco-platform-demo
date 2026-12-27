@@ -40,7 +40,12 @@ body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); fo
 .btn-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 56px; margin-top: 22px; }
 
 /* Шапка */
-.site-header { background: var(--a-ink); position: relative; z-index: 5; }
+.site-header { background: var(--a-ink); position: sticky; top: 0; z-index: 20; }
+/* Смуга закріплена (Р-81): якорі, поля й посилання під клавішею Tab зупиняються нижче неї.
+   Сама шапка без відступу, інакше фокус у ній прокручував би сторінку. */
+.altaco-root { --bar-h: 52px; }
+.altaco-root > :not(.site-header), .altaco-root > :not(.site-header) [id] { scroll-margin-top: var(--bar-h); }
+.altaco-root > :not(.site-header) :is(a, button, input, select, textarea) { scroll-margin-top: calc(var(--bar-h) + 28px); }
 .site-header .bar { max-width: 1280px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .site-header .home { display: flex; align-items: center; min-height: 44px; }
 .nav-desk { display: flex; align-items: stretch; min-height: 52px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; }
@@ -80,6 +85,7 @@ body.altaco, .altaco-root { margin: 0; background: #fff; color: var(--a-ink); fo
   .hero-box { aspect-ratio: auto; height: 220px; }
   .hero .shade { display: block; }
   .hero .logo { top: 48%; width: 72%; }
+  .altaco-root { --bar-h: 44px; } /* висоту смуги тут задають кнопки 44 px */
   .site-header .bar { min-height: 40px; }
 }
 
