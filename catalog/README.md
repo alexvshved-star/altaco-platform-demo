@@ -17,6 +17,8 @@ Next.js 15 (App Router) + TypeScript, статичний експорт (`output
 
 Англійська версія кожної сторінки — під `/en/`.
 
+Сайт ставиться на головний екран iPhone й Android: маніфест `src/app/manifest.ts`, іконки `public/icons/`, без service worker (Р-83).
+
 Документи: правила — `CLAUDE.md`, журнал рішень — `DECISIONS.md`, фотоконвенція — `PHOTO_GUIDE.md`.
 
 ## Команди
@@ -32,6 +34,7 @@ npm run test:units           # модульні тести (входять у bu
 npm run test:marketplace     # копія даних із новими позиціями: фіксовані фільтри, лічильники з даних
 npm run test:e2e             # Playwright по зібраному сайту (out/), спершу npm run build
 npm run check                # tsc --noEmit (типи)
+npm run icons                # іконки вкладки й головного екрана зі знака в Brand.tsx
 npm run photos               # webp із нових фото
 npm run presentation         # PDF-презентації UK/EN
 ```
