@@ -14,6 +14,7 @@
     "test:units": "node --experimental-strip-types --no-warnings scripts/test-units.mjs",
     "test:e2e": "playwright test",
     "check": "tsc --noEmit",
+    "icons": "node scripts/build-icons.mjs",
     "photos": "node scripts/optimize-photos.mjs",
     "presentation": "node scripts/build-presentation.mjs"
   },

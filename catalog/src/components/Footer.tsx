@@ -4,11 +4,12 @@ import { Mark, Wordmark } from "./Brand";
 import { withBase } from "@/lib/base";
 import MailForm, { NameContact } from "./MailForm";
 import Socials from "./Socials";
+import PresentationLink from "./PresentationLink";
 import { BUSINESS, SOCIALS } from "@/config";
 import { useLocale } from "@/i18n/useLocale";
 
 export default function Footer() {
-  const { locale, t } = useLocale();
+  const { t } = useLocale();
   const u = t.ui;
   // На «Заявці» вже є своя форма, друга у футері зайва (Р-73).
   const ownForm = /^(\/en)?\/zayavka(\/|$)/.test(usePathname() ?? "/");
@@ -19,7 +20,7 @@ export default function Footer() {
       <div className="in">
         <div className="top">
           <div className="footer-brand"><Mark width={40} /><Wordmark width={218} label={t.site.name} /></div>
-          <a className="btn btn-line-dark" href={withBase(`/pdf/ALTACO_presentation_${locale}.pdf`)} download={`ALTACO_presentation_${locale}.pdf`} type="application/pdf">{u.presentation}</a>
+          <PresentationLink />
         </div>
         <div className={ownForm ? "cols solo" : "cols"}>
           <div className="contacts">

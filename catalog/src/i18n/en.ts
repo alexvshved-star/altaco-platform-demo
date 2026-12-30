@@ -139,6 +139,7 @@ export const en: Dict = {
     pdfReady: "The PDF is ready. View, download or share the file.",
     pdfError: "Could not build the PDF. Check the connection and try again.",
     pdfStale: "The request has changed. Build the PDF again.",
+    pdfReadyApp: "The PDF is ready. Use “Share PDF” to save or send it.",
     pdfView: "View",
     pdfDownload: "Download PDF",
     pdfShare: "Share PDF",

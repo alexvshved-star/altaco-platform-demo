@@ -12,6 +12,7 @@ import { lineTotal as slabLineTotal, requestMailText, splitOffer } from "@/lib/r
 import { kpStamp } from "@/lib/kpNumber";
 import { dropItemsParam, mergeRequest, parseRequestLink } from "@/lib/requestLink";
 import { BUSINESS } from "@/config";
+import { isIosApp } from "@/lib/iosApp";
 import { useLocale } from "@/i18n/useLocale";
 
 export interface RequestItem {
@@ -21,7 +22,7 @@ export interface RequestItem {
 
 type Pdf =
   | { state: "idle" | "building" | "error" | "stale" | "only-stock" }
-  | { state: "ready"; url: string; name: string; file: File | Blob; share: boolean };
+  | { state: "ready"; url: string; name: string; file: File | Blob; share: boolean; /** Лише «Поділитися»: сайт відкрито з іконки на iPhone (Р-83). */ shareOnly: boolean };
 
 const fmt = (loc: string) => ({
   eur: (n: number) => "€" + new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(n),
@@ -162,7 +163,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
       }, locale);
       if (my !== ticket.current) return;
       const file = pdfFile(blob, name);
-      setPdf({ state: "ready", url: URL.createObjectURL(file), name, file, share: canSharePdf(file) });
+      setPdf({ state: "ready", url: URL.createObjectURL(file), name, file, share: canSharePdf(file), shareOnly: canSharePdf(file) && isIosApp() });
     } catch (err) {
       console.error(err);
       if (my === ticket.current) setPdf({ state: "error" });
@@ -179,7 +180,10 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
       await navigator.share({ files: [sent as File] });
       if (version === ticket.current) setShareMsg(u.pdfShared);
     } catch (e) {
-      if (version === ticket.current && !(e instanceof DOMException && e.name === "AbortError")) setShareMsg(u.pdfShareFail);
+      if (version === ticket.current && !(e instanceof DOMException && e.name === "AbortError")) {
+        setShareMsg(u.pdfShareFail);
+        setPdf((p) => (p.state === "ready" ? { ...p, shareOnly: false } : p)); // тоді лишаються інші кнопки
+      }
     } finally {
       sharing.current = false;
     }
@@ -187,7 +191,7 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
 
   const status: Record<string, [string, string]> = {
     building: [u.pdfBuilding, ""],
-    ready: [u.pdfReady, ""],
+    ready: [pdf.state === "ready" && pdf.shareOnly ? u.pdfReadyApp : u.pdfReady, ""],
     error: [u.pdfError, "err"],
     stale: [u.pdfStale, "warn"],
     "only-stock": [u.kpOnlyStock, "err"],
@@ -268,8 +272,8 @@ export default function RequestClient({ items }: { items: RequestItem[] }) {
               <section className="pdf-box" aria-label={u.pdfAria} data-pdf>
                 <p style={{ margin: 0, fontSize: 13, overflowWrap: "anywhere" }} data-pdf-filename>{pdf.name}</p>
                 <div className="acts">
-                  <a className="btn btn-line" style={{ color: "#7a6236" }} target="_blank" rel="noopener" href={pdf.url} data-pdf-view>{u.pdfView}</a>
-                  <a className="btn btn-line" style={{ color: "#7a6236" }} href={pdf.url} download={pdf.name} data-pdf-download>{u.pdfDownload}</a>
+                  {!pdf.shareOnly && <><a className="btn btn-line" style={{ color: "#7a6236" }} target="_blank" rel="noopener" href={pdf.url} data-pdf-view>{u.pdfView}</a>
+                  <a className="btn btn-line" style={{ color: "#7a6236" }} href={pdf.url} download={pdf.name} data-pdf-download>{u.pdfDownload}</a></>}
                   {pdf.share && <button type="button" className="btn btn-gold" onClick={share} data-pdf-share>{u.pdfShare}</button>}
                 </div>
                 <p style={{ margin: "10px 0 0", fontSize: 12, lineHeight: 1.45, color: "#5e636a" }}>{pdf.share ? u.pdfHelpShare : u.pdfHelpNoShare}</p>

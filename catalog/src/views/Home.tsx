@@ -10,6 +10,7 @@ import { pageMeta } from "@/lib/meta";
 import { getT, localePath, type Locale } from "@/i18n";
 import { MATERIAL_EN } from "@/i18n/materials.en";
 import DesignGallery from "@/components/DesignGallery";
+import PresentationLink from "@/components/PresentationLink";
 import s from "./Home.module.css";
 
 const copy = {
@@ -60,7 +61,7 @@ export default function Home({ locale }: { locale: Locale }) {
             </div>
             <div className={s.buttons}>
               <Link className="btn btn-gold" href={link("/katalog/")}>{t.catalog.title}</Link>
-              <a className="btn btn-line-dark" href={withBase(`/pdf/ALTACO_presentation_${locale}.pdf`)} download={`ALTACO_presentation_${locale}.pdf`}>{t.ui.presentation}</a>
+              <PresentationLink />
             </div>
           </div>
         </section>

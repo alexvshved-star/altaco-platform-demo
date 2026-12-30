@@ -7,10 +7,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(absoluteUrl("/")),
   title: t.home.title,
   description: t.site.description,
-  icons: { icon: { url: withBase("/favicon.svg"), type: "image/svg+xml" } },
+  icons: { icon: { url: withBase("/favicon.svg"), type: "image/svg+xml" }, apple: { url: withBase("/icons/apple-touch-icon.png"), sizes: "180x180" } },
+  // З іконки на iPhone (Р-83): звичайний рядок стану, щоб закріплена смуга не заходила під годинник.
+  appleWebApp: { capable: true, title: "ALTACO", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#111820" };
 
 // Корінь: лише html/body. Шапка й підвал — у групах (altaco) і (muz), бо Muz Stone має свій вигляд.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
